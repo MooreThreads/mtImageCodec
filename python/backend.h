@@ -17,14 +17,14 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 
 #include "backend_kind.h"
 #include "backend_params.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -33,12 +33,12 @@ class Backend
 {
   public:
     Backend();
-    nvimgcodecBackendKind_t getBackendKind() { return backend_.kind; }
-    void setBackendKind(nvimgcodecBackendKind_t backend_kind) { backend_.kind = backend_kind; };
+    mtimgcodecBackendKind_t getBackendKind() { return backend_.kind; }
+    void setBackendKind(mtimgcodecBackendKind_t backend_kind) { backend_.kind = backend_kind; };
     float getLoadHint() { return backend_.params.load_hint; }
     void setLoadHint(float load_hint) { backend_.params.load_hint = load_hint; };
-    nvimgcodecLoadHintPolicy_t getLoadHintPolicy() { return backend_.params.load_hint_policy; }
-    void setLoadHintPolicy(nvimgcodecLoadHintPolicy_t load_hint_policy) { backend_.params.load_hint_policy = load_hint_policy; };
+    mtimgcodecLoadHintPolicy_t getLoadHintPolicy() { return backend_.params.load_hint_policy; }
+    void setLoadHintPolicy(mtimgcodecLoadHintPolicy_t load_hint_policy) { backend_.params.load_hint_policy = load_hint_policy; };
 
     BackendParams getBackendParams() {
         BackendParams bp;
@@ -49,7 +49,7 @@ class Backend
 
     static void exportToPython(py::module& m);
 
-    nvimgcodecBackend_t backend_;
+    mtimgcodecBackend_t backend_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

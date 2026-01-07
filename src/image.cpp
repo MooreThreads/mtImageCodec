@@ -22,12 +22,12 @@
 #include "iencode_state.h"
 #include "processing_results.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 Image::Image()
     : index_(0)
-    , image_info_{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), nullptr}
-    , image_desc_{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_DESC, sizeof(nvimgcodecImageDesc_t), nullptr, this, Image::static_get_image_info,
+    , image_info_{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), nullptr}
+    , image_desc_{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_DESC, sizeof(mtimgcodecImageDesc_t), nullptr, this, Image::static_get_image_info,
           Image::static_image_ready}
     , promise_(nullptr)
 {
@@ -47,17 +47,17 @@ int Image::getIndex()
     return index_;
 }
 
-void Image::setImageInfo(const nvimgcodecImageInfo_t* image_info)
+void Image::setImageInfo(const mtimgcodecImageInfo_t* image_info)
 {
     image_info_ = *image_info;
 }
 
-void Image::getImageInfo(nvimgcodecImageInfo_t* image_info)
+void Image::getImageInfo(mtimgcodecImageInfo_t* image_info)
 {
     *image_info = image_info_;
 }
 
-nvimgcodecImageDesc_t* Image::getImageDesc()
+mtimgcodecImageDesc_t* Image::getImageDesc()
 {
     return &image_desc_;
 }
@@ -72,28 +72,28 @@ std::shared_ptr<ProcessingResultsPromise> Image::getPromise()
     return promise_;
 }
 
-nvimgcodecStatus_t Image::imageReady(nvimgcodecProcessingStatus_t processing_status)
+mtimgcodecStatus_t Image::imageReady(mtimgcodecProcessingStatus_t processing_status)
 {
     promise_->set(index_, {processing_status, {}});
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t Image::static_get_image_info(void* instance, nvimgcodecImageInfo_t* result)
+mtimgcodecStatus_t Image::static_get_image_info(void* instance, mtimgcodecImageInfo_t* result)
 {
     assert(instance);
     Image* handle = reinterpret_cast<Image*>(instance);
     handle->getImageInfo(result);
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t Image::static_image_ready(
-    void* instance, nvimgcodecProcessingStatus_t processing_status)
+mtimgcodecStatus_t Image::static_image_ready(
+    void* instance, mtimgcodecProcessingStatus_t processing_status)
 {
     assert(instance);
     Image* handle = reinterpret_cast<Image*>(instance);
     handle->imageReady(processing_status);
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

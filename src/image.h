@@ -18,10 +18,10 @@
 #pragma once
 
 #include <memory>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "iimage.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class Image : public IImage
 {
@@ -30,20 +30,20 @@ class Image : public IImage
     ~Image() override;
     void setIndex(int index) override;
     int getIndex() override;
-    void setImageInfo(const nvimgcodecImageInfo_t* image_info) override;
-    void getImageInfo(nvimgcodecImageInfo_t* image_info) override;
+    void setImageInfo(const mtimgcodecImageInfo_t* image_info) override;
+    void getImageInfo(mtimgcodecImageInfo_t* image_info) override;
     std::shared_ptr<ProcessingResultsPromise> getPromise() override;
     void setPromise(std::shared_ptr<ProcessingResultsPromise> promise) override;
-    nvimgcodecImageDesc_t* getImageDesc() override;
+    mtimgcodecImageDesc_t* getImageDesc() override;
   private:
-    nvimgcodecStatus_t imageReady(nvimgcodecProcessingStatus_t processing_status);
+    mtimgcodecStatus_t imageReady(mtimgcodecProcessingStatus_t processing_status);
 
-    static nvimgcodecStatus_t static_get_image_info(void* instance, nvimgcodecImageInfo_t* result);
-    static nvimgcodecStatus_t static_image_ready(
-        void* instance, nvimgcodecProcessingStatus_t processing_status);
+    static mtimgcodecStatus_t static_get_image_info(void* instance, mtimgcodecImageInfo_t* result);
+    static mtimgcodecStatus_t static_image_ready(
+        void* instance, mtimgcodecProcessingStatus_t processing_status);
     int index_;
-    nvimgcodecImageInfo_t image_info_;
-    nvimgcodecImageDesc_t image_desc_;
+    mtimgcodecImageInfo_t image_info_;
+    mtimgcodecImageDesc_t image_desc_;
     std::shared_ptr<ProcessingResultsPromise> promise_;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <cassert>
 #include <map>
 #include <memory>
@@ -27,7 +27,7 @@
 #include <unordered_map>
 #include "iimage_decoder.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 class IDecodeState;
 class IImage;
 class ICodeStream;
@@ -35,23 +35,23 @@ class ICodeStream;
 class ImageDecoder : public IImageDecoder
 {
   public:
-    ImageDecoder(const nvimgcodecDecoderDesc_t* desc, const nvimgcodecExecutionParams_t* exec_params, const char* options);
+    ImageDecoder(const mtimgcodecDecoderDesc_t* desc, const mtimgcodecExecutionParams_t* exec_params, const char* options);
     ~ImageDecoder() override;
-    nvimgcodecBackendKind_t getBackendKind() const override;
-    bool canDecode(const nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params,
-        nvimgcodecProcessingStatus_t* status, int thread_idx) const override;
-    bool decode(nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream,
-        const nvimgcodecDecodeParams_t* params, int thread_idx) override;
-    bool decodeBatch(const nvimgcodecImageDesc_t** images, const nvimgcodecCodeStreamDesc_t** code_streams,
-        const nvimgcodecDecodeParams_t* params, int batch_size, int thread_idx) override;
+    mtimgcodecBackendKind_t getBackendKind() const override;
+    bool canDecode(const mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params,
+        mtimgcodecProcessingStatus_t* status, int thread_idx) const override;
+    bool decode(mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream,
+        const mtimgcodecDecodeParams_t* params, int thread_idx) override;
+    bool decodeBatch(const mtimgcodecImageDesc_t** images, const mtimgcodecCodeStreamDesc_t** code_streams,
+        const mtimgcodecDecodeParams_t* params, int batch_size, int thread_idx) override;
     bool hasDecodeBatch() const override;
     int getMiniBatchSize() const override;
     const char* decoderId() const override;
 
   private:
-    const nvimgcodecDecoderDesc_t* decoder_desc_;
-    const nvimgcodecExecutionParams_t* exec_params_;
-    nvimgcodecDecoder_t decoder_;
+    const mtimgcodecDecoderDesc_t* decoder_desc_;
+    const mtimgcodecExecutionParams_t* exec_params_;
+    mtimgcodecDecoder_t decoder_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

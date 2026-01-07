@@ -13,14 +13,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-add_library(nvimgcodec_imgproc_static OBJECT 
+add_library(mtimgcodec_imgproc_static OBJECT 
     convert_kernel_gpu.cu
     pinned_buffer.cpp
     device_buffer.cpp
     exception.cpp
     stream_device.cpp
 )
-set_property(TARGET nvimgcodec_imgproc_static PROPERTY POSITION_INDEPENDENT_CODE ON)
+set_property(TARGET mtimgcodec_imgproc_static PROPERTY POSITION_INDEPENDENT_CODE ON)
 
 if(WIN32)
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --compiler-options \" /Zc:preprocessor \"  -Xfatbin -compress-all")

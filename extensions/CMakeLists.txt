@@ -13,24 +13,24 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-if (BUILD_NVJPEG2K_EXT)
-    add_subdirectory(nvjpeg2k)
+if (BUILD_MTJPEG2K_EXT)
+    add_subdirectory(mtjpeg2k)
 endif()
 
-if(BUILD_NVJPEG_EXT)
-    add_subdirectory(nvjpeg)
+if(BUILD_MTJPEG_EXT)
+    add_subdirectory(mtjpeg)
 endif()
 
-if(BUILD_NVBMP_EXT)
-    add_subdirectory(nvbmp)
+if(BUILD_MTBMP_EXT)
+    add_subdirectory(mtbmp)
 endif()
 
-if(BUILD_NVPNM_EXT)
-    add_subdirectory(nvpnm)
+if(BUILD_MTPNM_EXT)
+    add_subdirectory(mtpnm)
 endif()
 
-if(BUILD_NVTIFF_EXT)
-    add_subdirectory(nvtiff)
+if(BUILD_MTTIFF_EXT)
+    add_subdirectory(mttiff)
 endif ()
 
 if(BUILD_LIBJPEG_TURBO_EXT)

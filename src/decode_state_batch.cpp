@@ -16,11 +16,11 @@
  */
 #include "decode_state_batch.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 void DecodeStateBatch::setPromise(std::shared_ptr<ProcessingResultsPromise> promise)
 {
     promise_ = std::move(promise);
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

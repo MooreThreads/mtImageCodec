@@ -21,7 +21,7 @@
 #include <string>
 #include <vector>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 
@@ -30,7 +30,7 @@
 #include "encode_params.h"
 #include "image.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -40,10 +40,10 @@ class ILogger;
 class Encoder
 {
   public:
-    Encoder(nvimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads, std::optional<std::vector<Backend>> backends,
+    Encoder(mtimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads, std::optional<std::vector<Backend>> backends,
         const std::string& options);
-    Encoder(nvimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
-        std::optional<std::vector<nvimgcodecBackendKind_t>> backend_kinds, const std::string& options);
+    Encoder(mtimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
+        std::optional<std::vector<mtimgcodecBackendKind_t>> backend_kinds, const std::string& options);
     ~Encoder();
 
     py::object encode(py::handle image, const std::string& codec, std::optional<EncodeParams> params, intptr_t cuda_stream);
@@ -57,7 +57,7 @@ class Encoder
     void exit(const std::optional<pybind11::type>& exc_type, const std::optional<pybind11::object>& exc_value,
         const std::optional<pybind11::object>& traceback);
 
-    static void exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogger* logger);
+    static void exportToPython(py::module& m, mtimgcodecInstance_t instance, ILogger* logger);
 
   private:
     std::vector<std::unique_ptr<Image>> convertPyImagesToImages(
@@ -66,16 +66,16 @@ class Encoder
         const std::vector<py::handle>& images, const std::string& codec, std::optional<EncodeParams> params, intptr_t cuda_stream);
 
     void encode(const std::vector<Image*>& images, std::optional<EncodeParams> params, intptr_t cuda_stream,
-        std::function<void(size_t i, nvimgcodecImageInfo_t& out_image_info, nvimgcodecCodeStream_t* code_stream)> create_code_stream,
-        std::function<void(size_t i, bool skip_item, nvimgcodecCodeStream_t code_stream)> post_encode_call_back);
+        std::function<void(size_t i, mtimgcodecImageInfo_t& out_image_info, mtimgcodecCodeStream_t* code_stream)> create_code_stream,
+        std::function<void(size_t i, bool skip_item, mtimgcodecCodeStream_t code_stream)> post_encode_call_back);
 
     std::vector<py::object> encode(
         const std::vector<Image*>& images, const std::string& codec, std::optional<EncodeParams> params, intptr_t cuda_stream);
     std::vector<py::object> encode(const std::vector<std::string>& file_names, const std::vector<Image*>& images, const std::string& codec, std::optional<EncodeParams> params, intptr_t cuda_stream);
 
-    std::shared_ptr<std::remove_pointer<nvimgcodecEncoder_t>::type> encoder_;
-    nvimgcodecInstance_t instance_;
+    std::shared_ptr<std::remove_pointer<mtimgcodecEncoder_t>::type> encoder_;
+    mtimgcodecInstance_t instance_;
     ILogger* logger_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

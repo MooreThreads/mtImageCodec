@@ -1,0 +1,16 @@
+d752241412fb3ff0620c9f09fc956d3f  output/out-jpeg.rgb
+977d17d46c308033148b49079ceb4678  output/out-jpeg2k.rgb
+05a8129e6550c6159ba7f2a375f8dd1f  output/out-bmp.rgb
+f73373904af02e1fc5256057f0af9112  output/out-tiff.rgb
+a1f440025fdb31f1b0924928ac92f985  output/out-jpeg-turbo.rgb
+913ae387e22521f55c3b752671fbc204  output/out-jpeg-opencv.rgb
+977d17d46c308033148b49079ceb4678  output/out-jpeg2k-opencv.rgb
+05a8129e6550c6159ba7f2a375f8dd1f  output/out-bmp-opencv.rgb
+05a8129e6550c6159ba7f2a375f8dd1f  output/out-pnm-opencv.rgb
+f73373904af02e1fc5256057f0af9112  output/out-tiff-opencv.rgb
+f73373904af02e1fc5256057f0af9112  output/out-png-opencv.rgb
+3bd0acbcc132b85cd92d7a716e2c780e  output/out-webp-opencv.rgb
+5849fe560ff3a4c24b683f5bc2e78aed  output/out.jpg
+be0da1152eab23651df23944da0334f9  output/out.j2c
+d64fe4f166773767f983720ba2b8c79b  output/out.bmp
+6a477d7b4eab9b93d88ea4e20d2f38b3  output/out.ppm

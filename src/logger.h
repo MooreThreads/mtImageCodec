@@ -18,7 +18,7 @@
 #pragma once
 
 #include <algorithm>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <algorithm>
 #include <string>
 #include <vector>
@@ -27,7 +27,7 @@
 #include "idebug_messenger.h"
 #include "ilogger.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class Logger : public ILogger
 {
@@ -42,22 +42,22 @@ class Logger : public ILogger
     static ILogger* get_default()
     {
         static DefaultDebugMessenger default_debug_messenger;
-        static Logger instance("nvimgcodec", &default_debug_messenger);
+        static Logger instance("mtimgcodec", &default_debug_messenger);
 
         return &instance;
     }
 
-    void log(const nvimgcodecDebugMessageSeverity_t message_severity,
-        const nvimgcodecDebugMessageCategory_t message_category, const std::string& message) override
+    void log(const mtimgcodecDebugMessageSeverity_t message_severity,
+        const mtimgcodecDebugMessageCategory_t message_category, const std::string& message) override
     {
-        nvimgcodecDebugMessageData_t data{NVIMGCODEC_STRUCTURE_TYPE_DEBUG_MESSAGE_DATA, sizeof(nvimgcodecDebugMessageData_t), nullptr,
+        mtimgcodecDebugMessageData_t data{MTIMGCODEC_STRUCTURE_TYPE_DEBUG_MESSAGE_DATA, sizeof(mtimgcodecDebugMessageData_t), nullptr,
             message.c_str(), 0, nullptr, name_.c_str(), 0};
 
         log(message_severity, message_category, &data);
     }
 
-    void log(const nvimgcodecDebugMessageSeverity_t message_severity,
-        const nvimgcodecDebugMessageCategory_t message_category, const nvimgcodecDebugMessageData_t* data) override
+    void log(const mtimgcodecDebugMessageSeverity_t message_severity,
+        const mtimgcodecDebugMessageCategory_t message_category, const mtimgcodecDebugMessageData_t* data) override
     {
         for (auto dbgmsg : messengers_) {
             if ((dbgmsg->getDesc()->message_severity & message_severity) && (dbgmsg->getDesc()->message_category & message_category)) {
@@ -87,4 +87,4 @@ class Logger : public ILogger
     std::string name_;
 };
 
-} //namespace nvimgcodec
+} //namespace mtimgcodec

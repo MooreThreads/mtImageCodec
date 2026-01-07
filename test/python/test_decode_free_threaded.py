@@ -20,7 +20,7 @@ import numpy as np
 import pytest as t
 import threading
 import sysconfig
-from nvidia import nvimgcodec
+from nvidia import mtimgcodec
 from utils import get_default_decoder_options, img_dir_path, compare_image
 from concurrent.futures import ThreadPoolExecutor
 files = {
@@ -61,7 +61,7 @@ def shared_tmp_path(tmp_path_factory):
 
 @t.mark.parametrize("input_format", ["path"])
 @t.mark.parametrize("image_format", ["jpeg", "jpeg2k", "all"])
-@t.mark.parametrize("backends", [None, [nvimgcodec.Backend(nvimgcodec.CPU_ONLY)]])
+@t.mark.parametrize("backends", [None, [mtimgcodec.Backend(mtimgcodec.CPU_ONLY)]])
 @t.mark.parametrize("num_threads", [1, 16, 64])
 @t.mark.parametrize("num_images", [100])
 @t.mark.skipif(not sysconfig.get_config_var("Py_GIL_DISABLED"), reason="Skip for not free-threaded Python")
@@ -71,15 +71,15 @@ def test_decode_free_threaded(shared_tmp_path, input_format, image_format, backe
     # A different decoder per thread
     def decoder():
         if not hasattr(thread_local, "decoder"):
-            thread_local.decoder = nvimgcodec.Decoder(
+            thread_local.decoder = mtimgcodec.Decoder(
                 max_num_cpu_threads=1, backends=backends, options=get_default_decoder_options())
         return thread_local.decoder
 
     # A different decoder per thread
     def decoder_ref():
         if not hasattr(thread_local, "decoder_ref"):
-            thread_local.decoder_ref = nvimgcodec.Decoder(
-                max_num_cpu_threads=1, backends=[nvimgcodec.Backend(nvimgcodec.CPU_ONLY)],
+            thread_local.decoder_ref = mtimgcodec.Decoder(
+                max_num_cpu_threads=1, backends=[mtimgcodec.Backend(mtimgcodec.CPU_ONLY)],
                 options=get_default_decoder_options())
         return thread_local.decoder_ref
 

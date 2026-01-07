@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <memory>
 #include <vector>
@@ -29,20 +29,20 @@
 #include "../src/icode_stream.h"
 #include "../src/iimage.h"
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class MockImageEncoder : public IImageEncoder
 {
   public:
-    MOCK_METHOD(nvimgcodecBackendKind_t, getBackendKind, (), (const, override));
+    MOCK_METHOD(mtimgcodecBackendKind_t, getBackendKind, (), (const, override));
     MOCK_METHOD(std::unique_ptr<IEncodeState>, createEncodeStateBatch, (), (const, override));
     MOCK_METHOD(void, canEncode,
-        (const std::vector<IImage*>&, const std::vector<ICodeStream*>&, const nvimgcodecEncodeParams_t*, std::vector<bool>*,
-            std::vector<nvimgcodecProcessingStatus_t>*),
+        (const std::vector<IImage*>&, const std::vector<ICodeStream*>&, const mtimgcodecEncodeParams_t*, std::vector<bool>*,
+            std::vector<mtimgcodecProcessingStatus_t>*),
         (const, override));
     MOCK_METHOD(ProcessingResultsPromise::FutureImpl, encode,
-        (IEncodeState*, const std::vector<IImage*>&, const std::vector<ICodeStream*>&, const nvimgcodecEncodeParams_t*), (override));
+        (IEncodeState*, const std::vector<IImage*>&, const std::vector<ICodeStream*>&, const mtimgcodecEncodeParams_t*), (override));
     MOCK_METHOD(const char*, encoderId, (), (const, override));
 };
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

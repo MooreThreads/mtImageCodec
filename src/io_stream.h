@@ -23,7 +23,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 /**
  * @brief An abstract file-like interface for reading and writting data.
@@ -178,4 +178,4 @@ class IoStream
     virtual void unmap(void* ptr, size_t size){};
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -1,7 +1,7 @@
-nvImageCodec dependencies
+mtImageCodec dependencies
 =========================
 This directory contains links to extra dependencies required to setup a whole development
-environment for the nvImageCodec project.
+environment for the mtImageCodec project.
 
 To obtain only the required code for he build, without unnecessary git history, please do:
 

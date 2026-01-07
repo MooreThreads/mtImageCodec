@@ -30,8 +30,8 @@ target_link_libraries(${EXT_LIBRARY_NAME}_static PUBLIC ${TIFF_LIBRARIES} ${TIFF
 
 if(UNIX)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -fPIC -fvisibility=hidden -Wl,--exclude-libs,ALL")
-  target_link_libraries(${EXT_LIBRARY_NAME} PRIVATE "${NVIMGCODEC_COMMON_DEPENDENCIES}")
-  target_link_libraries(${EXT_LIBRARY_NAME}_static PRIVATE "${NVIMGCODEC_COMMON_DEPENDENCIES}")
+  target_link_libraries(${EXT_LIBRARY_NAME} PRIVATE "${MTIMGCODEC_COMMON_DEPENDENCIES}")
+  target_link_libraries(${EXT_LIBRARY_NAME}_static PRIVATE "${MTIMGCODEC_COMMON_DEPENDENCIES}")
 
   set_target_properties(${EXT_LIBRARY_NAME} ${EXT_LIBRARY_NAME}_static PROPERTIES
     POSITION_INDEPENDENT_CODE ON

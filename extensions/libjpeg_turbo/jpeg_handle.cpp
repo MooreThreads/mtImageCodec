@@ -37,7 +37,7 @@ void CatchError(j_common_ptr cinfo) {
 
 inline int GetLibJpegMaxProgressiveScansEnv() {
   static constexpr int kDefaultScansNum = 256;
-  char *env = getenv("NVIMGCODEC_MAX_JPEG_SCANS");
+  char *env = getenv("MTIMGCODEC_MAX_JPEG_SCANS");
   if (env) {
     int ret = atoi(env);
     if (ret > 0) {

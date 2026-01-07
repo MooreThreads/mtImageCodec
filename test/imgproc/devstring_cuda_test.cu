@@ -21,7 +21,7 @@
 #include "convert_test_static.h"
 #include "device_test.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 __device__ int my_strcmp(const char * s1, const char * s2) {
     for(; *s1 == *s2; ++s1, ++s2) {
@@ -229,4 +229,4 @@ DEVICE_TEST(String_Dev, dev_to_string, 1, 1) {
   DEV_EXPECT_STREQ(str5.c_str(), "0x1D2C28E");
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

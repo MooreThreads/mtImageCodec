@@ -1,0 +1,12 @@
+default:
+  tags:
+    - k8s007-sh-farm
+ 
+stages:
+  - build
+ 
+Hello_SWCI:
+  stage: build
+  script:
+    - echo "Hello, SWCI!"
+    - sleep 1

@@ -1,0 +1,40 @@
+{
+   "extra_include":[
+      "<mtjpeg2k.h>"
+   ],
+   "return_type":"mtjpeg2kStatus_t",
+   "calling_conv":"MTJPEG2KAPI",
+   "not_found_error":"MTJPEG2K_STATUS_IMPLEMENTATION_NOT_SUPPORTED",
+"functions": {
+      "mtjpeg2kCreateSimple": {},
+      "mtjpeg2kCreateV2": {},
+      "mtjpeg2kDecodeImage": {},
+      "mtjpeg2kDecodeParamsCreate": {},
+      "mtjpeg2kDecodeParamsDestroy": {},
+      "mtjpeg2kDecodeParamsSetDecodeArea": {},
+      "mtjpeg2kDecodeParamsSetOutputFormat": {},
+      "mtjpeg2kDecodeParamsSetRGBOutput": {},
+      "mtjpeg2kDecodeStateCreate": {},
+      "mtjpeg2kDecodeStateDestroy": {},
+      "mtjpeg2kDestroy": {},
+      "mtjpeg2kEncode": {},
+      "mtjpeg2kEncodeParamsCreate": {},
+      "mtjpeg2kEncodeParamsDestroy": {},
+      "mtjpeg2kEncodeParamsSetEncodeConfig": {},
+      "mtjpeg2kEncodeParamsSetInputFormat": {},
+      "mtjpeg2kEncodeParamsSetQuality": {},
+      "mtjpeg2kEncoderCreateSimple": {},
+      "mtjpeg2kEncoderDestroy": {},
+      "mtjpeg2kEncodeRetrieveBitstream": {},
+      "mtjpeg2kEncodeStateCreate": {},
+      "mtjpeg2kEncodeStateDestroy": {},
+      "mtjpeg2kSetDeviceMemoryPadding": {},
+      "mtjpeg2kSetPinnedMemoryPadding": {},
+      "mtjpeg2kStreamCreate": {},
+      "mtjpeg2kStreamDestroy": {},
+      "mtjpeg2kStreamGetImageComponentInfo": {},
+      "mtjpeg2kStreamGetImageInfo": {},
+      "mtjpeg2kStreamParse": {},
+      "mtjpeg2kDecodeTile": {}
+   }
+}

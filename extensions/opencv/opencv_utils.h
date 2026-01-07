@@ -17,30 +17,30 @@
 
 #pragma once
 
-#include "nvimgcodec.h"
+#include "mtimgcodec.h"
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include "imgproc/convert.h"
 
 namespace opencv {
 
-nvimgcodecStatus_t convertToCvMat(const nvimgcodecImageInfo_t& info, cv::Mat& decoded);
-nvimgcodecStatus_t convertFromCvMat(nvimgcodecImageInfo_t& info, const cv::Mat& decoded);
+mtimgcodecStatus_t convertToCvMat(const mtimgcodecImageInfo_t& info, cv::Mat& decoded);
+mtimgcodecStatus_t convertFromCvMat(mtimgcodecImageInfo_t& info, const cv::Mat& decoded);
 
 void colorConvert(cv::Mat& img, cv::ColorConversionCodes conversion);
-nvimgcodecStatus_t getOpencvDataType(int *type, nvimgcodecImageInfo_t info);
+mtimgcodecStatus_t getOpencvDataType(int *type, mtimgcodecImageInfo_t info);
 
 /**
- * @brief Get the nvimgcodecJpegEncodeParams_t structure from the nvimgcodecEncodeParams_t chain
+ * @brief Get the mtimgcodecJpegEncodeParams_t structure from the mtimgcodecEncodeParams_t chain
  *
- * @return Pointer to the first node that is a nvimgcodecJpegEncodeParams_t if it exists, else nullptr
+ * @return Pointer to the first node that is a mtimgcodecJpegEncodeParams_t if it exists, else nullptr
  */
-const nvimgcodecJpegEncodeParams_t *getJpegEncodeParams(const nvimgcodecEncodeParams_t *encode_params);
+const mtimgcodecJpegEncodeParams_t *getJpegEncodeParams(const mtimgcodecEncodeParams_t *encode_params);
 /**
- * @brief Get the nvimgcodecJpeg2kEncodeParams_t structure from the nvimgcodecEncodeParams_t chain
+ * @brief Get the mtimgcodecJpeg2kEncodeParams_t structure from the mtimgcodecEncodeParams_t chain
  *
- * @return Pointer to the first node that is a nvimgcodecJpeg2kEncodeParams_t if it exists, else nullptr
+ * @return Pointer to the first node that is a mtimgcodecJpeg2kEncodeParams_t if it exists, else nullptr
  */
-const nvimgcodecJpeg2kEncodeParams_t *getJpeg2kEncodeParams(const nvimgcodecEncodeParams_t *encode_params);
+const mtimgcodecJpeg2kEncodeParams_t *getJpeg2kEncodeParams(const mtimgcodecEncodeParams_t *encode_params);
 
 }

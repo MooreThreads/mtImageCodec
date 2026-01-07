@@ -13,11 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# we need to have that defined and accessible before any other nvimgcodec import
+# we need to have that defined and accessible before any other mtimgcodec import
 
-from nvidia.nvimgcodec.nvimgcodec_impl import *
+from nvidia.mtimgcodec.mtimgcodec_impl import *
 
-__version__ = nvimgcodec_impl.__version__
-__cuda_version__ = nvimgcodec_impl.__cuda_version__
-__doc__ =  nvimgcodec_impl.__doc__
+__version__ = mtimgcodec_impl.__version__
+__cuda_version__ = mtimgcodec_impl.__cuda_version__
+__doc__ =  mtimgcodec_impl.__doc__
 __git_sha__ = '@GIT_SHA@'

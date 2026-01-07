@@ -1,8 +1,8 @@
-## nvImageCodec OSS Contribution Rules
+## mtImageCodec OSS Contribution Rules
 
-The nvImageCodec project is develop internally at NVIDIA. The source code of nvImageCodec are made available to the public regularly with each release. External contributions are welcome with the reservation that you must agree to the Developer Certificate of Origin presented below and certify that contribution is under the Apache License Version 2.0.
+The mtImageCodec project is develop internally at NVIDIA. The source code of mtImageCodec are made available to the public regularly with each release. External contributions are welcome with the reservation that you must agree to the Developer Certificate of Origin presented below and certify that contribution is under the Apache License Version 2.0.
 
-All enhancement, bugfix, or change requests must begin with the creation of a [nvImageCodec Issue Request](https://github.com/nvidia/nvImageCodec/issues).
+All enhancement, bugfix, or change requests must begin with the creation of a [mtImageCodec Issue Request](https://sh-code.mthreads.com/dingwen.luo/mtimagecodec/issues).
 
 ### Developer Certificate of Origin
 

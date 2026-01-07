@@ -25,7 +25,7 @@
 
 #include <dirent.h>
 
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 #include <cvcuda/OpCustomCrop.hpp>
 #include <cvcuda/OpReformat.hpp>
 #include <cvcuda/OpResize.hpp>
@@ -51,10 +51,10 @@ namespace fs = std::filesystem;
  * 
  */
 
-inline void CheckCudaError(cudaError_t code, const char* file, const int line)
+inline void CheckCudaError(musaError_t code, const char* file, const int line)
 {
-    if (code != cudaSuccess) {
-        const char* errorMessage = cudaGetErrorString(code);
+    if (code != musaSuccess) {
+        const char* errorMessage = musaGetErrorString(code);
         const std::string message = "CUDA error returned at " + std::string(file) + ":" + std::to_string(line) +
                                     ", Error code: " + std::to_string(code) + " (" + std::string(errorMessage) + ")";
         throw std::runtime_error(message);
@@ -81,20 +81,20 @@ uint32_t verbosity2severity(int verbose)
 {
     uint32_t result = 0;
     if (verbose >= 1)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL | NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL | MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR;
     if (verbose >= 2)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING;
     if (verbose >= 3)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO;
     if (verbose >= 4)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG;
     if (verbose >= 5)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE;
 
     return result;
 }
 
-inline size_t sample_type_to_bytes_per_element(nvimgcodecSampleDataType_t sample_type)
+inline size_t sample_type_to_bytes_per_element(mtimgcodecSampleDataType_t sample_type)
 {
     return static_cast<unsigned int>(sample_type) >> (8 + 3);
 }
@@ -146,31 +146,31 @@ int collect_input_files(const std::string& sInputPath, std::vector<std::string>&
     return 0;
 }
 
-int decode_one_image(nvimgcodecInstance_t instance, const CommandLineParams& params, const FileNames& image_names,
-    nvimgcodecSampleFormat_t out_format, NVCVImageData* image_data, NVCVTensorData* tensor_data, cudaStream_t& stream)
+int decode_one_image(mtimgcodecInstance_t instance, const CommandLineParams& params, const FileNames& image_names,
+    mtimgcodecSampleFormat_t out_format, NVCVImageData* image_data, NVCVTensorData* tensor_data, musaStream_t& stream)
 {
     int result = EXIT_SUCCESS;
-    nvimgcodecCodeStream_t code_stream;
-    nvimgcodecCodeStreamCreateFromFile(instance, &code_stream, image_names[0].c_str());
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    nvimgcodecCodeStreamGetImageInfo(code_stream, &image_info);
+    mtimgcodecCodeStream_t code_stream;
+    mtimgcodecCodeStreamCreateFromFile(instance, &code_stream, image_names[0].c_str());
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    mtimgcodecCodeStreamGetImageInfo(code_stream, &image_info);
 
     // Prepare decode parameters
-    nvimgcodecDecodeParams_t decode_params{};
+    mtimgcodecDecodeParams_t decode_params{};
     decode_params.apply_exif_orientation= 1;
     int bytes_per_element = sample_type_to_bytes_per_element(image_info.plane_info[0].sample_type);
 
     // Preparing output image_info
-    image_info.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-    image_info.chroma_subsampling = NVIMGCODEC_SAMPLING_444;
+    image_info.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+    image_info.chroma_subsampling = MTIMGCODEC_SAMPLING_444;
     image_info.sample_format = out_format;
-    if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_I_RGB) {
+    if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_I_RGB) {
         image_info.num_planes = 1;
         image_info.plane_info[0].num_channels = 3;
         image_info.plane_info[0].row_stride = image_info.plane_info[0].width * bytes_per_element * image_info.plane_info[0].num_channels;
-        image_info.plane_info[0].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+        image_info.plane_info[0].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
         image_info.buffer_size = image_info.plane_info[0].row_stride * image_info.plane_info[0].height * image_info.num_planes;
-    } else if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_RGB) {
+    } else if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_RGB) {
         size_t row_stride = image_info.plane_info[0].width * bytes_per_element;
         image_info.num_planes = 3;
         image_info.buffer_size = row_stride * image_info.plane_info[0].height * image_info.num_planes;
@@ -179,58 +179,58 @@ int decode_one_image(nvimgcodecInstance_t instance, const CommandLineParams& par
             image_info.plane_info[p].width = image_info.plane_info[0].width;
             image_info.plane_info[p].row_stride = row_stride;
             image_info.plane_info[p].num_channels = 1;
-            image_info.plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            image_info.plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
         }
     }
-    image_info.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
+    image_info.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
 
-    CHECK_CUDA_ERROR(cudaMallocAsync(&image_info.buffer, image_info.buffer_size, stream));
+    CHECK_CUDA_ERROR(musaMallocAsync(&image_info.buffer, image_info.buffer_size, stream));
 
-    nvimgcodecImage_t image;
-    nvimgcodecImageCreate(instance, &image, &image_info);
+    mtimgcodecImage_t image;
+    mtimgcodecImageCreate(instance, &image, &image_info);
 
-    nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
-    exec_params.device_id = NVIMGCODEC_DEVICE_CURRENT;
-    nvimgcodecDecoder_t decoder;
-    nvimgcodecDecoderCreate(instance, &decoder, &exec_params, nullptr);
+    mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
+    exec_params.device_id = MTIMGCODEC_DEVICE_CURRENT;
+    mtimgcodecDecoder_t decoder;
+    mtimgcodecDecoderCreate(instance, &decoder, &exec_params, nullptr);
 
-    nvimgcodecFuture_t future;
-    nvimgcodecDecoderDecode(decoder, &code_stream, &image, 1, &decode_params, &future);
+    mtimgcodecFuture_t future;
+    mtimgcodecDecoderDecode(decoder, &code_stream, &image, 1, &decode_params, &future);
 
-    nvimgcodecProcessingStatus_t decode_status;
+    mtimgcodecProcessingStatus_t decode_status;
     size_t size;
-    nvimgcodecFutureGetProcessingStatus(future, &decode_status, &size);
-    if (decode_status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+    mtimgcodecFutureGetProcessingStatus(future, &decode_status, &size);
+    if (decode_status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
         std::cerr << "Error: Something went wrong during decoding" << std::endl;
         result = EXIT_FAILURE;
     }
 
-    nvimgcodecFutureDestroy(future);
+    mtimgcodecFutureDestroy(future);
 
-    nvimgcodecImageGetImageInfo(image, &image_info);
-    nvimgcodec::adapter::nvcv::ImageInfo2ImageData(image_data, image_info);
-    nvimgcodec::adapter::nvcv::ImageInfo2TensorData(tensor_data, image_info);
+    mtimgcodecImageGetImageInfo(image, &image_info);
+    mtimgcodec::adapter::nvcv::ImageInfo2ImageData(image_data, image_info);
+    mtimgcodec::adapter::nvcv::ImageInfo2TensorData(tensor_data, image_info);
 
-    nvimgcodecImageDestroy(image);
-    nvimgcodecDecoderDestroy(decoder);
-    nvimgcodecCodeStreamDestroy(code_stream);
+    mtimgcodecImageDestroy(image);
+    mtimgcodecDecoderDestroy(decoder);
+    mtimgcodecCodeStreamDestroy(code_stream);
 
     return result;
 }
 
-void fill_encode_params(const CommandLineParams& params, fs::path output_path, nvimgcodecEncodeParams_t* encode_params,
-    nvimgcodecJpeg2kEncodeParams_t* jpeg2k_encode_params, nvimgcodecJpegEncodeParams_t* jpeg_encode_params,
-    nvimgcodecJpegImageInfo_t* jpeg_image_info)
+void fill_encode_params(const CommandLineParams& params, fs::path output_path, mtimgcodecEncodeParams_t* encode_params,
+    mtimgcodecJpeg2kEncodeParams_t* jpeg2k_encode_params, mtimgcodecJpegEncodeParams_t* jpeg_encode_params,
+    mtimgcodecJpegImageInfo_t* jpeg_image_info)
 {
-    encode_params->struct_type = NVIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS;
+    encode_params->struct_type = MTIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS;
     encode_params->quality = params.quality;
     encode_params->target_psnr = params.target_psnr;
 
     //codec sepcific encode params
     if (params.output_codec == "jpeg2k") {
-        jpeg2k_encode_params->struct_type = NVIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS;
+        jpeg2k_encode_params->struct_type = MTIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS;
         jpeg2k_encode_params->stream_type =
-            output_path.extension().string() == ".jp2" ? NVIMGCODEC_JPEG2K_STREAM_JP2 : NVIMGCODEC_JPEG2K_STREAM_J2K;
+            output_path.extension().string() == ".jp2" ? MTIMGCODEC_JPEG2K_STREAM_JP2 : MTIMGCODEC_JPEG2K_STREAM_J2K;
         jpeg2k_encode_params->code_block_w = params.code_block_w;
         jpeg2k_encode_params->code_block_h = params.code_block_h;
         jpeg2k_encode_params->irreversible = !params.reversible;
@@ -238,20 +238,20 @@ void fill_encode_params(const CommandLineParams& params, fs::path output_path, n
         jpeg2k_encode_params->num_resolutions = params.num_decomps + 1;
         encode_params->struct_next = jpeg2k_encode_params;
     } else if (params.output_codec == "jpeg") {
-        jpeg_encode_params->struct_type = NVIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS;
+        jpeg_encode_params->struct_type = MTIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS;
         jpeg_image_info->encoding = params.jpeg_encoding;
         jpeg_encode_params->optimized_huffman = params.optimized_huffman;
         encode_params->struct_next = jpeg_encode_params;
     }
 }
 
-int encode_one_image(nvimgcodecInstance_t instance, const CommandLineParams& params, const NVCVTensorData& tensor_data, fs::path output_path,
-    cudaStream_t& stream)
+int encode_one_image(mtimgcodecInstance_t instance, const CommandLineParams& params, const NVCVTensorData& tensor_data, fs::path output_path,
+    musaStream_t& stream)
 {
     int result = EXIT_SUCCESS;
 
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    nvimgcodec::adapter::nvcv::TensorData2ImageInfo(&image_info, tensor_data);
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    mtimgcodec::adapter::nvcv::TensorData2ImageInfo(&image_info, tensor_data);
     if (0) {
         std::cout << "Input image info: " << std::endl;
         std::cout << "\t - width:" << image_info.plane_info[0].width << std::endl;
@@ -263,64 +263,64 @@ int encode_one_image(nvimgcodecInstance_t instance, const CommandLineParams& par
         std::cout << "\t - codec:" << params.output_codec.data() << std::endl;
     }
 
-    nvimgcodecImage_t image;
-    nvimgcodecImageCreate(instance, &image, &image_info);
+    mtimgcodecImage_t image;
+    mtimgcodecImageCreate(instance, &image, &image_info);
 
-    nvimgcodecJpegImageInfo_t out_jpeg_image_info{NVIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(nvimgcodecJpegImageInfo_t), 0};
-    nvimgcodecEncodeParams_t encode_params{NVIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(nvimgcodecEncodeParams_t), 0};
-    nvimgcodecJpeg2kEncodeParams_t jpeg2k_encode_params{NVIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(nvimgcodecJpeg2kEncodeParams_t), 0};
-    nvimgcodecJpegEncodeParams_t jpeg_encode_params{NVIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(nvimgcodecJpegEncodeParams_t), 0};
+    mtimgcodecJpegImageInfo_t out_jpeg_image_info{MTIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(mtimgcodecJpegImageInfo_t), 0};
+    mtimgcodecEncodeParams_t encode_params{MTIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(mtimgcodecEncodeParams_t), 0};
+    mtimgcodecJpeg2kEncodeParams_t jpeg2k_encode_params{MTIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(mtimgcodecJpeg2kEncodeParams_t), 0};
+    mtimgcodecJpegEncodeParams_t jpeg_encode_params{MTIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(mtimgcodecJpegEncodeParams_t), 0};
     fill_encode_params(params, output_path, &encode_params, &jpeg2k_encode_params, &jpeg_encode_params, &out_jpeg_image_info);
 
-    nvimgcodecImageInfo_t out_image_info(image_info);
+    mtimgcodecImageInfo_t out_image_info(image_info);
     strcpy(out_image_info.codec_name, params.output_codec.c_str());
     out_image_info.struct_next = &out_jpeg_image_info;
     if (params.enc_color_trans) {
-        out_image_info.color_spec = NVIMGCODEC_COLORSPEC_SYCC;
+        out_image_info.color_spec = MTIMGCODEC_COLORSPEC_SYCC;
     }
-    nvimgcodecCodeStream_t code_stream;
-    nvimgcodecCodeStreamCreateToFile(instance, &code_stream, output_path.string().c_str(), &out_image_info);
+    mtimgcodecCodeStream_t code_stream;
+    mtimgcodecCodeStreamCreateToFile(instance, &code_stream, output_path.string().c_str(), &out_image_info);
 
 
-    nvimgcodecEncoder_t encoder;
-    nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
-    exec_params.device_id = NVIMGCODEC_DEVICE_CURRENT;
-    nvimgcodecEncoderCreate(instance, &encoder, &exec_params, nullptr);
+    mtimgcodecEncoder_t encoder;
+    mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
+    exec_params.device_id = MTIMGCODEC_DEVICE_CURRENT;
+    mtimgcodecEncoderCreate(instance, &encoder, &exec_params, nullptr);
 
-    nvimgcodecFuture_t future;
-    nvimgcodecEncoderEncode(encoder, &image, &code_stream, 1, &encode_params, &future);
+    mtimgcodecFuture_t future;
+    mtimgcodecEncoderEncode(encoder, &image, &code_stream, 1, &encode_params, &future);
 
-    nvimgcodecProcessingStatus_t encode_status;
+    mtimgcodecProcessingStatus_t encode_status;
     size_t status_size;
-    nvimgcodecFutureGetProcessingStatus(future, &encode_status, &status_size);
-    if (encode_status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+    mtimgcodecFutureGetProcessingStatus(future, &encode_status, &status_size);
+    if (encode_status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
         std::cerr << "Error: Something went wrong during encoding" << std::endl;
         result = EXIT_FAILURE;
     }
-    nvimgcodecFutureDestroy(future);
-    nvimgcodecEncoderDestroy(encoder);
-    nvimgcodecImageDestroy(image);
-    nvimgcodecCodeStreamDestroy(code_stream);
+    mtimgcodecFutureDestroy(future);
+    mtimgcodecEncoderDestroy(encoder);
+    mtimgcodecImageDestroy(image);
+    mtimgcodecCodeStreamDestroy(code_stream);
 
     return result;
 }
 
-int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::path output_path, const CommandLineParams& params)
+int process_one_image(mtimgcodecInstance_t instance, fs::path input_path, fs::path output_path, const CommandLineParams& params)
 {
     // tag: Scan input directory and collect source images
     FileNames image_names;
     collect_input_files(input_path.string(), image_names);
 
-    // tag: Create the cuda stream
-    cudaStream_t stream;
-    CHECK_CUDA_ERROR(cudaStreamCreate(&stream));
+    // tag: Create the musa stream
+    musaStream_t stream;
+    CHECK_CUDA_ERROR(musaStreamCreate(&stream));
 
     // tag: Image Loading
-    // nvImageCodec is used to load the image
+    // mtImageCodec is used to load the image
 
     NVCVImageData image_data;
     NVCVTensorData tensor_data;
-    decode_one_image(instance, params, image_names, NVIMGCODEC_SAMPLEFORMAT_P_RGB, &image_data, &tensor_data, stream);
+    decode_one_image(instance, params, image_names, MTIMGCODEC_SAMPLEFORMAT_P_RGB, &image_data, &tensor_data, stream);
     if (0) { // Example for image creation
         nvcv::ImageDataStridedCuda imageDataStridedCuda(image_data);
         NVCVImageHandle img_handle = nullptr;
@@ -367,16 +367,16 @@ int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::pa
     nvcv::Tensor resizedTensor(1, {resizeWidth, resizeHeight}, nvcv::FMT_RGB8);
 
 #ifdef PROFILE_SAMPLE
-    cudaEvent_t start, stop;
-    cudaEventCreate(&start);
-    cudaEventCreate(&stop);
-    cudaEventRecord(start);
+    musaEvent_t start, stop;
+    musaEventCreate(&start);
+    musaEventCreate(&stop);
+    musaEventRecord(start);
 #endif
     // tag: Initialize operators for Crop and Resize
     cvcuda::CustomCrop cropOp;
     cvcuda::Resize resizeOp;
 
-    // tag: Executes the CustomCrop operation on the given cuda stream
+    // tag: Executes the CustomCrop operation on the given musa stream
     cropOp(stream, inTensor, cropTensor, crpRect);
     //cropOp(stream, decodedTensor, cropTensor, crpRect);
 
@@ -385,10 +385,10 @@ int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::pa
 
     // tag: Profile section
 #ifdef PROFILE_SAMPLE
-    cudaEventRecord(stop);
-    cudaEventSynchronize(stop);
+    musaEventRecord(stop);
+    musaEventSynchronize(stop);
     float operatorms = 0;
-    cudaEventElapsedTime(&operatorms, start, stop);
+    musaEventElapsedTime(&operatorms, start, stop);
     std::cout << "Time for Crop and Resize : " << operatorms << " ms" << std::endl;
 #endif
 
@@ -403,15 +403,15 @@ int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::pa
     encode_one_image(instance, params, out_tensor_data, output_path, stream);
 
     // tag: Clean up
-    CHECK_CUDA_ERROR(cudaStreamDestroy(stream));
+    CHECK_CUDA_ERROR(musaStreamDestroy(stream));
     return EXIT_SUCCESS;
 }
 
 void list_cuda_devices(int num_devices)
 {
     for (int i = 0; i < num_devices; i++) {
-        cudaDeviceProp prop;
-        cudaGetDeviceProperties(&prop, i);
+        musaDeviceProp prop;
+        musaGetDeviceProperties(&prop, i);
         printf("Device Number: %d\n", i);
         printf("  Device name: %s\n", prop.name);
         printf("  Memory Clock Rate (KHz): %d\n", prop.memoryClockRate);
@@ -429,40 +429,40 @@ int main(int argc, const char* argv[])
         return status;
     }
     int num_devices = 0;
-    cudaGetDeviceCount(&num_devices);
+    musaGetDeviceCount(&num_devices);
     if (params.list_cuda_devices) {
         list_cuda_devices(num_devices);
     }
 
     if (params.device_id < num_devices) {
-        cudaSetDevice(params.device_id);
+        musaSetDevice(params.device_id);
     } else {
         std::cerr << "Error: Wrong device id #" << params.device_id << std::endl;
         list_cuda_devices(num_devices);
         return EXIT_FAILURE;
     }
 
-    nvimgcodecProperties_t properties{NVIMGCODEC_STRUCTURE_TYPE_PROPERTIES, sizeof(nvimgcodecProperties_t), 0};
-    nvimgcodecGetProperties(&properties);
-    std::cout << "nvImageCodec version: " << NVIMGCODEC_STREAM_VER(properties.version) << std::endl;
-    std::cout << " - Extension API version: " << NVIMGCODEC_STREAM_VER(properties.ext_api_version) << std::endl;
+    mtimgcodecProperties_t properties{MTIMGCODEC_STRUCTURE_TYPE_PROPERTIES, sizeof(mtimgcodecProperties_t), 0};
+    mtimgcodecGetProperties(&properties);
+    std::cout << "mtImageCodec version: " << MTIMGCODEC_STREAM_VER(properties.version) << std::endl;
+    std::cout << " - Extension API version: " << MTIMGCODEC_STREAM_VER(properties.ext_api_version) << std::endl;
     std::cout << " - CUDA Runtime version: " << properties.cudart_version / 1000 << "." << (properties.cudart_version % 1000) / 10
               << std::endl;
-    cudaDeviceProp props;
+    musaDeviceProp props;
     int dev = 0;
-    cudaGetDevice(&dev);
-    cudaGetDeviceProperties(&props, dev);
+    musaGetDevice(&dev);
+    musaGetDeviceProperties(&props, dev);
     std::cout << "Using GPU: " << props.name << " with Compute Capability " << props.major << "." << props.minor << std::endl;
 
-    nvimgcodecInstance_t instance;
-    nvimgcodecInstanceCreateInfo_t instance_create_info{NVIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(nvimgcodecInstanceCreateInfo_t), 0};
+    mtimgcodecInstance_t instance;
+    mtimgcodecInstanceCreateInfo_t instance_create_info{MTIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(mtimgcodecInstanceCreateInfo_t), 0};
     instance_create_info.load_builtin_modules = 1;
     instance_create_info.load_extension_modules = 1;
     instance_create_info.create_debug_messenger = 1;
     instance_create_info.message_severity = verbosity2severity(params.verbose);
-    instance_create_info.message_category = NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
+    instance_create_info.message_category = MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
 
-    nvimgcodecInstanceCreate(&instance, &instance_create_info);
+    mtimgcodecInstanceCreate(&instance, &instance_create_info);
 
     fs::path exe_path(argv[0]);
     fs::path input_path = fs::absolute(exe_path).parent_path() / fs::path(params.input);
@@ -473,7 +473,7 @@ int main(int argc, const char* argv[])
     } else {
         exit_code = process_one_image(instance, input_path, output_path, params);
     }
-    nvimgcodecInstanceDestroy(instance);
+    mtimgcodecInstanceDestroy(instance);
 
     return exit_code;
 }

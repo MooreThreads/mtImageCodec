@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include "nvimgcodec.h"
+#include "mtimgcodec.h"
 #include <memory>
 #include <vector>
 #include <string>
@@ -27,18 +27,18 @@ namespace opencv {
 class OpenCVDecoderPlugin
 {
   public:
-    explicit OpenCVDecoderPlugin(const std::string& codec_name, const nvimgcodecFrameworkDesc_t* framework);
-    const nvimgcodecDecoderDesc_t* getDecoderDesc() const;
+    explicit OpenCVDecoderPlugin(const std::string& codec_name, const mtimgcodecFrameworkDesc_t* framework);
+    const mtimgcodecDecoderDesc_t* getDecoderDesc() const;
 
   private:
-    nvimgcodecStatus_t create(nvimgcodecDecoder_t* decoder, const nvimgcodecExecutionParams_t* exec_params, const char* options);
-    static nvimgcodecStatus_t static_create(void* instance, nvimgcodecDecoder_t* decoder, const nvimgcodecExecutionParams_t* exec_params, const char* options);
+    mtimgcodecStatus_t create(mtimgcodecDecoder_t* decoder, const mtimgcodecExecutionParams_t* exec_params, const char* options);
+    static mtimgcodecStatus_t static_create(void* instance, mtimgcodecDecoder_t* decoder, const mtimgcodecExecutionParams_t* exec_params, const char* options);
 
     std::string codec_name_;
     std::string plugin_id_;
-    nvimgcodecDecoderDesc_t decoder_desc_;
+    mtimgcodecDecoderDesc_t decoder_desc_;
     
-    const nvimgcodecFrameworkDesc_t* framework_;
+    const mtimgcodecFrameworkDesc_t* framework_;
 };
 
 } // namespace opencv

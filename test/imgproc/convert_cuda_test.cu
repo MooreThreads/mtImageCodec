@@ -21,7 +21,7 @@
 #include "convert_test_static.h"
 #include "device_test.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 DEVICE_TEST(ConvertSatCUDA_Dev, float2int, 110, 1024) {
   float f = ldexpf(threadIdx.x-512.0f, blockIdx.x-10);
@@ -121,4 +121,4 @@ TEST(ConvertNorm_CUDA_Host, int8uint16) {
 }
 
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

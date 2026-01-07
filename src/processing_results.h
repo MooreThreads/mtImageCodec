@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <atomic>
 #include <future>
 #include <memory>
@@ -26,23 +26,23 @@
 #include <list>
 #include <vector>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 /**
  * @brief Results of a processing operation.
  */
 struct ProcessingResult
 {
-    nvimgcodecProcessingStatus_t status_ = NVIMGCODEC_PROCESSING_STATUS_UNKNOWN;
+    mtimgcodecProcessingStatus_t status_ = MTIMGCODEC_PROCESSING_STATUS_UNKNOWN;
     std::exception_ptr exception_ = nullptr;
 
     bool isSuccess() const {
-      return status_ == NVIMGCODEC_PROCESSING_STATUS_SUCCESS && exception_ == nullptr;
+      return status_ == MTIMGCODEC_PROCESSING_STATUS_SUCCESS && exception_ == nullptr;
     }
 
-    static ProcessingResult success() { return {NVIMGCODEC_PROCESSING_STATUS_SUCCESS, {}}; }
-    static ProcessingResult failure(nvimgcodecProcessingStatus_t status) { return {status, {}}; }
-    static ProcessingResult failure(std::exception_ptr exception) { return {NVIMGCODEC_PROCESSING_STATUS_FAIL, std::move(exception)}; }
+    static ProcessingResult success() { return {MTIMGCODEC_PROCESSING_STATUS_SUCCESS, {}}; }
+    static ProcessingResult failure(mtimgcodecProcessingStatus_t status) { return {status, {}}; }
+    static ProcessingResult failure(std::exception_ptr exception) { return {MTIMGCODEC_PROCESSING_STATUS_FAIL, std::move(exception)}; }
 };
 
 /**
@@ -51,7 +51,7 @@ struct ProcessingResult
 class ProcessingResultsPromise
 {
   public:
-    using ResultsImpl = std::vector<nvimgcodecProcessingStatus_t>;
+    using ResultsImpl = std::vector<mtimgcodecProcessingStatus_t>;
     using PromiseImpl = std::promise<ResultsImpl>;
     using FutureImpl = std::future<ResultsImpl>;
 
@@ -94,11 +94,11 @@ class ProcessingResultsPromise
     bool isAllSet() const;
 
   private:
-    std::vector<nvimgcodecProcessingStatus_t> results_;
+    std::vector<mtimgcodecProcessingStatus_t> results_;
     std::vector<std::atomic<bool>> is_set_;
     std::atomic<bool> is_all_set_;
     std::atomic<size_t> pending_;
     PromiseImpl promise_impl_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

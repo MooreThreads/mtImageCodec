@@ -21,7 +21,7 @@
 #include <string>
 #include "ienvironment.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class Environment : public IEnvironment
 {
@@ -34,4 +34,4 @@ class Environment : public IEnvironment
     };
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

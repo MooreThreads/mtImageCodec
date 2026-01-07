@@ -17,19 +17,19 @@
 
 #include "color_spec.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 void ColorSpec::exportToPython(py::module& m)
 {
     // clang-format off
-    py::enum_<nvimgcodecColorSpec_t>(m, "ColorSpec", "Enum representing color specification for image.")
-        .value("UNCHANGED", NVIMGCODEC_COLORSPEC_UNCHANGED, "Use the color specification unchanged from the source.")
-        .value("YCC", NVIMGCODEC_COLORSPEC_SYCC, "Use the YCBCr color space.")
-        .value("RGB", NVIMGCODEC_COLORSPEC_SRGB, "Use the standard RGB color space.")
-        .value("GRAY", NVIMGCODEC_COLORSPEC_GRAY, "Use the grayscale color space.")
+    py::enum_<mtimgcodecColorSpec_t>(m, "ColorSpec", "Enum representing color specification for image.")
+        .value("UNCHANGED", MTIMGCODEC_COLORSPEC_UNCHANGED, "Use the color specification unchanged from the source.")
+        .value("YCC", MTIMGCODEC_COLORSPEC_SYCC, "Use the YCBCr color space.")
+        .value("RGB", MTIMGCODEC_COLORSPEC_SRGB, "Use the standard RGB color space.")
+        .value("GRAY", MTIMGCODEC_COLORSPEC_GRAY, "Use the grayscale color space.")
         .export_values();
     // clang-format on
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec
 

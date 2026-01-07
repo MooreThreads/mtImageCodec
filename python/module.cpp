@@ -22,24 +22,24 @@
 
 #include <log.h>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "image.h"
 #include "module.h"
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 uint32_t verbosity2severity(int verbose)
 {
     uint32_t result = 0;
     if (verbose >= 1)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL | NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL | MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR;
     if (verbose >= 2)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING;
     if (verbose >= 3)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO;
     if (verbose >= 4)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG;
     if (verbose >= 5)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE;
 
     return result;
 }
@@ -49,44 +49,44 @@ Module::Module()
 {
     int verbosity = 1;
     std::string verbosity_warning;
-    char* v = std::getenv("PYNVIMGCODEC_VERBOSITY");
+    char* v = std::getenv("PYMTIMGCODEC_VERBOSITY");
     try {
         if (v) {
             verbosity = std::stoi(v);
         }
     } catch (std::invalid_argument const& ex) {
-        verbosity_warning = "PYNVIMGCODEC_VERBOSITY has wrong value";
+        verbosity_warning = "PYMTIMGCODEC_VERBOSITY has wrong value";
     } catch (std::out_of_range const& ex) {
-        verbosity_warning = "PYNVIMGCODEC_VERBOSITY has out of range value";
+        verbosity_warning = "PYMTIMGCODEC_VERBOSITY has out of range value";
     }
 
     if (verbosity > 0) {
-        dbg_messenger_ = std::make_unique<DefaultDebugMessenger>(verbosity2severity(verbosity), NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL);
-        logger_ = std::make_unique<Logger>("pynvimgcodec", dbg_messenger_.get());
+        dbg_messenger_ = std::make_unique<DefaultDebugMessenger>(verbosity2severity(verbosity), MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL);
+        logger_ = std::make_unique<Logger>("pymtimgcodec", dbg_messenger_.get());
 
         if (!verbosity_warning.empty()) {
-            NVIMGCODEC_LOG_WARNING(logger_.get(), verbosity_warning);
+            MTIMGCODEC_LOG_WARNING(logger_.get(), verbosity_warning);
         }
     } else {
-        logger_ = std::make_unique<Logger>("pynvimgcodec");
+        logger_ = std::make_unique<Logger>("pymtimgcodec");
     }
 
-    nvimgcodecInstanceCreateInfo_t instance_create_info{NVIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(nvimgcodecInstanceCreateInfo_t), 0};
+    mtimgcodecInstanceCreateInfo_t instance_create_info{MTIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(mtimgcodecInstanceCreateInfo_t), 0};
     instance_create_info.load_builtin_modules = 1;
     instance_create_info.load_extension_modules = 1;
     instance_create_info.create_debug_messenger = verbosity > 0 ? 1 : 0;
     instance_create_info.debug_messenger_desc = verbosity > 0 ? dbg_messenger_->getDesc() : nullptr;
 
-    nvimgcodecInstanceCreate(&instance_, &instance_create_info);
+    mtimgcodecInstanceCreate(&instance_, &instance_create_info);
 
 }
 
 Module ::~Module()
 {
-    nvimgcodecInstanceDestroy(instance_);
+    mtimgcodecInstanceDestroy(instance_);
 }
 
-void Module::exportToPython(py::module& m, nvimgcodecInstance_t instance)
+void Module::exportToPython(py::module& m, mtimgcodecInstance_t instance)
 {
     m.def(
          "as_image", [instance](py::handle source, intptr_t cuda_stream) -> Image { return Image(instance, source.ptr(), cuda_stream); },
@@ -100,10 +100,10 @@ void Module::exportToPython(py::module& m, nvimgcodecInstance_t instance)
             source: Input DLPack tensor which is encapsulated in a PyCapsule object or other object 
                     with __cuda_array_interface__, __array_interface__ or __dlpack__ and __dlpack_device__ methods.
             
-            cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place in the created Image.
+            cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place in the created Image.
 
         Returns:
-            nvimgcodec.Image
+            mtimgcodec.Image
 
         )pbdoc",
          "source"_a, "cuda_stream"_a = 0, py::keep_alive<0, 1>())
@@ -130,10 +130,10 @@ void Module::exportToPython(py::module& m, nvimgcodecInstance_t instance)
                 sources: List of input DLPack tensors which is encapsulated in a PyCapsule objects or other objects 
                          with __cuda_array_interface__, __array_interface__ or __dlpack__ and __dlpack_device__ methods.
                 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place in created Image.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place in created Image.
 
             Returns:
-                List of nvimgcodec.Image's
+                List of mtimgcodec.Image's
             )pbdoc",
             "sources"_a, "cuda_stream"_a = 0)
         .def(
@@ -146,13 +146,13 @@ void Module::exportToPython(py::module& m, nvimgcodecInstance_t instance)
                 source: Input DLPack tensor which is encapsulated in a PyCapsule object or other (array) object 
                         with __dlpack__  and __dlpack_device__ methods.
                 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place in created Image.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place in created Image.
             
             Returns:
-                nvimgcodec.Image
+                mtimgcodec.Image
 
             )pbdoc",
             "source"_a, "cuda_stream"_a = 0, py::keep_alive<0, 1>());
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

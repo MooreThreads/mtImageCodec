@@ -19,19 +19,19 @@
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "../src/iimage_parser.h"
 #include <memory>
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class MockImageParser : public IImageParser
 {
   public:
     MOCK_METHOD(std::string, getParserId,(), (const, override));
     MOCK_METHOD(std::string, getCodecName,(), (const, override));
-    MOCK_METHOD(nvimgcodecStatus_t, getImageInfo,(
-        nvimgcodecCodeStreamDesc_t* code_stream, nvimgcodecImageInfo_t* image_info) ,(override));
+    MOCK_METHOD(mtimgcodecStatus_t, getImageInfo,(
+        mtimgcodecCodeStreamDesc_t* code_stream, mtimgcodecImageInfo_t* image_info) ,(override));
 };
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

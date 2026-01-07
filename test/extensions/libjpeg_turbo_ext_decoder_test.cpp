@@ -18,7 +18,7 @@
 #include <extensions/libjpeg_turbo/libjpeg_turbo_ext.h>
 #include "common_ext_decoder_test.h"
 #include <gtest/gtest.h>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <parsers/jpeg.h>
 #include <parsers/parser_test_utils.h>
 #include <test_utils.h>
@@ -26,13 +26,13 @@
 #include <fstream>
 #include <string>
 #include <vector>
-#include "nvimgcodec_tests.h"
+#include "mtimgcodec_tests.h"
 
 using ::testing::WithParamInterface;
 using ::testing::Combine;
 using ::testing::Values;
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class LibjpegTurboExtDecoderTest : public CommonExtDecoderTest
 {
@@ -41,15 +41,15 @@ class LibjpegTurboExtDecoderTest : public CommonExtDecoderTest
     {
         CommonExtDecoderTest::SetUp();
 
-        nvimgcodecExtensionDesc_t jpeg_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_jpeg_parser_extension_desc(&jpeg_parser_extension_desc));
+        mtimgcodecExtensionDesc_t jpeg_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_jpeg_parser_extension_desc(&jpeg_parser_extension_desc));
         extensions_.emplace_back();
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecExtensionCreate(instance_, &extensions_.back(), &jpeg_parser_extension_desc));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecExtensionCreate(instance_, &extensions_.back(), &jpeg_parser_extension_desc));
 
-        nvimgcodecExtensionDesc_t libjpeg_turbo_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_libjpeg_turbo_extension_desc(&libjpeg_turbo_extension_desc));
+        mtimgcodecExtensionDesc_t libjpeg_turbo_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_libjpeg_turbo_extension_desc(&libjpeg_turbo_extension_desc));
         extensions_.emplace_back();
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecExtensionCreate(instance_, &extensions_.back(), &libjpeg_turbo_extension_desc));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecExtensionCreate(instance_, &extensions_.back(), &libjpeg_turbo_extension_desc));
     
         CommonExtDecoderTest::CreateDecoder();
     }
@@ -58,28 +58,28 @@ class LibjpegTurboExtDecoderTest : public CommonExtDecoderTest
 TEST_F(LibjpegTurboExtDecoderTest, ROIDecodingWholeImage)
 {
     // Whole image
-    nvimgcodecRegion_t region1{NVIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(nvimgcodecRegion_t), nullptr, 2};
+    mtimgcodecRegion_t region1{MTIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(mtimgcodecRegion_t), nullptr, 2};
     region1.start[0] = 0;
     region1.start[1] = 0;
     region1.end[0] = 426;
     region1.end[1] = 640;
-    TestSingleImage("jpeg/padlock-406986_640_422.jpg", NVIMGCODEC_SAMPLEFORMAT_I_RGB, region1);
+    TestSingleImage("jpeg/padlock-406986_640_422.jpg", MTIMGCODEC_SAMPLEFORMAT_I_RGB, region1);
 }
 
 TEST_F(LibjpegTurboExtDecoderTest, ROIDecodingPortion)
 {
     // Actual ROI
-    nvimgcodecRegion_t region2{NVIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(nvimgcodecRegion_t), nullptr, 2};
+    mtimgcodecRegion_t region2{MTIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(mtimgcodecRegion_t), nullptr, 2};
     region2.start[0] = 10;
     region2.start[1] = 20;
     region2.end[0] = 10 + 100;
     region2.end[1] = 20 + 100;
-    TestSingleImage("jpeg/padlock-406986_640_422.jpg", NVIMGCODEC_SAMPLEFORMAT_I_RGB, region2);
+    TestSingleImage("jpeg/padlock-406986_640_422.jpg", MTIMGCODEC_SAMPLEFORMAT_I_RGB, region2);
 }
 
 class LibjpegTurboExtDecoderTestWithPathAndFormat :
     public LibjpegTurboExtDecoderTest,
-    public ::testing::WithParamInterface<std::tuple<std::string, nvimgcodecSampleFormat_t>>
+    public ::testing::WithParamInterface<std::tuple<std::string, mtimgcodecSampleFormat_t>>
 {
 public:
     void SetUp() override
@@ -90,7 +90,7 @@ public:
     }
 
     std::string image_path;
-    nvimgcodecSampleFormat_t sample_format;
+    mtimgcodecSampleFormat_t sample_format;
 };
 
 TEST_P(LibjpegTurboExtDecoderTestWithPathAndFormat, SingleImage)
@@ -104,10 +104,10 @@ INSTANTIATE_TEST_SUITE_P(LIBJPEG_TURBO_DECODE_420,
         Values(
             "jpeg/padlock-406986_640_420.jpg"
         ), Values (
-            NVIMGCODEC_SAMPLEFORMAT_I_RGB,
-            NVIMGCODEC_SAMPLEFORMAT_I_BGR,
-            NVIMGCODEC_SAMPLEFORMAT_P_RGB,
-            NVIMGCODEC_SAMPLEFORMAT_P_BGR
+            MTIMGCODEC_SAMPLEFORMAT_I_RGB,
+            MTIMGCODEC_SAMPLEFORMAT_I_BGR,
+            MTIMGCODEC_SAMPLEFORMAT_P_RGB,
+            MTIMGCODEC_SAMPLEFORMAT_P_BGR
         )
     )
 );
@@ -126,19 +126,19 @@ INSTANTIATE_TEST_SUITE_P(LIBJPEG_TURBO_DECODE_I_RGB,
             "jpeg/ycck_colorspace.jpg",
             "jpeg/progressive-subsampled-imagenet-n02089973_1957.jpg"
         ), Values (
-            NVIMGCODEC_SAMPLEFORMAT_I_RGB
+            MTIMGCODEC_SAMPLEFORMAT_I_RGB
         )
     )
 );
 
 INSTANTIATE_TEST_SUITE_P(LIBJPEG_TURBO_DECODE_GRAY,
     LibjpegTurboExtDecoderTestWithPathAndFormat,
-    Values(std::tuple{"jpeg/padlock-406986_640_gray.jpg", NVIMGCODEC_SAMPLEFORMAT_P_Y})
+    Values(std::tuple{"jpeg/padlock-406986_640_gray.jpg", MTIMGCODEC_SAMPLEFORMAT_P_Y})
 );
 
 class LibjpegTurboExtDecoderTestUnsupported :
     public LibjpegTurboExtDecoderTest,
-    public ::testing::WithParamInterface<std::tuple<std::string, nvimgcodecSampleDataType_t, nvimgcodecProcessingStatus>>
+    public ::testing::WithParamInterface<std::tuple<std::string, mtimgcodecSampleDataType_t, mtimgcodecProcessingStatus>>
 {
 public:
     void SetUp() override
@@ -150,14 +150,14 @@ public:
     }
 
     std::string image_path;
-    nvimgcodecSampleDataType_t sample_data_type;
-    nvimgcodecProcessingStatus expected_decode_status;
+    mtimgcodecSampleDataType_t sample_data_type;
+    mtimgcodecProcessingStatus expected_decode_status;
 };
 
 
 TEST_P(LibjpegTurboExtDecoderTestUnsupported, TestNotSupported)
 {
-    TestNotSupported(image_path, NVIMGCODEC_SAMPLEFORMAT_I_RGB, sample_data_type, expected_decode_status);
+    TestNotSupported(image_path, MTIMGCODEC_SAMPLEFORMAT_I_RGB, sample_data_type, expected_decode_status);
 }
 
 INSTANTIATE_TEST_SUITE_P(LIBJPEG_TURBO_DECODE_EXIF_ORIENTATION,
@@ -172,9 +172,9 @@ INSTANTIATE_TEST_SUITE_P(LIBJPEG_TURBO_DECODE_EXIF_ORIENTATION,
             "jpeg/exif/padlock-406986_640_rotate_180.jpg",
             "jpeg/exif/padlock-406986_640_rotate_270.jpg"
         ), Values(
-            NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8
+            MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8
         ), Values (
-            NVIMGCODEC_PROCESSING_STATUS_ORIENTATION_UNSUPPORTED
+            MTIMGCODEC_PROCESSING_STATUS_ORIENTATION_UNSUPPORTED
         )
     )
 );
@@ -185,14 +185,14 @@ INSTANTIATE_TEST_SUITE_P(LIBJPEG_TURBO_DECODE_SAMPLE_TYPE_UNSUPPORTED,
         Values(
             "jpeg/padlock-406986_640_444.jpg"
         ), Values(
-            NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32,
-            NVIMGCODEC_SAMPLE_DATA_TYPE_INT16,
-            NVIMGCODEC_SAMPLE_DATA_TYPE_INT8,
-            NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16
+            MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32,
+            MTIMGCODEC_SAMPLE_DATA_TYPE_INT16,
+            MTIMGCODEC_SAMPLE_DATA_TYPE_INT8,
+            MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16
         ), Values(
-            NVIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED
+            MTIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED
         )
     )
 );
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

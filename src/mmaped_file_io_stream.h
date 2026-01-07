@@ -19,7 +19,7 @@
 
 #include "file_io_stream.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class MmapedFileIoStream : public FileIoStream
 {
@@ -43,4 +43,4 @@ class MmapedFileIoStream : public FileIoStream
     std::size_t pos_;
     bool read_ahead_whole_file_;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

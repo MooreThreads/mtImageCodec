@@ -19,7 +19,7 @@
 #include <gtest/gtest.h>
 #include <atomic>
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 TEST(ThreadPool, AddWork) {
   ThreadPool tp(16, 0, false, "ThreadPool test");
@@ -48,4 +48,4 @@ TEST(ThreadPool, AddWorkImmediateStart) {
 
 }  // namespace test
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

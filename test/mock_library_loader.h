@@ -20,7 +20,7 @@
 #include <gmock/gmock.h>
 #include "../src/ilibrary_loader.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class MockLibraryLoader : public ILibraryLoader
 {
@@ -31,4 +31,4 @@ class MockLibraryLoader : public ILibraryLoader
         (override));
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

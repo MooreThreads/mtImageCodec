@@ -12,9 +12,9 @@ scipy==1.15.1; python_version >= '3.10'
 pytest==8.3.4
 pynvml==11.5.3
 nvidia-pyindex==1.0.9
-nvidia-nvjpeg-cu11
-nvidia-nvjpeg2k-cu11
-nvidia_nvtiff_cu11
+nvidia-mtjpeg-cu11
+nvidia-mtjpeg2k-cu11
+nvidia_mttiff_cu11
 nvidia-nvcomp-cu11
 nvidia-cuda-runtime-cu11
 

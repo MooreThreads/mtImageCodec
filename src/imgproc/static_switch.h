@@ -19,7 +19,7 @@
 
 #include "type_utils.h"
 
-#ifdef __CUDACC__
+#ifdef __MUSACC__
 #ifdef BOOST_PP_VARIADICS
 #undef BOOST_PP_VARIADICS
 #endif
@@ -45,9 +45,9 @@
  *
  * Proposed usage:
  * ```
- * #define NVIMGCODEC_TYPE_SWITCH(id, type, types, ...) \
+ * #define MTIMGCODEC_TYPE_SWITCH(id, type, types, ...) \
  *    TYPE_SWITCH(id, type, types, TypeTag, (__VA_ARGS__), \
- *                (NVIMGCODEC_FAIL("Type id does not match any of " #types);)
+ *                (MTIMGCODEC_FAIL("Type id does not match any of " #types);)
  * ```
  *
  * TypeTag is a proposed name for mapping types to TypeId
@@ -59,19 +59,19 @@
 
 // HC SVNT DRACONES
 
-#define NVIMGCODEC_REMOVE_PAREN_IMPL(...) __VA_ARGS__
-#define NVIMGCODEC_REMOVE_PAREN(args) NVIMGCODEC_REMOVE_PAREN_IMPL args
+#define MTIMGCODEC_REMOVE_PAREN_IMPL(...) __VA_ARGS__
+#define MTIMGCODEC_REMOVE_PAREN(args) MTIMGCODEC_REMOVE_PAREN_IMPL args
 
-#define NVIMGCODEC_TYPE_SWITCH_IMPL3(type_, type_tag_, type_name_, code_, ...) \
+#define MTIMGCODEC_TYPE_SWITCH_IMPL3(type_, type_tag_, type_name_, code_, ...) \
     case type_tag_<BOOST_PP_REMOVE_PARENS(type_)>::value: {                    \
         using type_name_ = BOOST_PP_REMOVE_PARENS(type_);                      \
         BOOST_PP_REMOVE_PARENS(code_);                                         \
         __VA_ARGS__ \
   } break;
 
-#define NVIMGCODEC_TYPE_SWITCH_IMPL2(...) NVIMGCODEC_TYPE_SWITCH_IMPL3(__VA_ARGS__)
+#define MTIMGCODEC_TYPE_SWITCH_IMPL2(...) MTIMGCODEC_TYPE_SWITCH_IMPL3(__VA_ARGS__)
 
-#define NVIMGCODEC_TYPE_SWITCH_IMPL(r, args, type) NVIMGCODEC_TYPE_SWITCH_IMPL2(type, NVIMGCODEC_REMOVE_PAREN(args))
+#define MTIMGCODEC_TYPE_SWITCH_IMPL(r, args, type) MTIMGCODEC_TYPE_SWITCH_IMPL2(type, MTIMGCODEC_REMOVE_PAREN(args))
 
 /// Pastes the case_ code specialized for each type in types_.
 /// The specialization is performed by aliasing a particular type with a typedef named type_name_.
@@ -100,21 +100,21 @@
 /// )
 /// ```
 #define TYPE_SWITCH(id_, type_tag_, type_name_, types, case_, default_) switch (id_) { \
-    BOOST_PP_SEQ_FOR_EACH(NVIMGCODEC_TYPE_SWITCH_IMPL, (type_tag_, type_name_, case_), \
-                          BOOST_PP_VARIADIC_TO_SEQ(NVIMGCODEC_REMOVE_PAREN(types))) \
+    BOOST_PP_SEQ_FOR_EACH(MTIMGCODEC_TYPE_SWITCH_IMPL, (type_tag_, type_name_, case_), \
+                          BOOST_PP_VARIADIC_TO_SEQ(MTIMGCODEC_REMOVE_PAREN(types))) \
   default: \
   { BOOST_PP_REMOVE_PARENS(default_); } \
   }
 
-#define NVIMGCODEC_VALUE_SWITCH_IMPL3(value_, value_name_, code_) case value_: { \
+#define MTIMGCODEC_VALUE_SWITCH_IMPL3(value_, value_name_, code_) case value_: { \
   const auto value_name_ = value_; \
     BOOST_PP_REMOVE_PARENS(code_); \
   } break; \
 
-#define NVIMGCODEC_VALUE_SWITCH_IMPL2(...) NVIMGCODEC_VALUE_SWITCH_IMPL3(__VA_ARGS__)
+#define MTIMGCODEC_VALUE_SWITCH_IMPL2(...) MTIMGCODEC_VALUE_SWITCH_IMPL3(__VA_ARGS__)
 
-#define NVIMGCODEC_VALUE_SWITCH_IMPL(r, args, value) \
-  NVIMGCODEC_VALUE_SWITCH_IMPL2(value, NVIMGCODEC_REMOVE_PAREN(args))
+#define MTIMGCODEC_VALUE_SWITCH_IMPL(r, args, value) \
+  MTIMGCODEC_VALUE_SWITCH_IMPL2(value, MTIMGCODEC_REMOVE_PAREN(args))
 
 /// Pastes the case_ code specialized for each value in values.
 /// The specialization is performed by aliasing a value with a constant named constant_name_
@@ -134,8 +134,8 @@
 /// )
 /// ```
 #define VALUE_SWITCH(value_, value_name_, values, case_, default_) switch (value_) { \
-    BOOST_PP_SEQ_FOR_EACH(NVIMGCODEC_VALUE_SWITCH_IMPL, (value_name_, case_), \
-                          BOOST_PP_VARIADIC_TO_SEQ(NVIMGCODEC_REMOVE_PAREN(values))) \
+    BOOST_PP_SEQ_FOR_EACH(MTIMGCODEC_VALUE_SWITCH_IMPL, (value_name_, case_), \
+                          BOOST_PP_VARIADIC_TO_SEQ(MTIMGCODEC_REMOVE_PAREN(values))) \
   default: \
   { BOOST_PP_REMOVE_PARENS(default_); } \
   }

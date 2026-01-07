@@ -17,27 +17,27 @@
 
 #include "jpeg2k_prog_order.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 void Jpeg2kProgOrder::exportToPython(py::module& m)
 {
     // clang-format off
-    py::enum_<nvimgcodecJpeg2kProgOrder_t>(m, "Jpeg2kProgOrder", "Enum representing progression orders in the JPEG2000 standard.")
-        .value("LRCP", NVIMGCODEC_JPEG2K_PROG_ORDER_LRCP, 
+    py::enum_<mtimgcodecJpeg2kProgOrder_t>(m, "Jpeg2kProgOrder", "Enum representing progression orders in the JPEG2000 standard.")
+        .value("LRCP", MTIMGCODEC_JPEG2K_PROG_ORDER_LRCP, 
             R"pbdoc(
             Layer-Resolution-Component-Position progression order.
 
             This progression order encodes data by layer first, then by resolution, 
             component, and position, optimizing for scalability in quality.
             )pbdoc")
-        .value("RLCP", NVIMGCODEC_JPEG2K_PROG_ORDER_RLCP,
+        .value("RLCP", MTIMGCODEC_JPEG2K_PROG_ORDER_RLCP,
             R"pbdoc(
             Resolution-Layer-Component-Position progression order.
 
             This progression order encodes data by resolution first, followed by layer,
             component, and position, optimizing for scalability in resolution.
             )pbdoc")
-        .value("RPCL", NVIMGCODEC_JPEG2K_PROG_ORDER_RPCL,
+        .value("RPCL", MTIMGCODEC_JPEG2K_PROG_ORDER_RPCL,
             R"pbdoc(
             Resolution-Position-Component-Layer progression order.
 
@@ -45,14 +45,14 @@ void Jpeg2kProgOrder::exportToPython(py::module& m)
             component, and layer, which is useful for progressive transmission by 
             resolution.
             )pbdoc")
-        .value("PCRL", NVIMGCODEC_JPEG2K_PROG_ORDER_PCRL,
+        .value("PCRL", MTIMGCODEC_JPEG2K_PROG_ORDER_PCRL,
             R"pbdoc(
             Position-Component-Resolution-Layer progression order.
 
             This progression order encodes data by position first, followed by component,
             resolution, and layer. It is beneficial for progressive transmission by spatial area.
             )pbdoc")
-        .value("CPRL", NVIMGCODEC_JPEG2K_PROG_ORDER_CPRL,
+        .value("CPRL", MTIMGCODEC_JPEG2K_PROG_ORDER_CPRL,
             R"pbdoc(
             Component-Position-Resolution-Layer progression order.
 
@@ -63,4 +63,4 @@ void Jpeg2kProgOrder::exportToPython(py::module& m)
     // clang-format on
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

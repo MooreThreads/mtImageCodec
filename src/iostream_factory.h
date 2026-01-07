@@ -24,7 +24,7 @@
 #include "iiostream_factory.h"
 #include "mem_io_stream.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IoStream;
 class IoStreamFactory : public IIoStreamFactory
@@ -46,4 +46,4 @@ class IoStreamFactory : public IIoStreamFactory
     }
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -20,7 +20,7 @@
 #include <map>
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
  std::string file_ext_to_codec(const std::string& file_ext)
  {

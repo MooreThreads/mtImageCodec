@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <cuda.h>
+#include <musa.h>
 
 bool cuInitChecked();
 bool cuIsSymbolAvailable(const char *name);

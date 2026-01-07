@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 #include <memory>
@@ -25,7 +25,7 @@
 #include "code_stream.h"
 #include "region.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -48,7 +48,7 @@ class DecodeSource
     const CodeStream* code_stream() const;
     std::optional<Region> region() const;
 
-    static void exportToPython(py::module& m, nvimgcodecInstance_t instance);
+    static void exportToPython(py::module& m, mtimgcodecInstance_t instance);
 
   private:
     std::unique_ptr<CodeStream> code_stream_;  // owned by this instance
@@ -59,4 +59,4 @@ class DecodeSource
 
 std::ostream& operator<<(std::ostream& os, const DecodeSource& ds);
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

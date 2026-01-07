@@ -18,11 +18,11 @@
 #include <memory>
 #include "encode_state_batch.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 void EncodeStateBatch::setPromise(std::shared_ptr<ProcessingResultsPromise> promise)
 {
     promise_ = std::move(promise);
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

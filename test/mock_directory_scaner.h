@@ -22,7 +22,7 @@
 
 #include <filesystem>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace fs = std::filesystem;
 
@@ -36,4 +36,4 @@ class MockDirectoryScaner : public IDirectoryScaner
     MOCK_METHOD(bool, exists, (const fs::path& p), (override));
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

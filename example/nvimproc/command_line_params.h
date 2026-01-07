@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <filesystem>
 #include <string>
 
@@ -43,9 +43,9 @@ struct CommandLineParams
     bool enc_color_trans;
     bool optimized_huffman;
     bool ignore_orientation;
-    nvimgcodecJpegEncoding_t jpeg_encoding;
-    nvimgcodecJpeg2kProgOrder_t jpeg2k_prog_order;
-    nvimgcodecChromaSubsampling_t chroma_subsampling;
+    mtimgcodecJpegEncoding_t jpeg_encoding;
+    mtimgcodecJpeg2kProgOrder_t jpeg2k_prog_order;
+    mtimgcodecChromaSubsampling_t chroma_subsampling;
     bool list_cuda_devices;
 };
 
@@ -88,7 +88,7 @@ int process_commandline_params(int argc, const char* argv[], CommandLineParams* 
         std::cout << "  -h --help\t\t: show help" << std::endl;
         std::cout << "  -v --verbose\t\t: verbosity level from 0 to 5 (default 1)" << std::endl;
         std::cout << "  -w\t\t\t: warmup iterations (default 0)" << std::endl;
-        std::cout << "  -l\t\t\t: List cuda devices" << std::endl;
+        std::cout << "  -l\t\t\t: List musa devices" << std::endl;
         std::cout << "  -b --batch_size\t: Batch size (default 1)" << std::endl;
         std::cout << "  -d --device\t: Cuda device (default 0)" << std::endl;
         std::cout << std::endl;
@@ -196,21 +196,21 @@ int process_commandline_params(int argc, const char* argv[], CommandLineParams* 
         params->optimized_huffman = strcmp(argv[pidx + 1], "true") == 0;
     }
 
-    params->jpeg_encoding = NVIMGCODEC_JPEG_ENCODING_BASELINE_DCT;
+    params->jpeg_encoding = MTIMGCODEC_JPEG_ENCODING_BASELINE_DCT;
     if ((pidx = find_param_index(argv, argc, "--jpeg_encoding")) != -1) {
         if (strcmp(argv[pidx + 1], "baseline_dct") == 0) {
-            params->jpeg_encoding = NVIMGCODEC_JPEG_ENCODING_BASELINE_DCT;
+            params->jpeg_encoding = MTIMGCODEC_JPEG_ENCODING_BASELINE_DCT;
         } else if (strcmp(argv[pidx + 1], "progressive_dct") == 0) {
-            params->jpeg_encoding = NVIMGCODEC_JPEG_ENCODING_PROGRESSIVE_DCT_HUFFMAN;
+            params->jpeg_encoding = MTIMGCODEC_JPEG_ENCODING_PROGRESSIVE_DCT_HUFFMAN;
         } else {
             std::cout << "Unknown jpeg encoding type: " << argv[pidx + 1] << std::endl;
         }
     }
-    params->chroma_subsampling = NVIMGCODEC_SAMPLING_444;
+    params->chroma_subsampling = MTIMGCODEC_SAMPLING_444;
     if ((pidx = find_param_index(argv, argc, "--chroma_subsampling")) != -1) {
-        std::map<std::string, nvimgcodecChromaSubsampling_t> str2Css = {{"444", NVIMGCODEC_SAMPLING_444}, {"420", NVIMGCODEC_SAMPLING_420},
-            {"440", NVIMGCODEC_SAMPLING_440}, {"422", NVIMGCODEC_SAMPLING_422}, {"411", NVIMGCODEC_SAMPLING_411},
-            {"410", NVIMGCODEC_SAMPLING_410}, {"gray", NVIMGCODEC_SAMPLING_GRAY}, {"410v", NVIMGCODEC_SAMPLING_410V}};
+        std::map<std::string, mtimgcodecChromaSubsampling_t> str2Css = {{"444", MTIMGCODEC_SAMPLING_444}, {"420", MTIMGCODEC_SAMPLING_420},
+            {"440", MTIMGCODEC_SAMPLING_440}, {"422", MTIMGCODEC_SAMPLING_422}, {"411", MTIMGCODEC_SAMPLING_411},
+            {"410", MTIMGCODEC_SAMPLING_410}, {"gray", MTIMGCODEC_SAMPLING_GRAY}, {"410v", MTIMGCODEC_SAMPLING_410V}};
         auto it = str2Css.find(argv[pidx + 1]);
         if (it != str2Css.end()) {
             params->chroma_subsampling = it->second;
@@ -218,11 +218,11 @@ int process_commandline_params(int argc, const char* argv[], CommandLineParams* 
             std::cout << "Unknown chroma subsampling type: " << argv[pidx + 1] << std::endl;
         }
     }
-    params->jpeg2k_prog_order = NVIMGCODEC_JPEG2K_PROG_ORDER_RPCL;
+    params->jpeg2k_prog_order = MTIMGCODEC_JPEG2K_PROG_ORDER_RPCL;
     if ((pidx = find_param_index(argv, argc, "--jpeg2k_prog_order")) != -1) {
-        std::map<std::string, nvimgcodecJpeg2kProgOrder_t> str2Css = {{"LRCP", NVIMGCODEC_JPEG2K_PROG_ORDER_LRCP},
-            {"RLCP", NVIMGCODEC_JPEG2K_PROG_ORDER_RLCP}, {"RPCL", NVIMGCODEC_JPEG2K_PROG_ORDER_RPCL},
-            {"PCRL", NVIMGCODEC_JPEG2K_PROG_ORDER_PCRL}, {"CPRL", NVIMGCODEC_JPEG2K_PROG_ORDER_CPRL}};
+        std::map<std::string, mtimgcodecJpeg2kProgOrder_t> str2Css = {{"LRCP", MTIMGCODEC_JPEG2K_PROG_ORDER_LRCP},
+            {"RLCP", MTIMGCODEC_JPEG2K_PROG_ORDER_RLCP}, {"RPCL", MTIMGCODEC_JPEG2K_PROG_ORDER_RPCL},
+            {"PCRL", MTIMGCODEC_JPEG2K_PROG_ORDER_PCRL}, {"CPRL", MTIMGCODEC_JPEG2K_PROG_ORDER_CPRL}};
         auto it = str2Css.find(argv[pidx + 1]);
         if (it != str2Css.end()) {
             params->jpeg2k_prog_order = it->second;

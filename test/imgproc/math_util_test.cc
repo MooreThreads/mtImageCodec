@@ -18,7 +18,7 @@
 #include <gtest/gtest.h>
 #include "imgproc/math_util.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 TEST(MathUtil, rsqrt) {
   constexpr float rel_err = 5e-6f;
@@ -104,4 +104,4 @@ TEST(MathUtil, IpowUnsigned) {
   EXPECT_EQ(ipow(2u, 2u), 4u);
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

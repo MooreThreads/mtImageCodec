@@ -17,48 +17,48 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-inline size_t sample_type_to_bytes_per_element(nvimgcodecSampleDataType_t sample_type)
+inline size_t sample_type_to_bytes_per_element(mtimgcodecSampleDataType_t sample_type)
 {
     //Shift by 8 since 8..15 bits represents type bitdepth,  then shift by 3 to convert to # bytes 
     return static_cast<unsigned int>(sample_type) >> (8 + 3);
 }
 
-inline bool is_sample_format_interleaved(nvimgcodecSampleFormat_t sample_format)
+inline bool is_sample_format_interleaved(mtimgcodecSampleFormat_t sample_format)
 {
     //First bit of sample format says if this is interleaved or not  
     return static_cast<int>(sample_format) % 2 == 0 ;
 }
 
-inline std::string format_str_from_type(nvimgcodecSampleDataType_t type)
+inline std::string format_str_from_type(mtimgcodecSampleDataType_t type)
 {
     switch (type) {
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT8:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT8:
         return "|i1";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8:
         return "|u1";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT16:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT16:
         return "<i2";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16:
         return "<u2";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT32:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT32:
         return "<i4";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT32:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT32:
         return "<u4";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT64:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT64:
         return "<i8";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT64:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT64:
         return "<u8";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16:
         return "<f2";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32:
         return "<f4";
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64:
         return "<f8";
     default:
         break;
@@ -66,37 +66,37 @@ inline std::string format_str_from_type(nvimgcodecSampleDataType_t type)
     return "";
 }
 
-inline nvimgcodecSampleDataType_t type_from_format_str(const std::string& typestr)
+inline mtimgcodecSampleDataType_t type_from_format_str(const std::string& typestr)
 {
     pybind11::ssize_t itemsize = py::dtype(typestr).itemsize();
     if (itemsize == 1) {
         if (py::dtype(typestr).kind() == 'i')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT8;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT8;
         if (py::dtype(typestr).kind() == 'u')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
     } else if (itemsize == 2) {
         if (py::dtype(typestr).kind() == 'i')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT16;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT16;
         if (py::dtype(typestr).kind() == 'u')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
         if (py::dtype(typestr).kind() == 'f')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16;
     } else if (itemsize == 4) {
         if (py::dtype(typestr).kind() == 'i')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT32;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT32;
         if (py::dtype(typestr).kind() == 'u')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT32;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT32;
         if (py::dtype(typestr).kind() == 'f')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32;
     } else if (itemsize == 8) {
         if (py::dtype(typestr).kind() == 'i')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT64;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT64;
         if (py::dtype(typestr).kind() == 'u')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT64;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT64;
         if (py::dtype(typestr).kind() == 'f')
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64;
     }
-    return NVIMGCODEC_SAMPLE_DATA_TYPE_UNKNOWN;
+    return MTIMGCODEC_SAMPLE_DATA_TYPE_UNKNOWN;
 }
 
 inline std::string dtype_to_str(const py::dtype& t)
@@ -158,4 +158,4 @@ inline bool is_c_style_contiguous(const py::dict& iface)
     return false;
 } 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

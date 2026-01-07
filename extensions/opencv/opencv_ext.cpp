@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "opencv_encoder.h"
 #include "opencv_decoder.h"
 #include "log.h"
@@ -26,7 +26,7 @@ namespace opencv {
 struct OpenCVImgCodecsExtension
 {
   public:
-    explicit OpenCVImgCodecsExtension(const nvimgcodecFrameworkDesc_t* framework)
+    explicit OpenCVImgCodecsExtension(const mtimgcodecFrameworkDesc_t* framework)
         : framework_(framework)
         , decoders_{
             OpenCVDecoderPlugin("jpeg", framework),
@@ -47,11 +47,11 @@ struct OpenCVImgCodecsExtension
         }
     {
         for (const auto& decoder : decoders_) {
-            framework_->registerDecoder(framework_->instance, decoder.getDecoderDesc(), NVIMGCODEC_PRIORITY_LOW);
+            framework_->registerDecoder(framework_->instance, decoder.getDecoderDesc(), MTIMGCODEC_PRIORITY_LOW);
         }
 
         for (const auto& encoder : encoders_) {
-            framework_->registerEncoder(framework_->instance, encoder.getEncoderDesc(), NVIMGCODEC_PRIORITY_LOW);
+            framework_->registerEncoder(framework_->instance, encoder.getEncoderDesc(), MTIMGCODEC_PRIORITY_LOW);
         }
     }
 
@@ -65,35 +65,35 @@ struct OpenCVImgCodecsExtension
         }
     }
 
-    static nvimgcodecStatus_t opencvExtensionCreate(void* instance, nvimgcodecExtension_t* extension, const nvimgcodecFrameworkDesc_t* framework)
+    static mtimgcodecStatus_t opencvExtensionCreate(void* instance, mtimgcodecExtension_t* extension, const mtimgcodecFrameworkDesc_t* framework)
     {
         try {
             XM_CHECK_NULL(framework)
-            NVIMGCODEC_LOG_TRACE(framework, "opencv_ext", "nvimgcodecExtensionCreate");
+            MTIMGCODEC_LOG_TRACE(framework, "opencv_ext", "mtimgcodecExtensionCreate");
 
             XM_CHECK_NULL(extension)
-            *extension = reinterpret_cast<nvimgcodecExtension_t>(new opencv::OpenCVImgCodecsExtension(framework));
+            *extension = reinterpret_cast<mtimgcodecExtension_t>(new opencv::OpenCVImgCodecsExtension(framework));
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
-    static nvimgcodecStatus_t opencvExtensionDestroy(nvimgcodecExtension_t extension)
+    static mtimgcodecStatus_t opencvExtensionDestroy(mtimgcodecExtension_t extension)
     {
         try {
             XM_CHECK_NULL(extension)
             auto ext_handle = reinterpret_cast<opencv::OpenCVImgCodecsExtension*>(extension);
-            NVIMGCODEC_LOG_TRACE(ext_handle->framework_, "opencv_ext", "nvimgcodecExtensionDestroy");
+            MTIMGCODEC_LOG_TRACE(ext_handle->framework_, "opencv_ext", "mtimgcodecExtensionDestroy");
             delete ext_handle;
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
   private:
-    const nvimgcodecFrameworkDesc_t* framework_;
+    const mtimgcodecFrameworkDesc_t* framework_;
     OpenCVDecoderPlugin decoders_[7];
     OpenCVEncoderPlugin encoders_[7];
 };
@@ -102,31 +102,31 @@ struct OpenCVImgCodecsExtension
 
 
 // clang-format off
-nvimgcodecExtensionDesc_t opencv_extension = {
-    NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
-    sizeof(nvimgcodecExtensionDesc_t),
+mtimgcodecExtensionDesc_t opencv_extension = {
+    MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
+    sizeof(mtimgcodecExtensionDesc_t),
     NULL,
 
     NULL,
     "opencv_extension",
-    NVIMGCODEC_VER,
-    NVIMGCODEC_EXT_API_VER,
+    MTIMGCODEC_VER,
+    MTIMGCODEC_EXT_API_VER,
 
     opencv::OpenCVImgCodecsExtension::opencvExtensionCreate,
     opencv::OpenCVImgCodecsExtension::opencvExtensionDestroy
 };
 // clang-format on
 
-nvimgcodecStatus_t get_opencv_extension_desc(nvimgcodecExtensionDesc_t* ext_desc)
+mtimgcodecStatus_t get_opencv_extension_desc(mtimgcodecExtensionDesc_t* ext_desc)
 {
     if (ext_desc == nullptr) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
-    if (ext_desc->struct_type != NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+    if (ext_desc->struct_type != MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
     *ext_desc = opencv_extension;
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }

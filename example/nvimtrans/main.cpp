@@ -16,8 +16,8 @@
  */
 
 
-#include <cuda_runtime_api.h>
-#include <nvimgcodec.h>
+#include <musa_runtime_api.h>
+#include <mtimgcodec.h>
 #include <stdlib.h>
 #include <string.h>
 #include <algorithm>
@@ -33,8 +33,8 @@
 #include "command_line_params.h"
 
 
-#ifdef NVIMGCODEC_REGISTER_EXT_API
-    #include <extensions/nvpnm/nvpnm_ext.h>
+#ifdef MTIMGCODEC_REGISTER_EXT_API
+    #include <extensions/mtpnm/mtpnm_ext.h>
 #endif
 
 namespace fs = std::filesystem;
@@ -45,19 +45,19 @@ namespace fs = std::filesystem;
 
 #define CHECK_CUDA(call)                                                                                          \
     {                                                                                                             \
-        cudaError_t _e = (call);                                                                                  \
-        if (_e != cudaSuccess) {                                                                                  \
+        musaError_t _e = (call);                                                                                  \
+        if (_e != musaSuccess) {                                                                                  \
             std::cerr << "CUDA Runtime failure: '#" << std::to_string(_e) << "' at " << __FILE__ << ":" << __LINE__ << std::endl; \
             return EXIT_FAILURE;                                                                                  \
         }                                                                                                         \
     }
 
-#define CHECK_NVIMGCODEC(call)                                   \
+#define CHECK_MTIMGCODEC(call)                                   \
     {                                                           \
-        nvimgcodecStatus_t _e = (call);                          \
-        if (_e != NVIMGCODEC_STATUS_SUCCESS) {                   \
+        mtimgcodecStatus_t _e = (call);                          \
+        if (_e != MTIMGCODEC_STATUS_SUCCESS) {                   \
             std::stringstream _error;                           \
-            _error << "nvImageCodec failure: '#" << std::to_string(_e) << "'"; \
+            _error << "mtImageCodec failure: '#" << std::to_string(_e) << "'"; \
             throw std::runtime_error(_error.str());             \
         }                                                       \
     }
@@ -97,37 +97,37 @@ uint32_t verbosity2severity(int verbose)
 {
     uint32_t result = 0;
     if (verbose >= 1)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL | NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL | MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR;
     if (verbose >= 2)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING;
     if (verbose >= 3)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO;
     if (verbose >= 4)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG;
     if (verbose >= 5)
-        result |= NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE;
+        result |= MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE;
 
     return result;
 }
 
-inline size_t sample_type_to_bytes_per_element(nvimgcodecSampleDataType_t sample_type)
+inline size_t sample_type_to_bytes_per_element(mtimgcodecSampleDataType_t sample_type)
 {
     return static_cast<unsigned int>(sample_type)>> (8+3);
 }
 
-void fill_encode_params(const CommandLineParams& params, fs::path output_path, nvimgcodecEncodeParams_t* encode_params,
-    nvimgcodecJpeg2kEncodeParams_t* jpeg2k_encode_params, nvimgcodecJpegEncodeParams_t* jpeg_encode_params,
-    nvimgcodecJpegImageInfo_t* jpeg_image_info)
+void fill_encode_params(const CommandLineParams& params, fs::path output_path, mtimgcodecEncodeParams_t* encode_params,
+    mtimgcodecJpeg2kEncodeParams_t* jpeg2k_encode_params, mtimgcodecJpegEncodeParams_t* jpeg_encode_params,
+    mtimgcodecJpegImageInfo_t* jpeg_image_info)
 {
-    encode_params->struct_type = NVIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS;
+    encode_params->struct_type = MTIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS;
     encode_params->quality = params.quality;
     encode_params->target_psnr = params.target_psnr;
 
     //codec sepcific encode params
     if (params.output_codec == "jpeg2k") {
-        jpeg2k_encode_params->struct_type = NVIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS;
+        jpeg2k_encode_params->struct_type = MTIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS;
         jpeg2k_encode_params->stream_type =
-            output_path.extension().string() == ".jp2" ? NVIMGCODEC_JPEG2K_STREAM_JP2 : NVIMGCODEC_JPEG2K_STREAM_J2K;
+            output_path.extension().string() == ".jp2" ? MTIMGCODEC_JPEG2K_STREAM_JP2 : MTIMGCODEC_JPEG2K_STREAM_J2K;
         jpeg2k_encode_params->code_block_w = params.code_block_w;
         jpeg2k_encode_params->code_block_h = params.code_block_h;
         jpeg2k_encode_params->irreversible = !params.reversible;
@@ -135,47 +135,47 @@ void fill_encode_params(const CommandLineParams& params, fs::path output_path, n
         jpeg2k_encode_params->num_resolutions = params.num_decomps + 1;
         encode_params->struct_next = jpeg2k_encode_params;
     } else if (params.output_codec == "jpeg") {
-        jpeg_encode_params->struct_type = NVIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS;
+        jpeg_encode_params->struct_type = MTIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS;
         jpeg_image_info->encoding = params.jpeg_encoding;
         jpeg_encode_params->optimized_huffman = params.optimized_huffman;
         encode_params->struct_next = jpeg_encode_params;
     }
 }
 
-void generate_backends_without_hw_gpu(std::vector<nvimgcodecBackend_t>& nvimgcds_backends) {
-    nvimgcds_backends.resize(3, nvimgcodecBackend_t{NVIMGCODEC_STRUCTURE_TYPE_BACKEND, sizeof(nvimgcodecBackend_t), nullptr});
-    nvimgcds_backends[0].kind = NVIMGCODEC_BACKEND_KIND_CPU_ONLY;
-    nvimgcds_backends[0].params = {NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t), nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED};
-    nvimgcds_backends[1].kind = NVIMGCODEC_BACKEND_KIND_GPU_ONLY;
-    nvimgcds_backends[1].params = {NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t), nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED};
-    nvimgcds_backends[2].kind = NVIMGCODEC_BACKEND_KIND_HYBRID_CPU_GPU;
-    nvimgcds_backends[2].params = {NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t), nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED};
+void generate_backends_without_hw_gpu(std::vector<mtimgcodecBackend_t>& mtimgcds_backends) {
+    mtimgcds_backends.resize(3, mtimgcodecBackend_t{MTIMGCODEC_STRUCTURE_TYPE_BACKEND, sizeof(mtimgcodecBackend_t), nullptr});
+    mtimgcds_backends[0].kind = MTIMGCODEC_BACKEND_KIND_CPU_ONLY;
+    mtimgcds_backends[0].params = {MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t), nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED};
+    mtimgcds_backends[1].kind = MTIMGCODEC_BACKEND_KIND_GPU_ONLY;
+    mtimgcds_backends[1].params = {MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t), nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED};
+    mtimgcds_backends[2].kind = MTIMGCODEC_BACKEND_KIND_HYBRID_CPU_GPU;
+    mtimgcds_backends[2].params = {MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t), nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED};
 }
 
-int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::path output_path, const CommandLineParams& params)
+int process_one_image(mtimgcodecInstance_t instance, fs::path input_path, fs::path output_path, const CommandLineParams& params)
 {
     std::cout << "Loading " << input_path.string() << " file" << std::endl;
-    nvimgcodecCodeStream_t code_stream;
+    mtimgcodecCodeStream_t code_stream;
     std::ifstream file(input_path.string(), std::ios::binary);
     std::vector<unsigned char> buffer(std::istreambuf_iterator<char>(file), {});
     try {
         if (0) {
-            CHECK_NVIMGCODEC(nvimgcodecCodeStreamCreateFromFile(instance, &code_stream, input_path.string().c_str()));
+            CHECK_MTIMGCODEC(mtimgcodecCodeStreamCreateFromFile(instance, &code_stream, input_path.string().c_str()));
         } else {
-            CHECK_NVIMGCODEC(nvimgcodecCodeStreamCreateFromHostMem(instance, &code_stream, buffer.data(), buffer.size()));
+            CHECK_MTIMGCODEC(mtimgcodecCodeStreamCreateFromHostMem(instance, &code_stream, buffer.data(), buffer.size()));
         }
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: Unsupported  file format" << std::endl;
         return EXIT_FAILURE;
     }
-    std::unique_ptr<std::remove_pointer<nvimgcodecCodeStream_t>::type, decltype(&nvimgcodecCodeStreamDestroy)> code_stream_raii(
-            code_stream, &nvimgcodecCodeStreamDestroy);
+    std::unique_ptr<std::remove_pointer<mtimgcodecCodeStream_t>::type, decltype(&mtimgcodecCodeStreamDestroy)> code_stream_raii(
+            code_stream, &mtimgcodecCodeStreamDestroy);
 
     double parse_time = wtime();
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    nvimgcodecJpegImageInfo_t jpeg_image_info{NVIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(nvimgcodecJpegImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    mtimgcodecJpegImageInfo_t jpeg_image_info{MTIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(mtimgcodecJpegImageInfo_t), 0};
     image_info.struct_next = &jpeg_image_info;
-    nvimgcodecCodeStreamGetImageInfo(code_stream, &image_info);
+    mtimgcodecCodeStreamGetImageInfo(code_stream, &image_info);
     parse_time = wtime() - parse_time;
 
     std::cout << "Input image info: " << std::endl;
@@ -183,24 +183,24 @@ int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::pa
     std::cout << "\t - height:" << image_info.plane_info[0].height << std::endl;
     std::cout << "\t - components:" << image_info.num_planes << std::endl;
     std::cout << "\t - codec:" << image_info.codec_name << std::endl;
-    if (jpeg_image_info.encoding != NVIMGCODEC_JPEG_ENCODING_UNKNOWN) {
+    if (jpeg_image_info.encoding != MTIMGCODEC_JPEG_ENCODING_UNKNOWN) {
         std::cout << "\t - jpeg encoding: 0x" << std::hex << jpeg_image_info.encoding << std::endl;
     }
 
     // Prepare decode parameters
-    nvimgcodecDecodeParams_t decode_params{NVIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(nvimgcodecDecodeParams_t), 0};
+    mtimgcodecDecodeParams_t decode_params{MTIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(mtimgcodecDecodeParams_t), 0};
     decode_params.apply_exif_orientation = !params.ignore_orientation;
     int bytes_per_element = sample_type_to_bytes_per_element(image_info.plane_info[0].sample_type);
     // Preparing output image_info
-    if (jpeg_image_info.encoding == NVIMGCODEC_JPEG_ENCODING_LOSSLESS_HUFFMAN) {
-        image_info.sample_format = NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED;        
-        image_info.chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+    if (jpeg_image_info.encoding == MTIMGCODEC_JPEG_ENCODING_LOSSLESS_HUFFMAN) {
+        image_info.sample_format = MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED;
+        image_info.chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
     } else {
-        image_info.sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
-        image_info.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-        image_info.chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+        image_info.sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
+        image_info.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+        image_info.chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
     }
-        
+
     bool swap_wh = decode_params.apply_exif_orientation && ((image_info.orientation.rotated / 90) % 2);
     if (swap_wh) {
         std::swap(image_info.plane_info[0].height, image_info.plane_info[0].width);
@@ -215,109 +215,109 @@ int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::pa
     }
 
     image_info.buffer_size = image_info.plane_info[0].row_stride * image_info.plane_info[0].height * image_info.num_planes;
-    image_info.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
-    CHECK_CUDA(cudaMalloc(&image_info.buffer, image_info.buffer_size));
+    image_info.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
+    CHECK_CUDA(musaMalloc(&image_info.buffer, image_info.buffer_size));
 
-    nvimgcodecImage_t image;
-    CHECK_NVIMGCODEC(nvimgcodecImageCreate(instance, &image, &image_info));
-    std::unique_ptr<std::remove_pointer<nvimgcodecImage_t>::type, decltype(&nvimgcodecImageDestroy)> image_raii(
-            image, &nvimgcodecImageDestroy);
+    mtimgcodecImage_t image;
+    CHECK_MTIMGCODEC(mtimgcodecImageCreate(instance, &image, &image_info));
+    std::unique_ptr<std::remove_pointer<mtimgcodecImage_t>::type, decltype(&mtimgcodecImageDestroy)> image_raii(
+            image, &mtimgcodecImageDestroy);
 
-    nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
-    exec_params.device_id = NVIMGCODEC_DEVICE_CURRENT;
+    mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
+    exec_params.device_id = MTIMGCODEC_DEVICE_CURRENT;
 
-    // vector must exist when we call nvimgcodecDecoderCreate() and nvimgcodecEncoderCreate()
-    std::vector<nvimgcodecBackend_t> nvimgcds_backends;
+    // vector must exist when we call mtimgcodecDecoderCreate() and mtimgcodecEncoderCreate()
+    std::vector<mtimgcodecBackend_t> mtimgcds_backends;
     if (params.skip_hw_gpu_backend) {
-        generate_backends_without_hw_gpu(nvimgcds_backends);
+        generate_backends_without_hw_gpu(mtimgcds_backends);
 
-        exec_params.num_backends = nvimgcds_backends.size();
-        exec_params.backends = nvimgcds_backends.data();
+        exec_params.num_backends = mtimgcds_backends.size();
+        exec_params.backends = mtimgcds_backends.data();
     }
 
-    nvimgcodecDecoder_t decoder;
+    mtimgcodecDecoder_t decoder;
     std::string dec_options{":fancy_upsampling=0"};
-    CHECK_NVIMGCODEC(nvimgcodecDecoderCreate(instance, &decoder, &exec_params, dec_options.c_str()));
-    std::unique_ptr<std::remove_pointer<nvimgcodecDecoder_t>::type, decltype(&nvimgcodecDecoderDestroy)> decoder_raii(
-            decoder, &nvimgcodecDecoderDestroy);
+    CHECK_MTIMGCODEC(mtimgcodecDecoderCreate(instance, &decoder, &exec_params, dec_options.c_str()));
+    std::unique_ptr<std::remove_pointer<mtimgcodecDecoder_t>::type, decltype(&mtimgcodecDecoderDestroy)> decoder_raii(
+            decoder, &mtimgcodecDecoderDestroy);
 
     // warm up
     for (int warmup_iter = 0; warmup_iter < params.warmup; warmup_iter++) {
         if (warmup_iter == 0) {
             std::cout << "Warmup started!" << std::endl;
         }
-        nvimgcodecFuture_t future;
-        CHECK_NVIMGCODEC(nvimgcodecDecoderDecode(decoder, &code_stream, &image, 1, &decode_params, &future));
-        nvimgcodecProcessingStatus_t decode_status;
+        mtimgcodecFuture_t future;
+        CHECK_MTIMGCODEC(mtimgcodecDecoderDecode(decoder, &code_stream, &image, 1, &decode_params, &future));
+        mtimgcodecProcessingStatus_t decode_status;
         size_t status_size;
-        CHECK_NVIMGCODEC(nvimgcodecFutureGetProcessingStatus(future, &decode_status, &status_size));
-        if (decode_status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+        CHECK_MTIMGCODEC(mtimgcodecFutureGetProcessingStatus(future, &decode_status, &status_size));
+        if (decode_status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
             std::cerr << "Error: Something went wrong during warmup decoding - processing status: " << decode_status << std::endl;
             return EXIT_FAILURE;
         }
-        CHECK_NVIMGCODEC(nvimgcodecFutureDestroy(future));
+        CHECK_MTIMGCODEC(mtimgcodecFutureDestroy(future));
 
         if (warmup_iter == (params.warmup - 1)) {
             std::cout << "Warmup done!" << std::endl;
         }
     }
 
-    nvimgcodecFuture_t decode_future;
+    mtimgcodecFuture_t decode_future;
     double decode_time = wtime();
-    CHECK_NVIMGCODEC(nvimgcodecDecoderDecode(decoder, &code_stream, &image, 1, &decode_params, &decode_future));
-    std::unique_ptr<std::remove_pointer<nvimgcodecFuture_t>::type, decltype(&nvimgcodecFutureDestroy)> decode_future_raii(
-            decode_future, &nvimgcodecFutureDestroy);
+    CHECK_MTIMGCODEC(mtimgcodecDecoderDecode(decoder, &code_stream, &image, 1, &decode_params, &decode_future));
+    std::unique_ptr<std::remove_pointer<mtimgcodecFuture_t>::type, decltype(&mtimgcodecFutureDestroy)> decode_future_raii(
+            decode_future, &mtimgcodecFutureDestroy);
 
     size_t status_size;
-    nvimgcodecProcessingStatus_t decode_status;
-    CHECK_NVIMGCODEC(nvimgcodecFutureGetProcessingStatus(decode_future, &decode_status, &status_size));
-    CHECK_CUDA(cudaDeviceSynchronize()); // makes GPU wait until all decoding is finished
+    mtimgcodecProcessingStatus_t decode_status;
+    CHECK_MTIMGCODEC(mtimgcodecFutureGetProcessingStatus(decode_future, &decode_status, &status_size));
+    CHECK_CUDA(musaDeviceSynchronize()); // makes GPU wait until all decoding is finished
     decode_time = wtime() - decode_time; // record wall clock time on CPU (now includes GPU time as well)
-    if (decode_status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+    if (decode_status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
         std::cerr << "Error: Something went wrong during decoding - processing status: " << decode_status << std::endl;
         return EXIT_FAILURE;
     }
 
-    std::cout << "Saving to " << output_path.string() << " file" << std::endl;    
+    std::cout << "Saving to " << output_path.string() << " file" << std::endl;
 
-    nvimgcodecJpegImageInfo_t out_jpeg_image_info{NVIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(nvimgcodecJpegImageInfo_t), 0};
-    nvimgcodecEncodeParams_t encode_params{NVIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(nvimgcodecEncodeParams_t), 0};
-    nvimgcodecJpeg2kEncodeParams_t jpeg2k_encode_params{NVIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(nvimgcodecJpeg2kEncodeParams_t), 0};
-    nvimgcodecJpegEncodeParams_t jpeg_encode_params{NVIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(nvimgcodecJpegEncodeParams_t), 0};
+    mtimgcodecJpegImageInfo_t out_jpeg_image_info{MTIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(mtimgcodecJpegImageInfo_t), 0};
+    mtimgcodecEncodeParams_t encode_params{MTIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(mtimgcodecEncodeParams_t), 0};
+    mtimgcodecJpeg2kEncodeParams_t jpeg2k_encode_params{MTIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(mtimgcodecJpeg2kEncodeParams_t), 0};
+    mtimgcodecJpegEncodeParams_t jpeg_encode_params{MTIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(mtimgcodecJpegEncodeParams_t), 0};
     fill_encode_params(params, output_path, &encode_params, &jpeg2k_encode_params, &jpeg_encode_params, &out_jpeg_image_info);
 
-    nvimgcodecImageInfo_t out_image_info(image_info);
+    mtimgcodecImageInfo_t out_image_info(image_info);
     out_image_info.chroma_subsampling = params.chroma_subsampling;
     out_image_info.struct_next = &out_jpeg_image_info;
     out_jpeg_image_info.struct_next = image_info.struct_next;
     strcpy(out_image_info.codec_name, params.output_codec.c_str());
     if (params.enc_color_trans) {
-        out_image_info.color_spec = NVIMGCODEC_COLORSPEC_SYCC;
+        out_image_info.color_spec = MTIMGCODEC_COLORSPEC_SYCC;
     }
 
-    nvimgcodecCodeStream_t output_code_stream;
-    CHECK_NVIMGCODEC(nvimgcodecCodeStreamCreateToFile(
+    mtimgcodecCodeStream_t output_code_stream;
+    CHECK_MTIMGCODEC(mtimgcodecCodeStreamCreateToFile(
         instance, &output_code_stream, output_path.string().c_str(), &out_image_info));
-    std::unique_ptr<std::remove_pointer<nvimgcodecCodeStream_t>::type, decltype(&nvimgcodecCodeStreamDestroy)> output_code_stream_raii(
-            output_code_stream, &nvimgcodecCodeStreamDestroy);
+    std::unique_ptr<std::remove_pointer<mtimgcodecCodeStream_t>::type, decltype(&mtimgcodecCodeStreamDestroy)> output_code_stream_raii(
+            output_code_stream, &mtimgcodecCodeStreamDestroy);
 
-    nvimgcodecEncoder_t encoder;
-    CHECK_NVIMGCODEC(nvimgcodecEncoderCreate(instance, &encoder, &exec_params, nullptr));
-    std::unique_ptr<std::remove_pointer<nvimgcodecEncoder_t>::type, decltype(&nvimgcodecEncoderDestroy)> encoder_raii(
-            encoder, &nvimgcodecEncoderDestroy);
+    mtimgcodecEncoder_t encoder;
+    CHECK_MTIMGCODEC(mtimgcodecEncoderCreate(instance, &encoder, &exec_params, nullptr));
+    std::unique_ptr<std::remove_pointer<mtimgcodecEncoder_t>::type, decltype(&mtimgcodecEncoderDestroy)> encoder_raii(
+            encoder, &mtimgcodecEncoderDestroy);
 
-    nvimgcodecFuture_t encode_future;
+    mtimgcodecFuture_t encode_future;
     double encode_time = wtime();
-    CHECK_NVIMGCODEC(nvimgcodecEncoderEncode(encoder, &image, &output_code_stream, 1, &encode_params, &encode_future));
-    std::unique_ptr<std::remove_pointer<nvimgcodecFuture_t>::type, decltype(&nvimgcodecFutureDestroy)> encode_future_raii(
-            encode_future, &nvimgcodecFutureDestroy);
+    CHECK_MTIMGCODEC(mtimgcodecEncoderEncode(encoder, &image, &output_code_stream, 1, &encode_params, &encode_future));
+    std::unique_ptr<std::remove_pointer<mtimgcodecFuture_t>::type, decltype(&mtimgcodecFutureDestroy)> encode_future_raii(
+            encode_future, &mtimgcodecFutureDestroy);
 
 
-    nvimgcodecProcessingStatus_t encode_status;
-    CHECK_NVIMGCODEC(nvimgcodecFutureGetProcessingStatus(encode_future, &encode_status, &status_size));
-    CHECK_CUDA(cudaDeviceSynchronize());
+    mtimgcodecProcessingStatus_t encode_status;
+    CHECK_MTIMGCODEC(mtimgcodecFutureGetProcessingStatus(encode_future, &encode_status, &status_size));
+    CHECK_CUDA(musaDeviceSynchronize());
     encode_time = wtime() - encode_time;
-    if (encode_status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+    if (encode_status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
         std::cerr << "Error: Something went wrong during encoding - processing status: " << encode_status << std::endl;
     }
 
@@ -327,7 +327,7 @@ int process_one_image(nvimgcodecInstance_t instance, fs::path input_path, fs::pa
     std::cout << " - time spent on decoding: " << decode_time << std::endl;
     std::cout << " - time spent on encoding (including writting): " << encode_time << std::endl;
 
-    CHECK_CUDA(cudaFree(image_info.buffer));
+    CHECK_CUDA(musaFree(image_info.buffer));
 
     return EXIT_SUCCESS;
 }
@@ -413,18 +413,18 @@ struct ImageBuffer
     size_t pitch_in_bytes;
 };
 
-int prepare_decode_resources(nvimgcodecInstance_t instance, FileData& file_data, std::vector<size_t>& file_len,
-    std::vector<ImageBuffer>& ibuf, FileNames& current_names, nvimgcodecDecoder_t& decoder, bool& is_host_output, bool& is_device_output,
-    std::vector<nvimgcodecCodeStream_t>& code_streams, std::vector<nvimgcodecImage_t>& images, const nvimgcodecDecodeParams_t& decode_params,
+int prepare_decode_resources(mtimgcodecInstance_t instance, FileData& file_data, std::vector<size_t>& file_len,
+    std::vector<ImageBuffer>& ibuf, FileNames& current_names, mtimgcodecDecoder_t& decoder, bool& is_host_output, bool& is_device_output,
+    std::vector<mtimgcodecCodeStream_t>& code_streams, std::vector<mtimgcodecImage_t>& images, const mtimgcodecDecodeParams_t& decode_params,
     double& parse_time, bool skip_hw_gpu_backend)
 {
     parse_time = 0;
     for (uint32_t i = 0; i < file_data.size(); i++) {
-        CHECK_NVIMGCODEC(nvimgcodecCodeStreamCreateFromHostMem(instance, &code_streams[i], (unsigned char*)file_data[i].data(), file_len[i]));
+        CHECK_MTIMGCODEC(mtimgcodecCodeStreamCreateFromHostMem(instance, &code_streams[i], (unsigned char*)file_data[i].data(), file_len[i]));
 
         double time = wtime();
-        nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-        CHECK_NVIMGCODEC(nvimgcodecCodeStreamGetImageInfo(code_streams[i], &image_info));
+        mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+        CHECK_MTIMGCODEC(mtimgcodecCodeStreamGetImageInfo(code_streams[i], &image_info));
         parse_time += wtime() - time;
 
         if (image_info.num_planes > MAX_NUM_COMPONENTS) {
@@ -433,7 +433,7 @@ int prepare_decode_resources(nvimgcodecInstance_t instance, FileData& file_data,
         }
 
         for (uint32_t c = 0; c < image_info.num_planes; ++c) {
-            if (image_info.plane_info[c].sample_type != NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8) {
+            if (image_info.plane_info[c].sample_type != MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8) {
                 std::cout << "Data type #" << image_info.plane_info[c].sample_type << " not supported by this sample" << std::endl;
                 return EXIT_FAILURE;
             }
@@ -442,9 +442,9 @@ int prepare_decode_resources(nvimgcodecInstance_t instance, FileData& file_data,
         int bytes_per_element = sample_type_to_bytes_per_element(image_info.plane_info[0].sample_type);
 
         //Decode to format
-        image_info.sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
-        image_info.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-        image_info.chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+        image_info.sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
+        image_info.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+        image_info.chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
 
         bool swap_wh = decode_params.apply_exif_orientation && ((image_info.orientation.rotated / 90) % 2);
         if (swap_wh) {
@@ -460,36 +460,36 @@ int prepare_decode_resources(nvimgcodecInstance_t instance, FileData& file_data,
         }
 
         image_info.buffer_size = image_info.plane_info[0].row_stride * image_info.plane_info[0].height * image_info.num_planes;
-        image_info.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
+        image_info.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
 
         if (image_info.buffer_size > ibuf[i].size) {
             if (ibuf[i].data) {
-                CHECK_CUDA(cudaFree(ibuf[i].data));
+                CHECK_CUDA(musaFree(ibuf[i].data));
             }
-            CHECK_CUDA(cudaMalloc((void**)&ibuf[i].data, image_info.buffer_size));
+            CHECK_CUDA(musaMalloc((void**)&ibuf[i].data, image_info.buffer_size));
         }
         
         ibuf[i].pitch_in_bytes = device_pitch_in_bytes;
         ibuf[i].size = image_info.buffer_size;
         image_info.buffer = ibuf[i].data;
 
-        CHECK_NVIMGCODEC(nvimgcodecImageCreate(instance, &images[i], &image_info));
+        CHECK_MTIMGCODEC(mtimgcodecImageCreate(instance, &images[i], &image_info));
 
         if (decoder == nullptr) {
             std::string dec_options{":fancy_upsampling=0"};
-            nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
-            exec_params.device_id = NVIMGCODEC_DEVICE_CURRENT;
+            mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
+            exec_params.device_id = MTIMGCODEC_DEVICE_CURRENT;
 
-            // vector must exist when we call nvimgcodecDecoderCreate()
-            std::vector<nvimgcodecBackend_t> nvimgcds_backends;
+            // vector must exist when we call mtimgcodecDecoderCreate()
+            std::vector<mtimgcodecBackend_t> mtimgcds_backends;
             if (skip_hw_gpu_backend) {
-                generate_backends_without_hw_gpu(nvimgcds_backends);
+                generate_backends_without_hw_gpu(mtimgcds_backends);
 
-                exec_params.num_backends = nvimgcds_backends.size();
-                exec_params.backends = nvimgcds_backends.data();
+                exec_params.num_backends = mtimgcds_backends.size();
+                exec_params.backends = mtimgcds_backends.data();
             }
 
-            CHECK_NVIMGCODEC(nvimgcodecDecoderCreate(instance, &decoder, &exec_params, dec_options.c_str()));
+            CHECK_MTIMGCODEC(mtimgcodecDecoderCreate(instance, &decoder, &exec_params, dec_options.c_str()));
         }
     }
     return EXIT_SUCCESS;
@@ -498,9 +498,9 @@ int prepare_decode_resources(nvimgcodecInstance_t instance, FileData& file_data,
 static std::map<std::string, std::string> codec2ext = {
     {"bmp", ".bmp"}, {"jpeg2k", ".j2k"}, {"tiff", ".tiff"}, {"jpeg", ".jpg"}, {"pnm", ".ppm"}};
 
-int prepare_encode_resources(nvimgcodecInstance_t instance, FileNames& current_names, nvimgcodecEncoder_t& encoder, bool& is_host_input,
-    bool& is_device_input, std::vector<nvimgcodecCodeStream_t>& out_code_streams, std::vector<nvimgcodecImage_t>& images,
-    const nvimgcodecEncodeParams_t& encode_params, const CommandLineParams& params, nvimgcodecJpegImageInfo_t& jpeg_image_info,
+int prepare_encode_resources(mtimgcodecInstance_t instance, FileNames& current_names, mtimgcodecEncoder_t& encoder, bool& is_host_input,
+    bool& is_device_input, std::vector<mtimgcodecCodeStream_t>& out_code_streams, std::vector<mtimgcodecImage_t>& images,
+    const mtimgcodecEncodeParams_t& encode_params, const CommandLineParams& params, mtimgcodecJpegImageInfo_t& jpeg_image_info,
     fs::path output_path, bool skip_hw_gpu_backend)
 {
     for (uint32_t i = 0; i < current_names.size(); i++) {
@@ -515,41 +515,41 @@ int prepare_encode_resources(nvimgcodecInstance_t instance, FileNames& current_n
         filename = filename.replace_extension(ext);
         fs::path output_filename = output_path / filename;
 
-        nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-        nvimgcodecImageGetImageInfo(images[i], &image_info);
-        nvimgcodecImageInfo_t out_image_info(image_info);
+        mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+        mtimgcodecImageGetImageInfo(images[i], &image_info);
+        mtimgcodecImageInfo_t out_image_info(image_info);
         out_image_info.chroma_subsampling = params.chroma_subsampling;
         out_image_info.struct_next = reinterpret_cast<void*>(&jpeg_image_info);
         jpeg_image_info.struct_next = image_info.struct_next;
         strcpy(out_image_info.codec_name, params.output_codec.c_str());
         if (params.enc_color_trans) {
-            out_image_info.color_spec = NVIMGCODEC_COLORSPEC_SYCC;
+            out_image_info.color_spec = MTIMGCODEC_COLORSPEC_SYCC;
         }
 
-        CHECK_NVIMGCODEC(nvimgcodecCodeStreamCreateToFile(
+        CHECK_MTIMGCODEC(mtimgcodecCodeStreamCreateToFile(
             instance, &out_code_streams[i], output_filename.string().c_str(), &out_image_info));
 
         if (encoder == nullptr) {
             const char* options = nullptr;
-            nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
-            exec_params.device_id = NVIMGCODEC_DEVICE_CURRENT;
+            mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
+            exec_params.device_id = MTIMGCODEC_DEVICE_CURRENT;
 
-            // vector must exist when we call nvimgcodecEncoderCreate()
-            std::vector<nvimgcodecBackend_t> nvimgcds_backends;
+            // vector must exist when we call mtimgcodecEncoderCreate()
+            std::vector<mtimgcodecBackend_t> mtimgcds_backends;
             if (skip_hw_gpu_backend) {
-                generate_backends_without_hw_gpu(nvimgcds_backends);
+                generate_backends_without_hw_gpu(mtimgcds_backends);
 
-                exec_params.num_backends = nvimgcds_backends.size();
-                exec_params.backends = nvimgcds_backends.data();
+                exec_params.num_backends = mtimgcds_backends.size();
+                exec_params.backends = mtimgcds_backends.data();
             }
 
-            CHECK_NVIMGCODEC(nvimgcodecEncoderCreate(instance, &encoder, &exec_params, options));
+            CHECK_MTIMGCODEC(mtimgcodecEncoderCreate(instance, &encoder, &exec_params, options));
         }
     }
     return EXIT_SUCCESS;
 }
 
-int process_images(nvimgcodecInstance_t instance, fs::path input_path, fs::path output_path, const CommandLineParams& params)
+int process_images(mtimgcodecInstance_t instance, fs::path input_path, fs::path output_path, const CommandLineParams& params)
 {
     int ret = EXIT_SUCCESS;
     double time = wtime();
@@ -569,19 +569,19 @@ int process_images(nvimgcodecInstance_t instance, fs::path input_path, fs::path 
 
     std::vector<ImageBuffer> image_buffers(params.batch_size);
 
-    nvimgcodecDecoder_t decoder = nullptr;
-    nvimgcodecEncoder_t encoder = nullptr;
+    mtimgcodecDecoder_t decoder = nullptr;
+    mtimgcodecEncoder_t encoder = nullptr;
 
-    std::vector<nvimgcodecCodeStream_t> in_code_streams(params.batch_size);
-    std::vector<nvimgcodecCodeStream_t> out_code_streams(params.batch_size);
-    std::vector<nvimgcodecImage_t> images(params.batch_size);
-    nvimgcodecDecodeParams_t decode_params{NVIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(nvimgcodecDecodeParams_t), 0};
+    std::vector<mtimgcodecCodeStream_t> in_code_streams(params.batch_size);
+    std::vector<mtimgcodecCodeStream_t> out_code_streams(params.batch_size);
+    std::vector<mtimgcodecImage_t> images(params.batch_size);
+    mtimgcodecDecodeParams_t decode_params{MTIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(mtimgcodecDecodeParams_t), 0};
     decode_params.apply_exif_orientation = !params.ignore_orientation;
 
-    nvimgcodecJpegImageInfo_t jpeg_image_info{NVIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(nvimgcodecJpegImageInfo_t), 0};
-    nvimgcodecEncodeParams_t encode_params{NVIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(nvimgcodecEncodeParams_t), 0};
-    nvimgcodecJpeg2kEncodeParams_t jpeg2k_encode_params{NVIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(nvimgcodecJpeg2kEncodeParams_t), 0};
-    nvimgcodecJpegEncodeParams_t jpeg_encode_params{NVIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(nvimgcodecJpegEncodeParams_t), 0};
+    mtimgcodecJpegImageInfo_t jpeg_image_info{MTIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(mtimgcodecJpegImageInfo_t), 0};
+    mtimgcodecEncodeParams_t encode_params{MTIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(mtimgcodecEncodeParams_t), 0};
+    mtimgcodecJpeg2kEncodeParams_t jpeg2k_encode_params{MTIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(mtimgcodecJpeg2kEncodeParams_t), 0};
+    mtimgcodecJpegEncodeParams_t jpeg_encode_params{MTIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(mtimgcodecJpegEncodeParams_t), 0};
     fill_encode_params(params, output_path, &encode_params, &jpeg2k_encode_params, &jpeg_encode_params, &jpeg_image_info);
 
     bool is_host_output = false;
@@ -589,11 +589,11 @@ int process_images(nvimgcodecInstance_t instance, fs::path input_path, fs::path 
     bool is_host_input = false;
     bool is_device_input = false;
 
-    cudaEvent_t startEvent = NULL;
-    cudaEvent_t stopEvent = NULL;
+    musaEvent_t startEvent = NULL;
+    musaEvent_t stopEvent = NULL;
 
-    CHECK_CUDA(cudaEventCreateWithFlags(&startEvent, cudaEventBlockingSync));
-    CHECK_CUDA(cudaEventCreateWithFlags(&stopEvent, cudaEventBlockingSync));
+    CHECK_CUDA(musaEventCreateWithFlags(&startEvent, musaEventBlockingSync));
+    CHECK_CUDA(musaEventCreateWithFlags(&stopEvent, musaEventBlockingSync));
 
     float loopTime = 0;
 
@@ -622,30 +622,30 @@ int process_images(nvimgcodecInstance_t instance, fs::path input_path, fs::path 
 
         std::cout << "." << std::flush;
 
-        nvimgcodecFuture_t decode_future;
+        mtimgcodecFuture_t decode_future;
         double start_decoding_time = wtime();
-        CHECK_NVIMGCODEC(
-            nvimgcodecDecoderDecode(decoder, in_code_streams.data(), images.data(), params.batch_size, &decode_params, &decode_future));
-        std::unique_ptr<std::remove_pointer<nvimgcodecDecoder_t>::type, decltype(&nvimgcodecDecoderDestroy)> decoder_raii(
-            decoder, &nvimgcodecDecoderDestroy);
-        std::unique_ptr<std::remove_pointer<nvimgcodecFuture_t>::type, decltype(&nvimgcodecFutureDestroy)> decode_future_raii(
-            decode_future, &nvimgcodecFutureDestroy);
+        CHECK_MTIMGCODEC(
+            mtimgcodecDecoderDecode(decoder, in_code_streams.data(), images.data(), params.batch_size, &decode_params, &decode_future));
+        std::unique_ptr<std::remove_pointer<mtimgcodecDecoder_t>::type, decltype(&mtimgcodecDecoderDestroy)> decoder_raii(
+            decoder, &mtimgcodecDecoderDestroy);
+        std::unique_ptr<std::remove_pointer<mtimgcodecFuture_t>::type, decltype(&mtimgcodecFutureDestroy)> decode_future_raii(
+            decode_future, &mtimgcodecFutureDestroy);
 
         size_t status_size;
-        nvimgcodecFutureGetProcessingStatus(decode_future, nullptr, &status_size);
-        CHECK_CUDA(cudaDeviceSynchronize());
+        mtimgcodecFutureGetProcessingStatus(decode_future, nullptr, &status_size);
+        CHECK_CUDA(musaDeviceSynchronize());
         double decode_time = wtime() - start_decoding_time;
 
-        std::vector<nvimgcodecProcessingStatus_t> decode_status(status_size);
-        nvimgcodecFutureGetProcessingStatus(decode_future, &decode_status[0], &status_size);
+        std::vector<mtimgcodecProcessingStatus_t> decode_status(status_size);
+        mtimgcodecFutureGetProcessingStatus(decode_future, &decode_status[0], &status_size);
         for (int i = 0; i < decode_status.size(); ++i) {
-            if (decode_status[i] != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+            if (decode_status[i] != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
                 std::cerr << "Error: Something went wrong during decoding image #" << i << " it will not be encoded" << std::endl;
                 if (images[i])
-                    nvimgcodecImageDestroy(images[i]);
+                    mtimgcodecImageDestroy(images[i]);
                 images.erase(images.begin() + i);
                 if (out_code_streams[i])
-                    nvimgcodecCodeStreamDestroy(out_code_streams[i]);
+                    mtimgcodecCodeStreamDestroy(out_code_streams[i]);
                 out_code_streams.erase(out_code_streams.begin() + i);
                 --i;
             }
@@ -653,23 +653,23 @@ int process_images(nvimgcodecInstance_t instance, fs::path input_path, fs::path 
 
         ret = prepare_encode_resources(instance, current_names, encoder, is_host_input, is_device_input, out_code_streams, images,
             encode_params, params, jpeg_image_info, output_path, params.skip_hw_gpu_backend);
-        std::unique_ptr<std::remove_pointer<nvimgcodecEncoder_t>::type, decltype(&nvimgcodecEncoderDestroy)> encoder_raii(
-            encoder, &nvimgcodecEncoderDestroy);
+        std::unique_ptr<std::remove_pointer<mtimgcodecEncoder_t>::type, decltype(&mtimgcodecEncoderDestroy)> encoder_raii(
+            encoder, &mtimgcodecEncoderDestroy);
 
-        nvimgcodecFuture_t encode_future;
+        mtimgcodecFuture_t encode_future;
         double start_encoding_time = wtime();
-        CHECK_NVIMGCODEC(nvimgcodecEncoderEncode(
+        CHECK_MTIMGCODEC(mtimgcodecEncoderEncode(
             encoder, images.data(), out_code_streams.data(), out_code_streams.size(), &encode_params, &encode_future));
-        std::unique_ptr<std::remove_pointer<nvimgcodecFuture_t>::type, decltype(&nvimgcodecFutureDestroy)> encode_future_raii(
-            encode_future, &nvimgcodecFutureDestroy);
+        std::unique_ptr<std::remove_pointer<mtimgcodecFuture_t>::type, decltype(&mtimgcodecFutureDestroy)> encode_future_raii(
+            encode_future, &mtimgcodecFutureDestroy);
 
-        nvimgcodecFutureGetProcessingStatus(encode_future, nullptr, &status_size);
-        CHECK_CUDA(cudaDeviceSynchronize());
+        mtimgcodecFutureGetProcessingStatus(encode_future, nullptr, &status_size);
+        CHECK_CUDA(musaDeviceSynchronize());
         double encode_time = wtime() - start_encoding_time;
-        std::vector<nvimgcodecProcessingStatus_t> encode_status(status_size);
-        nvimgcodecFutureGetProcessingStatus(encode_future, &encode_status[0], &status_size);
+        std::vector<mtimgcodecProcessingStatus_t> encode_status(status_size);
+        mtimgcodecFutureGetProcessingStatus(encode_future, &encode_status[0], &status_size);
         for (int i = 0; i < encode_status.size(); ++i) {
-            if (encode_status[i] != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+            if (encode_status[i] != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
                 std::cerr << "Error: Something went wrong during encoding image #" << i << " it will not be saved" << std::endl;
             }
         }
@@ -686,24 +686,24 @@ int process_images(nvimgcodecInstance_t instance, fs::path input_path, fs::path 
         }
 
         for (auto& cs : in_code_streams) {
-            nvimgcodecCodeStreamDestroy(cs);
+            mtimgcodecCodeStreamDestroy(cs);
         }
         for (auto& cs : out_code_streams) {
-            nvimgcodecCodeStreamDestroy(cs);
+            mtimgcodecCodeStreamDestroy(cs);
         }
         for (auto& img : images) {
-            nvimgcodecImageDestroy(img);
+            mtimgcodecImageDestroy(img);
         }
     }
 
     for (int i = 0; i < params.batch_size; ++i) {
         if (image_buffers[i].data) {
-            CHECK_CUDA(cudaFree(image_buffers[i].data));
+            CHECK_CUDA(musaFree(image_buffers[i].data));
         }
     }
 
-    CHECK_CUDA(cudaEventDestroy(startEvent));
-    CHECK_CUDA(cudaEventDestroy(stopEvent));
+    CHECK_CUDA(musaEventDestroy(startEvent));
+    CHECK_CUDA(musaEventDestroy(stopEvent));
     total_time += wtime() - time;
     std::cout << std::endl;
     std::cout << "Total images: " << total_images << std::endl;
@@ -742,8 +742,8 @@ int process_images(nvimgcodecInstance_t instance, fs::path input_path, fs::path 
 void list_cuda_devices(int num_devices)
 {
     for (int i = 0; i < num_devices; i++) {
-        cudaDeviceProp prop;
-        cudaGetDeviceProperties(&prop, i);
+        musaDeviceProp prop;
+        musaGetDeviceProperties(&prop, i);
         printf("Device Number: %d\n", i);
         printf("  Device name: %s\n", prop.name);
         printf("  Memory Clock Rate (KHz): %d\n", prop.memoryClockRate);
@@ -761,46 +761,46 @@ int main(int argc, const char* argv[])
         return status;
     }
     int num_devices = 0;
-    cudaGetDeviceCount(&num_devices);
+    musaGetDeviceCount(&num_devices);
     if (params.list_cuda_devices) {
         list_cuda_devices(num_devices);
     }
 
     if (params.device_id < num_devices) {
-        cudaSetDevice(params.device_id);
+        musaSetDevice(params.device_id);
     } else {
         std::cerr << "Error: Wrong device id #" << params.device_id << std::endl;
         list_cuda_devices(num_devices);
         return EXIT_FAILURE;
     }
 
-    nvimgcodecProperties_t properties{NVIMGCODEC_STRUCTURE_TYPE_PROPERTIES, sizeof(nvimgcodecProperties_t), 0};
-    nvimgcodecGetProperties(&properties);
-    std::cout << "nvImageCodec version: " << NVIMGCODEC_STREAM_VER(properties.version) << std::endl;
-    std::cout << " - extension API version: " << NVIMGCODEC_STREAM_VER(properties.ext_api_version) << std::endl;
+    mtimgcodecProperties_t properties{MTIMGCODEC_STRUCTURE_TYPE_PROPERTIES, sizeof(mtimgcodecProperties_t), 0};
+    mtimgcodecGetProperties(&properties);
+    std::cout << "mtImageCodec version: " << MTIMGCODEC_STREAM_VER(properties.version) << std::endl;
+    std::cout << " - extension API version: " << MTIMGCODEC_STREAM_VER(properties.ext_api_version) << std::endl;
     std::cout << " - CUDA Runtime version: " << properties.cudart_version / 1000 << "." << (properties.cudart_version % 1000) / 10
               << std::endl;
-    cudaDeviceProp props;
+    musaDeviceProp props;
     int dev = 0;
-    cudaGetDevice(&dev);
-    cudaGetDeviceProperties(&props, dev);
+    musaGetDevice(&dev);
+    musaGetDeviceProperties(&props, dev);
     std::cout << "Using GPU: " << props.name << " with Compute Capability " << props.major << "." << props.minor << std::endl;
 
-    nvimgcodecInstance_t instance;
-    nvimgcodecInstanceCreateInfo_t instance_create_info{NVIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(nvimgcodecInstanceCreateInfo_t), 0};
+    mtimgcodecInstance_t instance;
+    mtimgcodecInstanceCreateInfo_t instance_create_info{MTIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(mtimgcodecInstanceCreateInfo_t), 0};
     instance_create_info.load_builtin_modules = 1;
     instance_create_info.load_extension_modules = 1;
     instance_create_info.create_debug_messenger = 1;
     instance_create_info.message_severity = verbosity2severity(params.verbose);
-    instance_create_info.message_category = NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
+    instance_create_info.message_category = MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
 
-    nvimgcodecInstanceCreate(&instance, &instance_create_info);
+    mtimgcodecInstanceCreate(&instance, &instance_create_info);
 
-#ifdef NVIMGCODEC_REGISTER_EXT_API
-    nvimgcodecExtension_t pnm_extension{nullptr};
-    nvimgcodecExtensionDesc_t pnm_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-    get_nvpnm_extension_desc(&pnm_extension_desc);
-    nvimgcodecExtensionCreate(instance, &pnm_extension, &pnm_extension_desc);
+#ifdef MTIMGCODEC_REGISTER_EXT_API
+    mtimgcodecExtension_t pnm_extension{nullptr};
+    mtimgcodecExtensionDesc_t pnm_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+    get_mtpnm_extension_desc(&pnm_extension_desc);
+    mtimgcodecExtensionCreate(instance, &pnm_extension, &pnm_extension_desc);
 #endif
 
     fs::path exe_path(argv[0]);
@@ -813,13 +813,13 @@ int main(int argc, const char* argv[])
         exit_code = process_one_image(instance, input_path, output_path, params);
     }
 
-#ifdef NVIMGCODEC_REGISTER_EXT_API
+#ifdef MTIMGCODEC_REGISTER_EXT_API
     if (pnm_extension) {
-        nvimgcodecExtensionDestroy(pnm_extension);
+        mtimgcodecExtensionDestroy(pnm_extension);
     }
 #endif
     
-    nvimgcodecInstanceDestroy(instance);
+    mtimgcodecInstanceDestroy(instance);
 
     return exit_code;
 }

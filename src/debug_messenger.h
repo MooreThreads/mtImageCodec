@@ -17,19 +17,19 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include "idebug_messenger.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class DebugMessenger : public IDebugMessenger
 {
   public:
-    DebugMessenger(const nvimgcodecDebugMessengerDesc_t* desc): desc_(*desc){}
-    const nvimgcodecDebugMessengerDesc_t* getDesc() override { return &desc_; }
+    DebugMessenger(const mtimgcodecDebugMessengerDesc_t* desc): desc_(*desc){}
+    const mtimgcodecDebugMessengerDesc_t* getDesc() override { return &desc_; }
   private:
-    const nvimgcodecDebugMessengerDesc_t desc_;
+    const mtimgcodecDebugMessengerDesc_t desc_;
 };
 
-} //namespace nvimgcodec
+} //namespace mtimgcodec

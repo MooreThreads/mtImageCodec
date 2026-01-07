@@ -12,7 +12,7 @@ set_and_check(@PROJECT_NAME@_INCLUDE_DIR "${_PACKAGE_ROOTDIR}/@CMAKE_INSTALL_INC
 set_and_check(@PROJECT_NAME@_LIB_DIR "${_PACKAGE_ROOTDIR}/@CMAKE_INSTALL_LIBDIR@")
 set_and_check(@PROJECT_NAME@_BIN_DIR "${_PACKAGE_ROOTDIR}/@CMAKE_INSTALL_BINDIR@")
 set_and_check(@PROJECT_NAME@_EXTENSIONS_DIR "${_PACKAGE_ROOTDIR}/extensions")
-set(@PROJECT_NAME@_LIB "nvimgcodec::nvimgcodec")
+set(@PROJECT_NAME@_LIB "mtimgcodec::mtimgcodec")
 
 # Clear temporary variable
 unset(_PACKAGE_ROOTDIR)

@@ -13,19 +13,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-set(NVIMGCODEC_EXAMPLE_NAME nvimproc)
+set(MTIMGCODEC_EXAMPLE_NAME nvimproc)
 
-set(NVIMGCODEC_EXAMPLE_SRC
+set(MTIMGCODEC_EXAMPLE_SRC
         main.cpp
 )
 
 find_package(NVCV_TYPES REQUIRED)
 find_package(CVCUDA REQUIRED)
 
-add_executable(${NVIMGCODEC_EXAMPLE_NAME} ${NVIMGCODEC_EXAMPLE_SRC})
+add_executable(${MTIMGCODEC_EXAMPLE_NAME} ${MTIMGCODEC_EXAMPLE_SRC})
 
-target_link_libraries(${NVIMGCODEC_EXAMPLE_NAME} PUBLIC CUDA::cudart nvimgcodec nvcv_types cvcuda)
+target_link_libraries(${MTIMGCODEC_EXAMPLE_NAME} PUBLIC CUDA::cudart mtimgcodec nvcv_types cvcuda)
 
-install(TARGETS ${NVIMGCODEC_EXAMPLE_NAME}
+install(TARGETS ${MTIMGCODEC_EXAMPLE_NAME}
         DESTINATION bin COMPONENT lib
 )

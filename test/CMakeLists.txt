@@ -14,7 +14,7 @@
 # limitations under the License.
 
 set(SRCS
-    nvimgcodec_tests.cpp
+    mtimgcodec_tests.cpp
     test_utils.cpp
     codec_test.cpp
     code_stream_test.cpp
@@ -41,26 +41,25 @@ set(SRCS
 )
 
 include(CheckCXXSourceCompiles)
-set(CMAKE_REQUIRED_INCLUDES "${CUDAToolkit_INCLUDE_DIRS}")
 check_cxx_source_compiles(
-  "#include <nvjpeg.h>
+  "#include <mtjpeg.h>
   int main(){
-    return NVJPEG_BACKEND_LOSSLESS_JPEG;
+    return MTJPEG_BACKEND_LOSSLESS_JPEG;
   }"
-  NVJPEG_LOSSLESS_SUPPORTED)
+  MTJPEG_LOSSLESS_SUPPORTED)
 
-if (BUILD_NVJPEG_EXT)
-    list(APPEND SRCS extensions/nvjpeg_ext_encoder_test.cpp)
-    list(APPEND SRCS extensions/nvjpeg_ext_decoder_test.cpp)
-    if(NVJPEG_LOSSLESS_SUPPORTED)
-        list(APPEND SRCS extensions/nvjpeg_ext_lossless_decoder_test.cpp)
+if (BUILD_MTJPEG_EXT)
+    list(APPEND SRCS extensions/mtjpeg_ext_encoder_test.cpp)
+    list(APPEND SRCS extensions/mtjpeg_ext_decoder_test.cpp)
+    if(MTJPEG_LOSSLESS_SUPPORTED)
+        list(APPEND SRCS extensions/mtjpeg_ext_lossless_decoder_test.cpp)
     endif()
 endif()
 
 
-if (BUILD_NVJPEG2K_EXT)
-    list(APPEND SRCS extensions/nvjpeg2k_ext_encoder_test.cpp)
-    list(APPEND SRCS extensions/nvjpeg2k_ext_decoder_test.cpp)
+if (BUILD_MTJPEG2K_EXT)
+    list(APPEND SRCS extensions/mtjpeg2k_ext_encoder_test.cpp)
+    list(APPEND SRCS extensions/mtjpeg2k_ext_decoder_test.cpp)
 endif()
 
 if (BUILD_LIBJPEG_TURBO_EXT)
@@ -76,31 +75,31 @@ if (BUILD_OPENCV_EXT)
     list(APPEND SRCS extensions/opencv_ext_decoder_test.cpp)
 endif()
 
-if (BUILD_NVBMP_EXT)
-    list(APPEND SRCS extensions/nvbmp_ext_encoder_test.cpp)
-    list(APPEND SRCS extensions/nvbmp_ext_decoder_test.cpp)
+if (BUILD_MTBMP_EXT)
+    list(APPEND SRCS extensions/mtbmp_ext_encoder_test.cpp)
+    list(APPEND SRCS extensions/mtbmp_ext_decoder_test.cpp)
 endif()
 
-if (BUILD_NVPNM_EXT)
-    list(APPEND SRCS extensions/nvpnm_ext_encoder_test.cpp)
+if (BUILD_MTPNM_EXT)
+    list(APPEND SRCS extensions/mtpnm_ext_encoder_test.cpp)
 endif()
 
-if (BUILD_NVTIFF_EXT)
-    list(APPEND SRCS extensions/nvtiff_ext_decoder_test.cpp)
+if (BUILD_MTTIFF_EXT)
+    list(APPEND SRCS extensions/mttiff_ext_decoder_test.cpp)
 endif()
 
-set(FILESTOPACK nvimgcodec_tests)
+set(FILESTOPACK mtimgcodec_tests)
 
-if (SKIP_NVTIFF_WITH_NVCOMP_TESTS)
-    add_compile_definitions(SKIP_NVTIFF_WITH_NVCOMP_TESTS)
+if (SKIP_MTTIFF_WITH_NVCOMP_TESTS)
+    add_compile_definitions(SKIP_MTTIFF_WITH_NVCOMP_TESTS)
 endif()
 
 if(WIN32)
     set(CMAKE_CUDA_FLAGS "${CMAKE_CUDA_FLAGS} --expt-relaxed-constexpr --compiler-options \" /Zc:preprocessor  \"  ")
 endif()
 
-add_executable(nvimgcodec_tests ${SRCS})
-foreach(testapp nvimgcodec_tests)
+add_executable(mtimgcodec_tests ${SRCS})
+foreach(testapp mtimgcodec_tests)
     target_include_directories(${testapp} SYSTEM BEFORE
         PRIVATE
         ${GTEST_INCLUDE_DIRS}
@@ -113,26 +112,26 @@ foreach(testapp nvimgcodec_tests)
         set(PTHREAD pthread)
     endif()
 
-    set(TARGET_LIBS nvimgcodec_static)
+    set(TARGET_LIBS mtimgcodec_static)
 
-    if (BUILD_NVJPEG_EXT)
-        list(APPEND TARGET_LIBS nvjpeg_ext_static)
+    if (BUILD_MTJPEG_EXT)
+        list(APPEND TARGET_LIBS mtjpeg_ext_static)
     endif()
 
-    if (WITH_DYNAMIC_NVJPEG)
-        list(APPEND TARGET_LIBS dynlink_nvjpeg)
+    if (WITH_DYNAMIC_MTJPEG)
+        list(APPEND TARGET_LIBS dynlink_mtjpeg)
     else()
-        list(APPEND TARGET_LIBS CUDA::nvjpeg_static)
+        list(APPEND TARGET_LIBS mtjpeg_static)
     endif()
 
-    if (BUILD_NVJPEG2K_EXT)
-        list(APPEND TARGET_LIBS nvjpeg2k_ext_static)
+    if (BUILD_MTJPEG2K_EXT)
+        list(APPEND TARGET_LIBS mtjpeg2k_ext_static)
     endif()
 
-    if (WITH_DYNAMIC_NVJPEG2K)
-        list(APPEND TARGET_LIBS dynlink_nvjpeg2k)
+    if (WITH_DYNAMIC_MTJPEG2K)
+        list(APPEND TARGET_LIBS dynlink_mtjpeg2k)
     else()
-        list(APPEND TARGET_LIBS ${NVJPEG2K_LIBRARY})
+        list(APPEND TARGET_LIBS ${MTJPEG2K_LIBRARY})
     endif()
 
     if (BUILD_LIBJPEG_TURBO_EXT)
@@ -155,28 +154,28 @@ foreach(testapp nvimgcodec_tests)
         list(APPEND TARGET_LIBS opencv_ext_static)
     endif()
 
-    if (BUILD_NVBMP_EXT)
-        list(APPEND TARGET_LIBS nvbmp_ext_static)
+    if (BUILD_MTBMP_EXT)
+        list(APPEND TARGET_LIBS mtbmp_ext_static)
     endif()
 
-    if (BUILD_NVPNM_EXT)
-        list(APPEND TARGET_LIBS nvpnm_ext_static)
+    if (BUILD_MTPNM_EXT)
+        list(APPEND TARGET_LIBS mtpnm_ext_static)
     endif()
 
-    if (BUILD_NVTIFF_EXT)
-        list(APPEND TARGET_LIBS nvtiff_ext_static)
-        if (WITH_DYNAMIC_NVTIFF)
-            list(APPEND TARGET_LIBS dynlink_nvtiff)
+    if (BUILD_MTTIFF_EXT)
+        list(APPEND TARGET_LIBS mttiff_ext_static)
+        if (WITH_DYNAMIC_MTTIFF)
+            list(APPEND TARGET_LIBS dynlink_mttiff)
         else()
-            list(APPEND TARGET_LIBS ${NVTIFF_LIB})
+            list(APPEND TARGET_LIBS ${MTTIFF_LIB})
         endif()
     endif()
 
     target_link_libraries(${testapp} PUBLIC
         ${TARGET_LIBS}
         ${OpenCV_LIBRARIES}
-        CUDA::cudart_static
-        CUDA::cuda_driver
+        musart
+        musa
         gtest
         gmock
         ${PTHREAD})
@@ -230,7 +229,7 @@ install(DIRECTORY
 
 
 
-add_test(NAME nvImageCodecTest-L0 COMMAND nvimgcodec_tests --gtest_filter=-*Parser*:*Ext* --resources_dir ../resources WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-add_test(NAME nvImageCodecTest-L1-Builtin_Parsers COMMAND nvimgcodec_tests --gtest_filter=*Parser* --resources_dir ../resources WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-add_test(NAME nvImageCodecTest-L1-Extensions COMMAND nvimgcodec_tests --gtest_filter=*Ext* --resources_dir ../resources WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
-#TODO add_test(NAME nvImageCodecTest-L2-Transcoding COMMAND ${PYTHON_EXECUTABLE} -m pytest ${CMAKE_CURRENT_SOURCE_DIR} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME mtImageCodecTest-L0 COMMAND mtimgcodec_tests --gtest_filter=-*Parser*:*Ext* --resources_dir ../resources WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME mtImageCodecTest-L1-Builtin_Parsers COMMAND mtimgcodec_tests --gtest_filter=*Parser* --resources_dir ../resources WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+add_test(NAME mtImageCodecTest-L1-Extensions COMMAND mtimgcodec_tests --gtest_filter=*Ext* --resources_dir ../resources WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+#TODO add_test(NAME mtImageCodecTest-L2-Transcoding COMMAND ${PYTHON_EXECUTABLE} -m pytest ${CMAKE_CURRENT_SOURCE_DIR} WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

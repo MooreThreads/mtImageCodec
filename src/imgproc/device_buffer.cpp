@@ -21,26 +21,26 @@
 #include "imgproc/stream_device.h"
 #include "imgproc/exception.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-DeviceBuffer::DeviceBuffer(const nvimgcodecExecutionParams_t* exec_params)
+DeviceBuffer::DeviceBuffer(const mtimgcodecExecutionParams_t* exec_params)
     : allocator(exec_params ? exec_params->device_allocator : nullptr)
 {
 }
 
-void DeviceBuffer::resize(size_t new_size, cudaStream_t new_stream)
+void DeviceBuffer::resize(size_t new_size, musaStream_t new_stream)
 {
     if (new_size <= capacity) {
-        // TODO(janton): could do cudaStreamWaitEvent
+        // TODO(janton): could do musaStreamWaitEvent
         if (new_stream != stream)
-            CHECK_CUDA(cudaStreamSynchronize(stream));
+            CHECK_CUDA(musaStreamSynchronize(stream));
         size = new_size;
         return;
     }
     alloc_impl(new_size, new_stream);
 }
 
-void DeviceBuffer::alloc_impl(size_t new_size, cudaStream_t new_stream)
+void DeviceBuffer::alloc_impl(size_t new_size, musaStream_t new_stream)
 {
     if (allocator && allocator->device_malloc) {
         allocator->device_malloc(allocator->device_ctx, &data, new_size, new_stream);
@@ -50,23 +50,23 @@ void DeviceBuffer::alloc_impl(size_t new_size, cudaStream_t new_stream)
         d_ptr.reset(data, [allocator = this->allocator, new_size, new_stream](void* ptr) {
             allocator->device_free(allocator->device_ctx, ptr, new_size, new_stream);
         });
-    } else if (nvimgcodec::can_use_async_mem_ops(new_stream)) {
-        CHECK_CUDA(cudaMallocAsync(&data, new_size, new_stream));
+    } else if (mtimgcodec::can_use_async_mem_ops(new_stream)) {
+        CHECK_CUDA(musaMallocAsync(&data, new_size, new_stream));
         size = new_size;
         capacity = new_size;
         stream = new_stream;
         d_ptr.reset(data, [new_stream](void* ptr) {
-            CHECK_CUDA(cudaFreeAsync(ptr, new_stream));
+            CHECK_CUDA(musaFree(ptr));
         });
     } else {
-        nvimgcodec::DeviceGuard device_guard(nvimgcodec::get_stream_device_id(new_stream));
-        CHECK_CUDA(cudaMalloc(&data, new_size));
+        mtimgcodec::DeviceGuard device_guard(mtimgcodec::get_stream_device_id(new_stream));
+        CHECK_CUDA(musaMalloc(&data, new_size));
         size = new_size;
         capacity = new_size;
         stream = new_stream;
-        d_ptr.reset(data, cudaFree);
+        d_ptr.reset(data, musaFree);
     }
 }
 
 
-} // end nvimgcodec
+} // end mtimgcodec

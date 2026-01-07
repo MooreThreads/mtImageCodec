@@ -21,12 +21,12 @@
 #include <tuple>
 #include <vector>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -36,34 +36,34 @@ class Jpeg2kEncodeParams
   public:
     Jpeg2kEncodeParams();
 
-    bool getJpeg2kReversible() { return !nvimgcodec_jpeg2k_encode_params_.irreversible; }
-    void setJpeg2kReversible(bool reversible) { nvimgcodec_jpeg2k_encode_params_.irreversible = !reversible; }
+    bool getJpeg2kReversible() { return !mtimgcodec_jpeg2k_encode_params_.irreversible; }
+    void setJpeg2kReversible(bool reversible) { mtimgcodec_jpeg2k_encode_params_.irreversible = !reversible; }
 
     std::tuple<int, int> getJpeg2kCodeBlockSize()
     {
-        return std::make_tuple<int, int>(static_cast<int>(nvimgcodec_jpeg2k_encode_params_.code_block_w),
-            static_cast<int>(nvimgcodec_jpeg2k_encode_params_.code_block_h));
+        return std::make_tuple<int, int>(static_cast<int>(mtimgcodec_jpeg2k_encode_params_.code_block_w),
+            static_cast<int>(mtimgcodec_jpeg2k_encode_params_.code_block_h));
     }
     void setJpeg2kCodeBlockSize(std::tuple<int, int> size)
     {
-        nvimgcodec_jpeg2k_encode_params_.code_block_w = std::get<0>(size);
-        nvimgcodec_jpeg2k_encode_params_.code_block_h = std::get<1>(size);
+        mtimgcodec_jpeg2k_encode_params_.code_block_w = std::get<0>(size);
+        mtimgcodec_jpeg2k_encode_params_.code_block_h = std::get<1>(size);
     }
-    int getJpeg2kNumResoulutions() { return nvimgcodec_jpeg2k_encode_params_.num_resolutions; }
-    void setJpeg2kNumResoulutions(int num_resolutions) { nvimgcodec_jpeg2k_encode_params_.num_resolutions = num_resolutions; };
+    int getJpeg2kNumResoulutions() { return mtimgcodec_jpeg2k_encode_params_.num_resolutions; }
+    void setJpeg2kNumResoulutions(int num_resolutions) { mtimgcodec_jpeg2k_encode_params_.num_resolutions = num_resolutions; };
 
-    nvimgcodecJpeg2kBitstreamType_t getJpeg2kBitstreamType() { return nvimgcodec_jpeg2k_encode_params_.stream_type; }
-    void setJpeg2kBitstreamType(nvimgcodecJpeg2kBitstreamType_t bistream_type)
+    mtimgcodecJpeg2kBitstreamType_t getJpeg2kBitstreamType() { return mtimgcodec_jpeg2k_encode_params_.stream_type; }
+    void setJpeg2kBitstreamType(mtimgcodecJpeg2kBitstreamType_t bistream_type)
     {
-        nvimgcodec_jpeg2k_encode_params_.stream_type = bistream_type;
+        mtimgcodec_jpeg2k_encode_params_.stream_type = bistream_type;
     };
 
-    nvimgcodecJpeg2kProgOrder_t getJpeg2kProgOrder() { return nvimgcodec_jpeg2k_encode_params_.prog_order; }
-    void setJpeg2kProgOrder(nvimgcodecJpeg2kProgOrder_t prog_order) { nvimgcodec_jpeg2k_encode_params_.prog_order = prog_order; };
+    mtimgcodecJpeg2kProgOrder_t getJpeg2kProgOrder() { return mtimgcodec_jpeg2k_encode_params_.prog_order; }
+    void setJpeg2kProgOrder(mtimgcodecJpeg2kProgOrder_t prog_order) { mtimgcodec_jpeg2k_encode_params_.prog_order = prog_order; };
 
     static void exportToPython(py::module& m);
 
-    nvimgcodecJpeg2kEncodeParams_t nvimgcodec_jpeg2k_encode_params_;
+    mtimgcodecJpeg2kEncodeParams_t mtimgcodec_jpeg2k_encode_params_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

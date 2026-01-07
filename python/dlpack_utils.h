@@ -17,14 +17,14 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <dlpack/dlpack.h>
 
 #include <pybind11/buffer_info.h>
 #include <pybind11/pybind11.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 
@@ -35,7 +35,7 @@ class DLPackTensor final
     DLPackTensor(DLPackTensor&& that) noexcept;
 
     explicit DLPackTensor(DLManagedTensor* dl_managed_tensor);
-    explicit DLPackTensor(const nvimgcodecImageInfo_t& image_info, std::shared_ptr<unsigned char> image_buffer);
+    explicit DLPackTensor(const mtimgcodecImageInfo_t& image_info, std::shared_ptr<unsigned char> image_buffer);
 
     ~DLPackTensor();
 
@@ -45,16 +45,16 @@ class DLPackTensor final
     const DLTensor& operator*() const;
     DLTensor& operator*();
 
-    void getImageInfo(nvimgcodecImageInfo_t* image_info);
-    py::capsule getPyCapsule(intptr_t consumer_stream, cudaStream_t producer_stream);
+    void getImageInfo(mtimgcodecImageInfo_t* image_info);
+    py::capsule getPyCapsule(intptr_t consumer_stream, musaStream_t producer_stream);
 
   private:
     DLManagedTensor internal_dl_managed_tensor_;
     DLManagedTensor* dl_managed_tensor_ptr_;
     std::shared_ptr<unsigned char> image_buffer_;
-    std::shared_ptr<std::remove_pointer<cudaEvent_t>::type> dlpack_cuda_event_;
+    std::shared_ptr<std::remove_pointer<musaEvent_t>::type> dlpack_cuda_event_;
 };
 
-bool is_cuda_accessible(DLDeviceType devType);
+bool is_musa_accessible(DLDeviceType devType);
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

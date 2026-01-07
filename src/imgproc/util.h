@@ -27,92 +27,92 @@
 #include "imgproc/host_dev.h"
 #include "imgproc/force_inline.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 using std::size_t;
 
 template <typename T, size_t N>
-NVIMGCODEC_HOST_DEV constexpr T *begin(T (&array)[N]) noexcept { return array; }
+MTIMGCODEC_HOST_DEV constexpr T *begin(T (&array)[N]) noexcept { return array; }
 template <typename T, size_t N>
-NVIMGCODEC_HOST_DEV constexpr T *end(T (&array)[N]) noexcept { return array + N; }
+MTIMGCODEC_HOST_DEV constexpr T *end(T (&array)[N]) noexcept { return array + N; }
 
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename T, typename = std::enable_if_t<!std::is_const<T>::value>>
-NVIMGCODEC_HOST_DEV constexpr auto begin(T &collection)->decltype(collection.begin()) {
+MTIMGCODEC_HOST_DEV constexpr auto begin(T &collection)->decltype(collection.begin()) {
   return collection.begin();
 }
 
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename T, typename = std::enable_if_t<!std::is_const<T>::value>>
-NVIMGCODEC_HOST_DEV constexpr auto end(T &collection)->decltype(collection.end()) {
+MTIMGCODEC_HOST_DEV constexpr auto end(T &collection)->decltype(collection.end()) {
   return collection.end();
 }
 
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename T>
-NVIMGCODEC_HOST_DEV constexpr auto begin(const T &collection)->decltype(collection.begin()) {
+MTIMGCODEC_HOST_DEV constexpr auto begin(const T &collection)->decltype(collection.begin()) {
   return collection.begin();
 }
 
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename T>
-NVIMGCODEC_HOST_DEV constexpr auto end(const T &collection)->decltype(collection.end()) {
+MTIMGCODEC_HOST_DEV constexpr auto end(const T &collection)->decltype(collection.end()) {
   return collection.end();
 }
 
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename Target, typename Source>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 void append(Target &target, const Source &source) {
-  target.insert(nvimgcodec::end(target), nvimgcodec::begin(source), nvimgcodec::end(source));
+  target.insert(mtimgcodec::end(target), mtimgcodec::begin(source), mtimgcodec::end(source));
 }
 
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename Collection>
-NVIMGCODEC_HOST_DEV auto size(const Collection &c)->decltype(c.size()) {
+MTIMGCODEC_HOST_DEV auto size(const Collection &c)->decltype(c.size()) {
   return c.size();
 }
 
 template <typename T, size_t N>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 size_t size(const T (&a)[N]) {
   return N;
 }
 
 template <typename Value, typename Alignment>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr Value align_up(Value v, Alignment a) {
   return v + ((a - 1) & -v);
 }
 
 template <typename Value, typename Alignment>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr Value alignment_offset(Value v, Alignment a) {
   return v & (a - 1);
 }
 
 template <typename Value, typename Alignment>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr Value align_down(Value v, Alignment a) {
   return v & -a;
 }
 
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr int32_t div_ceil(int32_t total, uint32_t grain) {
   return (total + grain - 1) / grain;
 }
 
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr uint32_t div_ceil(uint32_t total, uint32_t grain) {
   return (total + grain - 1) / grain;
 }
 
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr int64_t div_ceil(int64_t total, uint64_t grain) {
   return (total + grain - 1) / grain;
 }
 
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr uint64_t div_ceil(uint64_t total, uint64_t grain) {
   return (total + grain - 1) / grain;
 }
@@ -127,7 +127,7 @@ static_assert(align_up(8, 8) == 8, "Should be already aligned");
 static_assert(align_up(5, 8) == 8, "Should align");
 
 template <typename T>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr std::enable_if_t<std::is_integral<T>::value, T> next_pow2(T n) {
   T pow2 = 1;
   while (n > pow2) {
@@ -137,7 +137,7 @@ constexpr std::enable_if_t<std::is_integral<T>::value, T> next_pow2(T n) {
 }
 
 template <typename T>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr std::enable_if_t<std::is_integral<T>::value, T> prev_pow2(T n) {
   T pow2 = 1;
   while (n - pow2 > pow2) {  // avoids overflow
@@ -147,7 +147,7 @@ constexpr std::enable_if_t<std::is_integral<T>::value, T> prev_pow2(T n) {
 }
 
 template <typename T>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr std::enable_if_t<std::is_integral<T>::value, bool> is_pow2(T n) {
   return (n & (n-1)) == 0;
 }
@@ -158,7 +158,7 @@ constexpr std::enable_if_t<std::is_integral<T>::value, bool> is_pow2(T n) {
  * @return The position of MSB or 0 if x is 0.
  */
 template <typename T>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr std::enable_if_t<std::is_integral<T>::value, int> ilog2(T x) {
   int n = 0;
   while (x >>= 1)
@@ -174,7 +174,7 @@ constexpr std::enable_if_t<std::is_integral<T>::value, int> ilog2(T x) {
  *         if it's equal to 0.
  */
 template <typename Integer>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 std::enable_if_t<std::is_integral<Integer>::value, int> ctz(Integer word) {
   std::make_unsigned_t<Integer> uword = word;
   if (uword == 0)
@@ -216,9 +216,9 @@ std::enable_if_t<std::is_integral<Integer>::value, int> ctz(Integer word) {
  * @brief Returns an integer where bits at indicies in `bit_indices` are set to 1.
  * @remarks Indices that are outside the bit-width of OutType are ignored.
  */
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename OutType = uint64_t, typename BitIndices>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 OutType to_bit_mask(const BitIndices &bit_indices) {
   static_assert(std::is_integral<OutType>::value, "A bit mask must be of integral type");
   OutType mask = 0;
@@ -231,15 +231,15 @@ template <typename DependentName, typename Result>
 using if_istype = std::conditional_t<false, DependentName, Result>;
 
 template <typename Collection, typename T = void>
-using if_iterable = if_istype<decltype(*nvimgcodec::end(std::declval<Collection>())),
-                              if_istype<decltype(*nvimgcodec::begin(std::declval<Collection>())), T>>;
+using if_iterable = if_istype<decltype(*mtimgcodec::end(std::declval<Collection>())),
+                              if_istype<decltype(*mtimgcodec::begin(std::declval<Collection>())), T>>;
 
 template <typename Collection, typename T = void>
 using if_indexable = if_istype<decltype(std::declval<Collection>()[0]), T>;
 
 template <typename Collection, typename T = void>
 using if_array_like = if_indexable<Collection,
-                                  if_istype<decltype(nvimgcodec::size(std::declval<Collection>())), T>>;
+                                  if_istype<decltype(mtimgcodec::size(std::declval<Collection>())), T>>;
 
 template <typename It>
 using is_integer_iterator = std::is_integral<
@@ -247,7 +247,7 @@ using is_integer_iterator = std::is_integral<
 
 template <typename C>
 using is_integer_collection = is_integer_iterator<
-  decltype(nvimgcodec::begin(std::declval<C>()))>;
+  decltype(mtimgcodec::begin(std::declval<C>()))>;
 
 template <typename C>
 struct element_type {
@@ -295,7 +295,7 @@ using same_as_t = typename same_as<T>::type;
 // Imported from C++20 https://en.cppreference.com/w/cpp/utility/functional/identity
 struct identity {
   template <typename T>
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   T &&operator()(T &&x) const noexcept {
     return std::forward<T>(x);
   }
@@ -358,9 +358,9 @@ using volume_t = typename volume_type<
 /// @brief Returns the product of all elements in shape
 /// @param shape_begin - start of the shape extent list
 /// @param shape_end - end of the shape extent list
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename Iter>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 inline volume_t<decltype(*std::declval<Iter>())>
 volume(Iter shape_begin, Iter shape_end) {
   if (shape_begin == shape_end)
@@ -374,11 +374,11 @@ volume(Iter shape_begin, Iter shape_end) {
 
 /// @brief Returns the product of all elements in shape
 /// @param shape - an iterable collection of extents
-NVIMGCODEC_NO_EXEC_CHECK
+MTIMGCODEC_NO_EXEC_CHECK
 template <typename Shape>
-NVIMGCODEC_HOST_DEV
-inline auto volume(const Shape &shape)->decltype(volume(nvimgcodec::begin(shape), nvimgcodec::end(shape))) {
-  return volume(nvimgcodec::begin(shape), nvimgcodec::end(shape));
+MTIMGCODEC_HOST_DEV
+inline auto volume(const Shape &shape)->decltype(volume(mtimgcodec::begin(shape), mtimgcodec::end(shape))) {
+  return volume(mtimgcodec::begin(shape), mtimgcodec::end(shape));
 }
 
 /// @brief Returns the product of all elements in shape
@@ -391,7 +391,7 @@ inline volume_t<Extent> volume(std::initializer_list<Extent> shape) {
 /// @brief Returns the argument, promoted to an appropriate volume_t
 /// @param single_dim - the sole dimension to be returned as a volume
 template <typename Extent>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr volume_t<Extent> volume(Extent single_dim) {
   return single_dim;
 }
@@ -431,4 +431,4 @@ std::array<T, N> uniform_array(const T& t) {
   return result;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

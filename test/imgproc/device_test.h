@@ -18,12 +18,12 @@
 #pragma once
 
 #include <gtest/gtest.h>
-#include <cuda_runtime.h>
+#include <musa_runtime.h>
 #include "imgproc/dev_string.h"
 
 #define MAX_DEVICE_ERROR_MESSAGES 100
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 namespace testing {
 
 struct TestStatusBlock {
@@ -35,22 +35,22 @@ struct TestStatusBlock {
 struct TestStatus {
   TestStatusBlock host, *device = nullptr;
   bool Init() {
-    ASSERT_EQ(cudaSuccess, cudaMalloc(&device, sizeof(TestStatusBlock)))
+    ASSERT_EQ(musaSuccess, musaMalloc(&device, sizeof(TestStatusBlock)))
       << "Cannot allocate test status block", false;
     if (device == nullptr)
       return false;  // this should never happen - it is here to silence static analysis errors
-    ASSERT_EQ(cudaSuccess, cudaMemset(device, 0, sizeof(TestStatusBlock)))
+    ASSERT_EQ(musaSuccess, musaMemset(device, 0, sizeof(TestStatusBlock)))
       << "Cannot clear test status block", false;
     return true;
   }
 
-  cudaError_t to_host() {
-    return cudaMemcpy(&host, device, sizeof(TestStatusBlock), cudaMemcpyDeviceToHost);
+  musaError_t to_host() {
+    return musaMemcpy(&host, device, sizeof(TestStatusBlock), musaMemcpyDeviceToHost);
   }
 
   ~TestStatus() {
     if (device) {
-      EXPECT_EQ(cudaSuccess, cudaFree(device))
+      EXPECT_EQ(musaSuccess, musaFree(device))
         << "Cannot deallocate test status block";
       device = nullptr;
     }
@@ -62,19 +62,19 @@ struct TestStatus {
  * @brief For silencing static analysis _once_ instead of in every macro expansion
  */
 inline void ClearCudaError() {
-  (void)cudaGetLastError();
+  (void)musaGetLastError();
 }
 
 }  // namespace testing
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec
 
 
 #define DEV_CHECK_OP_AB(a, b, op, is_fatal) { \
   decltype(a) a_result = a; \
   decltype(b) b_result = b; \
   if (!(a_result op b_result)) { \
-    auto a_str = nvimgcodec::dev_to_string(a_result); \
-    auto b_str = nvimgcodec::dev_to_string(b_result); \
+    auto a_str = mtimgcodec::dev_to_string(a_result); \
+    auto b_str = mtimgcodec::dev_to_string(b_result); \
     int nmsg = atomicAdd(&test_status.num_messages, 1); \
     if (nmsg < MAX_DEVICE_ERROR_MESSAGES && !test_status.fatal) \
       printf("Check failed at %s:%i:\n%s ( = %s) " #op " %s ( = %s)\n", \
@@ -152,22 +152,22 @@ inline void ClearCudaError() {
 #define DECLARE_TEST_KERNEL(suite_name, test_name)\
 template <typename... Args>\
 __global__ void suite_name##_##test_name##_kernel( \
-    nvimgcodec::testing::TestStatusBlock *test_status, Args... args)
+    mtimgcodec::testing::TestStatusBlock *test_status, Args... args)
 
 #define DEFINE_TEST_KERNEL(suite_name, test_name, ...) \
 __device__ void suite_name##_##test_name##_body( \
-    nvimgcodec::testing::TestStatusBlock &test_status, ##__VA_ARGS__); \
+    mtimgcodec::testing::TestStatusBlock &test_status, ##__VA_ARGS__); \
 \
 template <typename... Args>\
 __global__ void suite_name##_##test_name##_kernel(\
-      nvimgcodec::testing::TestStatusBlock *test_status, Args... args) { \
+      mtimgcodec::testing::TestStatusBlock *test_status, Args... args) { \
   if (!test_status->fatal) {\
     __syncthreads(); \
     suite_name##_##test_name##_body(*test_status, args...); \
   } \
 } \
 __device__ void suite_name##_##test_name##_body( \
-    nvimgcodec::testing::TestStatusBlock &test_status, ##__VA_ARGS__)
+    mtimgcodec::testing::TestStatusBlock &test_status, ##__VA_ARGS__)
 
 #define TEST_KERNEL_NAME(suite_name, test_name) suite_name##_##test_name##_kernel
 
@@ -180,16 +180,16 @@ __device__ void suite_name##_##test_name##_body( \
  * @param ... - extra parameters passed to the kernel invocation, if any
  */
 #define DEVICE_TEST_CASE_BODY(suite_name, test_name, grid, block, ...)                  \
-  nvimgcodec::testing::TestStatus status;                                                     \
+  mtimgcodec::testing::TestStatus status;                                                     \
   if (!status.Init())                                                                   \
     return;                                                                             \
-  nvimgcodec::testing::ClearCudaError();                                                      \
+  mtimgcodec::testing::ClearCudaError();                                                      \
   suite_name##_##test_name##_kernel<<<grid, block>>>(status.device, ##__VA_ARGS__);     \
   auto err = status.to_host();                                                          \
-  nvimgcodec::testing::ClearCudaError();                                                      \
-  EXPECT_EQ(err, cudaSuccess) << "CUDA error: " << cudaGetErrorName(err) << " "         \
-                              << cudaGetErrorString(err);                               \
-  if (err == cudaErrorIllegalAddress || err == cudaErrorIllegalInstruction) {           \
+  mtimgcodec::testing::ClearCudaError();                                                      \
+  EXPECT_EQ(err, musaSuccess) << "CUDA error: " << musaGetErrorName(err) << " "         \
+                              << musaGetErrorString(err);                               \
+  if (err == musaErrorIllegalAddress || err == musaErrorIllegalInstruction) {           \
     std::cerr << "A fatal CUDA error was reported. Resetting the device!" << std::endl; \
     exit(err);                                                                          \
   }                                                                                     \

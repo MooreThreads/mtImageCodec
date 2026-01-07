@@ -23,7 +23,7 @@
 
 namespace fs = std::filesystem;
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class DirectoryScaner : public IDirectoryScaner
 {
@@ -43,4 +43,4 @@ class DirectoryScaner : public IDirectoryScaner
     fs::directory_iterator dir_it_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

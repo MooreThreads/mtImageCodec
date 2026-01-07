@@ -16,23 +16,23 @@
 from setuptools import setup, find_packages
 
 setup(
-    name='nvidia-nvimgcodec@NVIMGCODEC_FLAVOR_MINUS@-cu@CUDA_VERSION_MAJOR@',
-    description='NVIDIA nvimgcodec @NVIMGCODEC_FLAVOR@ for CUDA @CUDA_VERSION_MAJOR@. Git SHA: @GIT_SHA@',
-    long_description='''NVIDIA nvimgcodec
+    name='nvidia-mtimgcodec@MTIMGCODEC_FLAVOR_MINUS@-cu@CUDA_VERSION_MAJOR@',
+    description='NVIDIA mtimgcodec @MTIMGCODEC_FLAVOR@ for CUDA @CUDA_VERSION_MAJOR@. Git SHA: @GIT_SHA@',
+    long_description='''NVIDIA mtimgcodec
 =================
 
-nvImageCodec is a library of accelerated codec with unified interface. It is designed as a framework for extension modules which delivers codec plugins.
+mtImageCodec is a library of accelerated codec with unified interface. It is designed as a framework for extension modules which delivers codec plugins.
 
 You can install the following optional extras:
 
-    - **nvjpeg**: Includes nvjpeg package dependency, needed to run the nvjpeg extension.
-    - **nvjpeg2k**: Includes nvjpeg2k package dependency, needed to run the nvjpeg2k extension.
-    - **nvtiff**: Includes nvtiff and nvcomp package dependency, needed to run the nvtiff extension.
+    - **mtjpeg**: Includes mtjpeg package dependency, needed to run the mtjpeg extension.
+    - **mtjpeg2k**: Includes mtjpeg2k package dependency, needed to run the mtjpeg2k extension.
+    - **mttiff**: Includes mttiff and nvcomp package dependency, needed to run the mttiff extension.
     - **all**: Includes all optional dependencies.
 ''',
     long_description_content_type="text/x-rst",
-    url='https://github.com/NVIDIA/nvImageCodec',
-    version='@NVIMGCODEC_VERSION_WITH_BUILD@',
+    url='https://github.com/NVIDIA/mtImageCodec',
+    version='@MTIMGCODEC_VERSION_WITH_BUILD@',
     author='NVIDIA Corporation',
     license='Apache License 2.0',
     packages=find_packages(),

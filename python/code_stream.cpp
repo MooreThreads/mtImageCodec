@@ -20,40 +20,40 @@
 #include "error_handling.h"
 #include "type_utils.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-CodeStream::CodeStream(nvimgcodecInstance_t instance, const std::filesystem::path& filename)
+CodeStream::CodeStream(mtimgcodecInstance_t instance, const std::filesystem::path& filename)
 {
     py::gil_scoped_release release;
-    auto ret = nvimgcodecCodeStreamCreateFromFile(instance, &code_stream_, filename.string().c_str());
-    if (ret != NVIMGCODEC_STATUS_SUCCESS)
+    auto ret = mtimgcodecCodeStreamCreateFromFile(instance, &code_stream_, filename.string().c_str());
+    if (ret != MTIMGCODEC_STATUS_SUCCESS)
         throw std::runtime_error("Failed to create code stream");
 }
 
-CodeStream::CodeStream(nvimgcodecInstance_t instance, const unsigned char * data, size_t len)
+CodeStream::CodeStream(mtimgcodecInstance_t instance, const unsigned char * data, size_t len)
 {
     py::gil_scoped_release release;
-    auto ret = nvimgcodecCodeStreamCreateFromHostMem(instance, &code_stream_, data, len);
-    if (ret != NVIMGCODEC_STATUS_SUCCESS)
+    auto ret = mtimgcodecCodeStreamCreateFromHostMem(instance, &code_stream_, data, len);
+    if (ret != MTIMGCODEC_STATUS_SUCCESS)
         throw std::runtime_error("Failed to create code stream");
 }
 
-CodeStream::CodeStream(nvimgcodecInstance_t instance, py::bytes data)
+CodeStream::CodeStream(mtimgcodecInstance_t instance, py::bytes data)
 {
     data_ref_bytes_ = data;
     auto data_view = static_cast<std::string_view>(data_ref_bytes_);
     py::gil_scoped_release release;
-    auto ret = nvimgcodecCodeStreamCreateFromHostMem(instance, &code_stream_, reinterpret_cast<const unsigned char*>(data_view.data()), data_view.size());
-    if (ret != NVIMGCODEC_STATUS_SUCCESS)
+    auto ret = mtimgcodecCodeStreamCreateFromHostMem(instance, &code_stream_, reinterpret_cast<const unsigned char*>(data_view.data()), data_view.size());
+    if (ret != MTIMGCODEC_STATUS_SUCCESS)
         throw std::runtime_error("Failed to create code stream");}
 
-CodeStream::CodeStream(nvimgcodecInstance_t instance, py::array_t<uint8_t> arr)
+CodeStream::CodeStream(mtimgcodecInstance_t instance, py::array_t<uint8_t> arr)
 {
     data_ref_arr_ = arr;
     auto data = data_ref_arr_.unchecked<1>();
     py::gil_scoped_release release;
-    auto ret = nvimgcodecCodeStreamCreateFromHostMem(instance, &code_stream_, data.data(0), data.size());
-    if (ret != NVIMGCODEC_STATUS_SUCCESS)
+    auto ret = mtimgcodecCodeStreamCreateFromHostMem(instance, &code_stream_, data.data(0), data.size());
+    if (ret != MTIMGCODEC_STATUS_SUCCESS)
         throw std::runtime_error("Failed to create code stream");
 }
 
@@ -63,19 +63,19 @@ CodeStream::CodeStream()
 
 CodeStream::~CodeStream()
 {
-    nvimgcodecCodeStreamDestroy(code_stream_);
+    mtimgcodecCodeStreamDestroy(code_stream_);
 }
 
-nvimgcodecCodeStream_t CodeStream::handle() const {
+mtimgcodecCodeStream_t CodeStream::handle() const {
     return code_stream_;
 }
 
-const nvimgcodecImageInfo_t& CodeStream::ImageInfo() const {
+const mtimgcodecImageInfo_t& CodeStream::ImageInfo() const {
     if (!info_read_) {
-        tile_geometry_info_ = {NVIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO, sizeof(nvimgcodecTileGeometryInfo_t), nullptr, 0, 0, 0, 0};
-        info_ = {NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), static_cast<void*>(&tile_geometry_info_)};
-        auto ret = nvimgcodecCodeStreamGetImageInfo(code_stream_, &info_);
-        if (ret != NVIMGCODEC_STATUS_SUCCESS)
+        tile_geometry_info_ = {MTIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO, sizeof(mtimgcodecTileGeometryInfo_t), nullptr, 0, 0, 0, 0};
+        info_ = {MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), static_cast<void*>(&tile_geometry_info_)};
+        auto ret = mtimgcodecCodeStreamGetImageInfo(code_stream_, &info_);
+        if (ret != MTIMGCODEC_STATUS_SUCCESS)
             throw std::runtime_error("Failed to get image info");
         info_read_ = true;
     }
@@ -152,7 +152,7 @@ std::string CodeStream::codec_name() const {
     return info.codec_name;
 }
 
-void CodeStream::exportToPython(py::module& m, nvimgcodecInstance_t instance)
+void CodeStream::exportToPython(py::module& m, mtimgcodecInstance_t instance)
 {
     // clang-format off
     py::class_<CodeStream>(m, "CodeStream",
@@ -271,4 +271,4 @@ std::ostream& operator<<(std::ostream& os, const CodeStream& cs)
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

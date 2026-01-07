@@ -20,7 +20,7 @@
 #include <cassert>
 #include <iostream>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "idebug_messenger.h"
 
 #define TERM_NORMAL "\033[0m"
@@ -29,37 +29,37 @@
 #define TERM_GREEN "\033[0;32m"
 #define TERM_MAGENTA "\033[1;35m"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class DefaultDebugMessenger : public IDebugMessenger
 {
   public:
-    DefaultDebugMessenger(uint32_t message_severity = NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT,
-        uint32_t message_category = NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL)
-        : desc_{NVIMGCODEC_STRUCTURE_TYPE_DEBUG_MESSENGER_DESC, sizeof(nvimgcodecDebugMessengerDesc_t), nullptr, message_severity, message_category,
+    DefaultDebugMessenger(uint32_t message_severity = MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT,
+        uint32_t message_category = MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL)
+        : desc_{MTIMGCODEC_STRUCTURE_TYPE_DEBUG_MESSENGER_DESC, sizeof(mtimgcodecDebugMessengerDesc_t), nullptr, message_severity, message_category,
               DefaultDebugMessenger::static_debug_callback, this}
     {
     }
 
-    const nvimgcodecDebugMessengerDesc_t* getDesc() override { return &desc_; }
+    const mtimgcodecDebugMessengerDesc_t* getDesc() override { return &desc_; }
 
   private:
-    int debugCallback(const nvimgcodecDebugMessageSeverity_t message_severity, const nvimgcodecDebugMessageCategory_t message_category,
-        const nvimgcodecDebugMessageData_t* callback_data)
+    int debugCallback(const mtimgcodecDebugMessageSeverity_t message_severity, const mtimgcodecDebugMessageCategory_t message_category,
+        const mtimgcodecDebugMessageData_t* callback_data)
     {
         switch (message_severity) {
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL:
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR:
             std::cerr << TERM_RED;
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING:
             std::cerr << TERM_YELLOW;
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO:
             std::cerr << TERM_GREEN;
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE:
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG:
             std::cerr << TERM_MAGENTA;
             break;
         default:
@@ -67,22 +67,22 @@ class DefaultDebugMessenger : public IDebugMessenger
         }
 
         switch (message_severity) {
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL:
             std::cerr << "[FATAL ERROR] ";
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR:
             std::cerr << "[ERROR] ";
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING:
             std::cerr << "[WARNING] ";
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO:
             std::cerr << "[INFO] ";
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG:
             std::cerr << "[DEBUG] ";
             break;
-        case NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE:
+        case MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE:
             std::cerr << "[TRACE] ";
             break;
 
@@ -98,15 +98,15 @@ class DefaultDebugMessenger : public IDebugMessenger
         return 0;
     }
 
-    static int static_debug_callback(const nvimgcodecDebugMessageSeverity_t message_severity,
-        const nvimgcodecDebugMessageCategory_t message_category, const nvimgcodecDebugMessageData_t* callback_data, void* user_data)
+    static int static_debug_callback(const mtimgcodecDebugMessageSeverity_t message_severity,
+        const mtimgcodecDebugMessageCategory_t message_category, const mtimgcodecDebugMessageData_t* callback_data, void* user_data)
     {
         assert(user_data);
         DefaultDebugMessenger* handle = reinterpret_cast<DefaultDebugMessenger*>(user_data);
         return handle->debugCallback(message_severity, message_category, callback_data);
     }
 
-    const nvimgcodecDebugMessengerDesc_t desc_;
+    const mtimgcodecDebugMessengerDesc_t desc_;
 };
 
-} //namespace nvimgcodec
+} //namespace mtimgcodec

@@ -25,7 +25,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 #define IMG_TYPES uint8_t, int8_t, uint16_t, int16_t, uint32_t, int32_t, float
 
@@ -33,7 +33,7 @@ template <typename Out, typename In>
 struct RGB_to_Gray_Converter {
   static constexpr int out_pixel_sz = 1;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> rgb) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> rgb) {
     return rgb_to_gray<Out>(rgb);
   }
 };
@@ -42,7 +42,7 @@ template <typename Out, typename In>
 struct RGB_to_BGR_Converter {
   static constexpr int out_pixel_sz = 3;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> rgb) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> rgb) {
     vec<out_pixel_sz, Out> out;
     out[0] = ConvertSatNorm<Out>(rgb[2]);
     out[1] = ConvertSatNorm<Out>(rgb[1]);
@@ -55,7 +55,7 @@ template <typename Out, typename In>
 struct Gray_to_RGB_Converter {
   static constexpr int out_pixel_sz = 3;
   static constexpr int in_pixel_sz = 1;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> gray) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> gray) {
     return vec<out_pixel_sz, Out>(ConvertNorm<Out>(gray[0]));
   }
 };
@@ -64,7 +64,7 @@ template <typename Out, typename In>
 struct BGR_to_Gray_Converter {
   static constexpr int out_pixel_sz = 1;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> bgr) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> bgr) {
     return RGB_to_Gray_Converter<Out, In>::convert(
       RGB_to_BGR_Converter<In, In>::convert(bgr));
   }
@@ -74,7 +74,7 @@ template <typename Out, typename In>
 struct Gray_to_YCbCr_Converter {
   static constexpr int out_pixel_sz = 3;
   static constexpr int in_pixel_sz = 1;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> gray) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> gray) {
     vec<out_pixel_sz, Out> out;
     out[0] = itu_r_bt_601::gray_to_y<Out>(gray[0]);
     out[1] = ConvertNorm<Out>(0.5f);
@@ -87,7 +87,7 @@ template <typename Out, typename In>
 struct YCbCr_to_Gray_Converter {
   static constexpr int out_pixel_sz = 1;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> ycbcr) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> ycbcr) {
     vec<out_pixel_sz, Out> out;
     out[0] = itu_r_bt_601::y_to_gray<Out>(ycbcr[0]);
     return out;
@@ -98,7 +98,7 @@ template <typename Out, typename In>
 struct RGB_to_YCbCr_Converter {
   static constexpr int out_pixel_sz = 3;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> rgb) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> rgb) {
     vec<out_pixel_sz, Out> out;
     out[0] = itu_r_bt_601::rgb_to_y<Out>(rgb);
     out[1] = itu_r_bt_601::rgb_to_cb<Out>(rgb);
@@ -111,7 +111,7 @@ template <typename Out, typename In>
 struct BGR_to_YCbCr_Converter {
   static constexpr int out_pixel_sz = 3;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> bgr) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> bgr) {
     return RGB_to_YCbCr_Converter<Out, In>::convert(
       RGB_to_BGR_Converter<In, In>::convert(bgr));
   }
@@ -121,7 +121,7 @@ template <typename Out, typename In>
 struct YCbCr_to_RGB_Converter {
   static constexpr int out_pixel_sz = 3;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> ycbcr) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> ycbcr) {
     return itu_r_bt_601::ycbcr_to_rgb<Out>(ycbcr);
   }
 };
@@ -130,7 +130,7 @@ template <typename Out, typename In>
 struct YCbCr_to_BGR_Converter {
   static constexpr int out_pixel_sz = 3;
   static constexpr int in_pixel_sz = 3;
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> ycbcr) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec<out_pixel_sz, Out> convert(vec<in_pixel_sz, In> ycbcr) {
     return RGB_to_BGR_Converter<Out, Out>::convert(
       YCbCr_to_RGB_Converter<Out, In>::convert(ycbcr));
   }
@@ -199,7 +199,7 @@ __global__ void PassthroughNormKernel(Surface2D<Out> output, const Surface2D<In>
 }
 
 template <typename Out, typename In>
-void LaunchConvertNormKernelImpl(const nvimgcodecImageInfo_t& out_info, const nvimgcodecImageInfo_t &in_info, cudaStream_t stream)
+void LaunchConvertNormKernelImpl(const mtimgcodecImageInfo_t& out_info, const mtimgcodecImageInfo_t &in_info, musaStream_t stream)
 {
     const int w = out_info.plane_info[0].width;
     const int h = out_info.plane_info[0].height;
@@ -270,8 +270,8 @@ void LaunchConvertNormKernelImpl(const nvimgcodecImageInfo_t& out_info, const nv
     } else {
         throw std::runtime_error("Invalid conversion");
     }
-    cudaError_t err = cudaGetLastError();
-    if (err != cudaSuccess)
+    musaError_t err = musaGetLastError();
+    if (err != musaSuccess)
       throw std::runtime_error("CUDA Runtime failure: '#" + std::to_string(err) + "'");
 
 #undef CONV_KERNEL
@@ -279,7 +279,7 @@ void LaunchConvertNormKernelImpl(const nvimgcodecImageInfo_t& out_info, const nv
 }
 
 
-void LaunchConvertNormKernel(const nvimgcodecImageInfo_t& out_info, const nvimgcodecImageInfo_t &in_info, cudaStream_t stream) {
+void LaunchConvertNormKernel(const mtimgcodecImageInfo_t& out_info, const mtimgcodecImageInfo_t &in_info, musaStream_t stream) {
     TYPE_SWITCH(out_info.plane_info[0].sample_type, type2id, Output, (IMG_TYPES),
         (TYPE_SWITCH(in_info.plane_info[0].sample_type, type2id, Input, (IMG_TYPES),
             (LaunchConvertNormKernelImpl<Output, Input>(out_info, in_info, stream)),
@@ -289,4 +289,4 @@ void LaunchConvertNormKernel(const nvimgcodecImageInfo_t& out_info, const nvimgc
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

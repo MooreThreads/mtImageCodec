@@ -20,7 +20,7 @@
 #include <tuple>
 #include <utility>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 namespace detail {
 
 template <typename... tuples>
@@ -157,8 +157,8 @@ constexpr auto apply(F &&f, std::tuple<T...> &&args)
 
 template <typename F, typename... Args>
 constexpr auto apply_all(F &&f, Args&&... args)
-  ->decltype(nvimgcodec::detail::apply(f, std::tuple_cat(as_tuple(args)...))) {
-  return nvimgcodec::detail::apply(f, std::tuple_cat(as_tuple(args)...));
+  ->decltype(mtimgcodec::detail::apply(f, std::tuple_cat(as_tuple(args)...))) {
+  return mtimgcodec::detail::apply(f, std::tuple_cat(as_tuple(args)...));
 }
 
 template <size_t total, typename Type, typename Tuple>
@@ -263,4 +263,4 @@ struct contains<T, std::tuple<T, Ts...>> : std::true_type {};
 template<typename T, typename Tuple>
 constexpr bool contains_v = detail::contains<T, Tuple>::type::value;
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

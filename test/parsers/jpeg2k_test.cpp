@@ -18,15 +18,15 @@
 #include <gtest/gtest.h>
 #include "parsers/jpeg2k.h"
 #include "parsers/parser_test_utils.h"
-#include "nvimgcodec_tests.h"
-#include <nvimgcodec.h>
+#include "mtimgcodec_tests.h"
+#include <mtimgcodec.h>
 #include <string>
 #include <fstream>
 #include <vector>
 
 #include <cstring>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 namespace test {
 
 class JPEG2KParserPluginTest : public ::testing::Test
@@ -38,35 +38,35 @@ class JPEG2KParserPluginTest : public ::testing::Test
 
     void SetUp() override
     {
-        nvimgcodecInstanceCreateInfo_t create_info{NVIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(nvimgcodecInstanceCreateInfo_t), 0};
+        mtimgcodecInstanceCreateInfo_t create_info{MTIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(mtimgcodecInstanceCreateInfo_t), 0};
         create_info.create_debug_messenger = 1;
-        create_info.message_severity = NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT;
-        create_info.message_category = NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
+        create_info.message_severity = MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT;
+        create_info.message_category = MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
 
 
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecInstanceCreate(&instance_, &create_info));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecInstanceCreate(&instance_, &create_info));
 
-        jpeg2k_parser_extension_desc_.struct_type = NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC;
-        jpeg2k_parser_extension_desc_.struct_size = sizeof(nvimgcodecExtensionDesc_t);
+        jpeg2k_parser_extension_desc_.struct_type = MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC;
+        jpeg2k_parser_extension_desc_.struct_size = sizeof(mtimgcodecExtensionDesc_t);
         jpeg2k_parser_extension_desc_.struct_next = nullptr;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_jpeg2k_parser_extension_desc(&jpeg2k_parser_extension_desc_));
-        nvimgcodecExtensionCreate(instance_, &jpeg2k_parser_extension_, &jpeg2k_parser_extension_desc_);
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_jpeg2k_parser_extension_desc(&jpeg2k_parser_extension_desc_));
+        mtimgcodecExtensionCreate(instance_, &jpeg2k_parser_extension_, &jpeg2k_parser_extension_desc_);
     }
 
     void TearDown() override {
         if (stream_handle_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS,
-                nvimgcodecCodeStreamDestroy(stream_handle_));
-        nvimgcodecExtensionDestroy(jpeg2k_parser_extension_);
-        nvimgcodecInstanceDestroy(instance_);
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS,
+                mtimgcodecCodeStreamDestroy(stream_handle_));
+        mtimgcodecExtensionDestroy(jpeg2k_parser_extension_);
+        mtimgcodecInstanceDestroy(instance_);
     }
 
-    nvimgcodecImageInfo_t expected_cat_1046544_640() {
-        nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-        info.sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
+    mtimgcodecImageInfo_t expected_cat_1046544_640() {
+        mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+        info.sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
         info.num_planes = 3;
-        info.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-        info.chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+        info.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+        info.chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
         info.orientation.rotated = 0;
         info.orientation.flip_x =0;
         info.orientation.flip_y =0;
@@ -74,19 +74,19 @@ class JPEG2KParserPluginTest : public ::testing::Test
             info.plane_info[p].height = 475;
             info.plane_info[p].width = 640;
             info.plane_info[p].num_channels = 1;
-            info.plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            info.plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
             info.plane_info[p].precision = 8;
         }
         return info;
     }
 
-    nvimgcodecImageInfo_t expected_cat_1245673_640_12bit()
+    mtimgcodecImageInfo_t expected_cat_1245673_640_12bit()
     {
-        nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-        info.sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
+        mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+        info.sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
         info.num_planes = 3;
-        info.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-        info.chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+        info.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+        info.chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
         info.orientation.rotated = 0;
         info.orientation.flip_x =0;
         info.orientation.flip_y =0;
@@ -94,18 +94,18 @@ class JPEG2KParserPluginTest : public ::testing::Test
             info.plane_info[p].height = 423;
             info.plane_info[p].width = 640;
             info.plane_info[p].num_channels = 1;
-            info.plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
+            info.plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
             info.plane_info[p].precision = 12;
         }
         return info;
     }
-    nvimgcodecImageInfo_t expected_cat_1245673_640_5bit()
+    mtimgcodecImageInfo_t expected_cat_1245673_640_5bit()
     {
-        nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-        info.sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
+        mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+        info.sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
         info.num_planes = 3;
-        info.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-        info.chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+        info.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+        info.chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
         info.orientation.rotated = 0;
         info.orientation.flip_x =0;
         info.orientation.flip_y =0;
@@ -113,31 +113,31 @@ class JPEG2KParserPluginTest : public ::testing::Test
             info.plane_info[p].height = 423;
             info.plane_info[p].width = 640;
             info.plane_info[p].num_channels = 1;
-            info.plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            info.plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
             info.plane_info[p].precision = 5;
         }
         return info;
     }
 
-    nvimgcodecInstance_t instance_;
-    nvimgcodecExtensionDesc_t jpeg2k_parser_extension_desc_{};
-    nvimgcodecExtension_t jpeg2k_parser_extension_;
-    nvimgcodecCodeStream_t stream_handle_ = nullptr;
+    mtimgcodecInstance_t instance_;
+    mtimgcodecExtensionDesc_t jpeg2k_parser_extension_desc_{};
+    mtimgcodecExtension_t jpeg2k_parser_extension_;
+    mtimgcodecCodeStream_t stream_handle_ = nullptr;
 };
 
 
 TEST_F(JPEG2KParserPluginTest, Uint8) {
     LoadImageFromFilename(instance_, stream_handle_, resources_dir + "/jpeg2k/cat-1046544_640.jp2");
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
     expect_eq(expected_cat_1046544_640(), info);
 }
 
 TEST_F(JPEG2KParserPluginTest, Uint8_FromHostMem) {
     auto buffer = read_file(resources_dir + "/jpeg2k/cat-1046544_640.jp2");
     LoadImageFromHostMemory(instance_, stream_handle_, buffer.data(), buffer.size());
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
     expect_eq(expected_cat_1046544_640(), info);
 }
 
@@ -145,8 +145,8 @@ TEST_F(JPEG2KParserPluginTest, Uint8_Precision_5_FromHostMem)
 {
     auto buffer = read_file(resources_dir + "/jpeg2k/cat-1245673_640-5bit.jp2");
     LoadImageFromHostMemory(instance_, stream_handle_, buffer.data(), buffer.size());
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
     expect_eq(expected_cat_1245673_640_5bit(), info);
 }
 
@@ -154,8 +154,8 @@ TEST_F(JPEG2KParserPluginTest, Uint16_Precision_12_FromHostMem)
 {
     auto buffer = read_file(resources_dir + "/jpeg2k/cat-1245673_640-12bit.jp2");
     LoadImageFromHostMemory(instance_, stream_handle_, buffer.data(), buffer.size());
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
     expect_eq(expected_cat_1245673_640_12bit(), info);
 }
 
@@ -175,29 +175,29 @@ TEST_F(JPEG2KParserPluginTest, Uint8_CodeStreamOnly) {
     LoadImageFromHostMemory(instance_, stream_handle_, buffer.data(), buffer.size());
 
     auto expected_info = expected_cat_1046544_640();
-    expected_info.color_spec = NVIMGCODEC_COLORSPEC_UNKNOWN;  // don't have such info in codestream
+    expected_info.color_spec = MTIMGCODEC_COLORSPEC_UNKNOWN;  // don't have such info in codestream
 
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
     expect_eq(expected_info, info);
 }
 
 TEST_F(JPEG2KParserPluginTest, TiledUint8) {
     LoadImageFromFilename(instance_, stream_handle_, resources_dir + "/jpeg2k/tiled-cat-1046544_640.jp2");
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS,
-        nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS,
+        mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
     expect_eq(expected_cat_1046544_640(), info);
 }
 
 TEST_F(JPEG2KParserPluginTest, TiledUint16) {
     LoadImageFromFilename(instance_, stream_handle_, resources_dir + "/jpeg2k/cat-1046544_640-16bit.jp2");
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS,
-        nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS,
+        mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
     auto expected_info = expected_cat_1046544_640();
     for (int p = 0; p < expected_info.num_planes; p++) {
-        expected_info.plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
+        expected_info.plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
         expected_info.plane_info[p].precision = 16;
     }
     expect_eq(expected_info, info);
@@ -206,11 +206,11 @@ TEST_F(JPEG2KParserPluginTest, TiledUint16) {
 TEST_F(JPEG2KParserPluginTest, ErrorUnexpectedEnd) {
     const std::array<uint8_t, 12> just_the_signatures = {0x00, 0x00, 0x00, 0x0c, 0x6a, 0x50, 0x20, 0x20, 0x0d, 0x0a, 0x87, 0x0a};
     LoadImageFromHostMemory(instance_, stream_handle_, just_the_signatures.data(), just_the_signatures.size());
-    nvimgcodecImageInfo_t info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    ASSERT_NE(NVIMGCODEC_STATUS_SUCCESS,
-        nvimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
+    mtimgcodecImageInfo_t info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    ASSERT_NE(MTIMGCODEC_STATUS_SUCCESS,
+        mtimgcodecCodeStreamGetImageInfo(stream_handle_, &info));
 }
 
 
 }  // namespace test
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

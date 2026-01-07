@@ -17,9 +17,9 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 class ProcessingResultsPromise;
 
 class IImage
@@ -28,10 +28,10 @@ class IImage
     virtual ~IImage() = default;
     virtual int getIndex()  = 0;
     virtual void setIndex(int index)  = 0;
-    virtual void getImageInfo(nvimgcodecImageInfo_t* image_info)  = 0;
-    virtual void setImageInfo(const nvimgcodecImageInfo_t* image_info)  = 0;
-    virtual nvimgcodecImageDesc_t* getImageDesc()  = 0;
+    virtual void getImageInfo(mtimgcodecImageInfo_t* image_info)  = 0;
+    virtual void setImageInfo(const mtimgcodecImageInfo_t* image_info)  = 0;
+    virtual mtimgcodecImageDesc_t* getImageDesc()  = 0;
     virtual std::shared_ptr<ProcessingResultsPromise> getPromise() = 0;
     virtual void setPromise(std::shared_ptr<ProcessingResultsPromise> promise) = 0;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

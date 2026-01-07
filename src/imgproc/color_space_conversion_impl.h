@@ -17,35 +17,35 @@
 
 #pragma once
 
-#include <cuda_runtime_api.h>
+#include <musa_runtime_api.h>
 #include "imgproc/geom/vec.h"
 #include "imgproc/geom/mat.h"
 #include "imgproc/convert.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace detail {
 
 template<typename T>
-constexpr NVIMGCODEC_HOST_DEV std::enable_if_t<!std::is_floating_point<T>::value, double> get_max_value() {
+constexpr MTIMGCODEC_HOST_DEV std::enable_if_t<!std::is_floating_point<T>::value, double> get_max_value() {
   return static_cast<double>(max_value<T>());
 }
 
 template<typename T>
-constexpr NVIMGCODEC_HOST_DEV std::enable_if_t<std::is_floating_point<T>::value, double> get_max_value() {
+constexpr MTIMGCODEC_HOST_DEV std::enable_if_t<std::is_floating_point<T>::value, double> get_max_value() {
   return 1.0;
 }
 
 
 template <typename From, typename To>
-constexpr NVIMGCODEC_HOST_DEV float scale_factor() {
+constexpr MTIMGCODEC_HOST_DEV float scale_factor() {
   constexpr double to = get_max_value<To>(), from = get_max_value<From>();
   constexpr float factor = to / from;
   return factor;
 }
 
 template <typename T>
-constexpr NVIMGCODEC_HOST_DEV std::enable_if_t<std::is_integral<T>::value, float> bias_scale() {
+constexpr MTIMGCODEC_HOST_DEV std::enable_if_t<std::is_integral<T>::value, float> bias_scale() {
   // The scale is 2^positive_bits
   // Since that value always overflows, we shift by bits-1 and then multiply x2 already in
   // floating point.
@@ -53,7 +53,7 @@ constexpr NVIMGCODEC_HOST_DEV std::enable_if_t<std::is_integral<T>::value, float
 }
 
 template <typename T>
-constexpr NVIMGCODEC_HOST_DEV std::enable_if_t<!std::is_integral<T>::value, float> bias_scale() {
+constexpr MTIMGCODEC_HOST_DEV std::enable_if_t<!std::is_integral<T>::value, float> bias_scale() {
   return 1.0f;
 }
 
@@ -63,7 +63,7 @@ constexpr NVIMGCODEC_HOST_DEV std::enable_if_t<!std::is_integral<T>::value, floa
 // footroom and headroom
 struct itu_r_bt_601 {
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE constexpr Output rgb_to_y(vec<3, Input> rgb) {
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE constexpr Output rgb_to_y(vec<3, Input> rgb) {
     constexpr vec3 coeffs = vec3(0.25678823529f, 0.50412941176f, 0.09790588235f)
                             * detail::scale_factor<Input, Output>();
     constexpr float bias = 0.0625f * detail::bias_scale<Output>();
@@ -72,7 +72,7 @@ struct itu_r_bt_601 {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output rgb_to_cb(vec<3, Input> rgb) {
     constexpr vec3 coeffs = vec3(-0.14822289945f, -0.29099278682f, 0.43921568627f)
                             * detail::scale_factor<Input, Output>();
@@ -82,7 +82,7 @@ struct itu_r_bt_601 {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output rgb_to_cr(vec<3, Input> rgb) {
     constexpr vec3 coeffs = vec3(0.43921568627f, -0.36778831435f, -0.07142737192)
                             * detail::scale_factor<Input, Output>();
@@ -92,7 +92,7 @@ struct itu_r_bt_601 {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr vec<3, Output> rgb_to_ycbcr(vec<3, Input> rgb) {
     return {
       rgb_to_y<Output, Input>(rgb),
@@ -104,7 +104,7 @@ struct itu_r_bt_601 {
   // Gray uses the full dynamic range of the type (e.g. 0..255)
   // while ITU-R BT.601 uses a reduced range to allow for headroom and footroom (e.g. 16..235)
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output y_to_gray(Input y) {
     constexpr float scale = 255 * detail::scale_factor<Input, Output>() / 219;
     constexpr float bias = 0.0625f * detail::bias_scale<Input>();
@@ -112,7 +112,7 @@ struct itu_r_bt_601 {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output gray_to_y(Input y) {
     constexpr float bias = 0.0625f * detail::bias_scale<Output>();
     constexpr float scale = 219 * detail::scale_factor<Input, Output>() / 255;
@@ -120,7 +120,7 @@ struct itu_r_bt_601 {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr vec<3, Output> ycbcr_to_rgb(vec<3, Input> ycbcr) {
     constexpr float cbias = 0.5f * detail::bias_scale<Input>();
     constexpr float ybias = 0.0625f * detail::bias_scale<Input>();
@@ -135,13 +135,13 @@ struct itu_r_bt_601 {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output ycbcr_to_gray(vec<3, Input> ycbcr) {
     return y_to_gray<Output>(ycbcr[0]);
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr vec<3, Output> gray_to_ycbcr(Input gray) {
     auto c = ConvertNorm<Output>(0.5f);
     return {gray_to_y<Output>(gray), c, c};
@@ -152,7 +152,7 @@ struct itu_r_bt_601 {
 // Y, Cb, Cr formulas used in JPEG, using the whole dynamic range of the type.
 struct jpeg {
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output rgb_to_y(vec<3, Input> rgb) {
     constexpr vec3 coeffs = vec3(0.299f, 0.587f, 0.114f) * detail::scale_factor<Input, Output>();
     float y = dot(coeffs, rgb);
@@ -160,7 +160,7 @@ struct jpeg {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output rgb_to_cb(vec<3, Input> rgb) {
     constexpr vec3 coeffs = vec3(-0.16873589f, -0.33126411f, 0.5f)
                             * detail::scale_factor<Input, Output>();
@@ -170,7 +170,7 @@ struct jpeg {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output rgb_to_cr(vec<3, Input> rgb) {
     constexpr vec3 coeffs = vec3(0.5f, -0.41868759f, -0.08131241f)
                             * detail::scale_factor<Input, Output>();
@@ -180,7 +180,7 @@ struct jpeg {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr vec<3, Output> rgb_to_ycbcr(vec<3, Input> rgb) {
     return {
       rgb_to_y<Output, Input>(rgb),
@@ -190,7 +190,7 @@ struct jpeg {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr vec<3, Output> ycbcr_to_rgb(vec<3, Input> ycbcr) {
     constexpr float cbias = 0.5f * detail::bias_scale<Input>();
     constexpr float s = detail::scale_factor<Input, Output>();
@@ -204,13 +204,13 @@ struct jpeg {
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output gray_to_y(Input gray) {
     return ConvertSatNorm<Output>(gray);
   }
 
   template <typename Output, typename Input>
-  static NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  static MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Output y_to_gray(Input y) {
     return ConvertSatNorm<Output>(y);
   }
@@ -218,8 +218,8 @@ struct jpeg {
 
 
 template <typename Output, typename Input>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE Output rgb_to_gray(vec<3, Input> rgb) {
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE Output rgb_to_gray(vec<3, Input> rgb) {
   return jpeg::rgb_to_y<Output>(rgb);
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

@@ -17,12 +17,12 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include <string>
 #include "iimage_encoder.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IEncodeState;
 class IImage;
@@ -31,19 +31,19 @@ class ICodeStream;
 class ImageEncoder : public IImageEncoder
 {
   public:
-    ImageEncoder(const nvimgcodecEncoderDesc_t* desc, const nvimgcodecExecutionParams_t* exec_params, const char* options);
+    ImageEncoder(const mtimgcodecEncoderDesc_t* desc, const mtimgcodecExecutionParams_t* exec_params, const char* options);
     ~ImageEncoder() override;
-    nvimgcodecBackendKind_t getBackendKind() const override;
+    mtimgcodecBackendKind_t getBackendKind() const override;
     std::unique_ptr<IEncodeState> createEncodeStateBatch() const override;
-    bool canEncode(const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecImageDesc_t* image, const nvimgcodecEncodeParams_t* params,
-        nvimgcodecProcessingStatus_t* status, int thread_idx) const override;
-    bool encode(const nvimgcodecCodeStreamDesc_t* code_stream, nvimgcodecImageDesc_t* image,
-        const nvimgcodecEncodeParams_t* params, nvimgcodecProcessingStatus_t* status, int thread_idx) override;
+    bool canEncode(const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecImageDesc_t* image, const mtimgcodecEncodeParams_t* params,
+        mtimgcodecProcessingStatus_t* status, int thread_idx) const override;
+    bool encode(const mtimgcodecCodeStreamDesc_t* code_stream, mtimgcodecImageDesc_t* image,
+        const mtimgcodecEncodeParams_t* params, mtimgcodecProcessingStatus_t* status, int thread_idx) override;
     const char* encoderId() const override;
 
   private:
-    const nvimgcodecEncoderDesc_t* encoder_desc_;
-    nvimgcodecEncoder_t encoder_;
+    const mtimgcodecEncoderDesc_t* encoder_desc_;
+    mtimgcodecEncoder_t encoder_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

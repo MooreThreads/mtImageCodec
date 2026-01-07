@@ -19,25 +19,25 @@
 
 #include <memory>
 #include <vector>
-#include "nvimgcodec.h"
+#include "mtimgcodec.h"
 
 namespace libtiff {
 
 class LibtiffDecoderPlugin
 {
   public:
-    explicit LibtiffDecoderPlugin(const nvimgcodecFrameworkDesc_t* framework);
-    nvimgcodecDecoderDesc_t* getDecoderDesc();
+    explicit LibtiffDecoderPlugin(const mtimgcodecFrameworkDesc_t* framework);
+    mtimgcodecDecoderDesc_t* getDecoderDesc();
 
   private:
-    nvimgcodecStatus_t create(
-        nvimgcodecDecoder_t* decoder, const nvimgcodecExecutionParams_t* exec_params, const char* options);
-    static nvimgcodecStatus_t static_create(
-        void* instance, nvimgcodecDecoder_t* decoder, const nvimgcodecExecutionParams_t* exec_params, const char* options);
+    mtimgcodecStatus_t create(
+        mtimgcodecDecoder_t* decoder, const mtimgcodecExecutionParams_t* exec_params, const char* options);
+    static mtimgcodecStatus_t static_create(
+        void* instance, mtimgcodecDecoder_t* decoder, const mtimgcodecExecutionParams_t* exec_params, const char* options);
 
     static constexpr const char* plugin_id_ = "libtiff_decoder";
-    nvimgcodecDecoderDesc_t decoder_desc_;
-    const nvimgcodecFrameworkDesc_t* framework_;
+    mtimgcodecDecoderDesc_t decoder_desc_;
+    const mtimgcodecFrameworkDesc_t* framework_;
 };
 
 } // namespace libtiff

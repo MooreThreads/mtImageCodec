@@ -19,15 +19,15 @@ import os
 import glob
 import torch
 from torchvision import models
-import torchnvjpeg
+import torchmtjpeg
 import numpy as np
 import argparse
 
 # tag: Import CVCUDA module
 import cvcuda
 
-# tag: Import nvImageCodec module
-from nvidia import nvimgcodec
+# tag: Import mtImageCodec module
+from nvidia import mtimgcodec
 
 # tag: Classification Sample
 
@@ -104,7 +104,7 @@ class ClassificationSample:
         # Runs the complete sample end-to-end.
         max_image_size = 1024 * 1024 * 3  # Maximum possible image size.
 
-        # tag: NvJpeg Decoder
+        # tag: mtJpeg Decoder
         # We will batchify the file_list and data_list based on the
         # batch size and start processing these batches one by one.
         file_name_batches = [
@@ -116,7 +116,7 @@ class ClassificationSample:
             for i in range(0, len(self.data), self.batch_size)
         ]
         batch_idx = 0
-        decoder = nvimgcodec.Decoder()
+        decoder = mtimgcodec.Decoder()
         cvcuda_stream = cvcuda.Stream()
         torch_stream = torch.cuda.ExternalStream(cvcuda_stream.handle)
         with cvcuda_stream:
@@ -126,7 +126,7 @@ class ClassificationSample:
                     batch_idx += 1
                     print("Processing batch %d of %d" % (batch_idx, len(file_name_batches)))
                 
-                    # Decode in batch using nvImageCodec decoder on the GPU.
+                    # Decode in batch using mtImageCodec decoder on the GPU.
 
                     images = decoder.decode(data_batch, cuda_stream = cvcuda_stream.handle)
                     image_tensor_list = [torch.as_tensor(img, device='cuda') for img in images]

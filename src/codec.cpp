@@ -21,7 +21,7 @@
 #include "image_parser.h"
 #include "log.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
     
 Codec::Codec(ILogger* logger, const char* name)
     : logger_(logger)
@@ -29,13 +29,13 @@ Codec::Codec(ILogger* logger, const char* name)
 {
 }
 
-std::unique_ptr<IImageParser> Codec::createParser(nvimgcodecCodeStreamDesc_t* code_stream) const
+std::unique_ptr<IImageParser> Codec::createParser(mtimgcodecCodeStreamDesc_t* code_stream) const
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "Codec::getParser " << name_);
+    MTIMGCODEC_LOG_TRACE(logger_, "Codec::getParser " << name_);
     for (const auto& entry : parsers_) {
-        NVIMGCODEC_LOG_TRACE(logger_, "- probing parser:" << entry.second->getParserId());
+        MTIMGCODEC_LOG_TRACE(logger_, "- probing parser:" << entry.second->getParserId());
         if (entry.second->canParse(code_stream)) {
-            NVIMGCODEC_LOG_TRACE(logger_, "- - can parse");
+            MTIMGCODEC_LOG_TRACE(logger_, "- - can parse");
             return entry.second->createParser();
         }
     }
@@ -83,13 +83,13 @@ const std::string& Codec::name() const
 void Codec::registerParserFactory(
     std::unique_ptr<IImageParserFactory> parserFactory, float priority)
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "Codec::registerParser");
+    MTIMGCODEC_LOG_TRACE(logger_, "Codec::registerParser");
     parsers_.emplace(priority, std::move(parserFactory));
 }
 
 void Codec::unregisterParserFactory(const std::string parser_id)
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "Codec::unregisterParser");
+    MTIMGCODEC_LOG_TRACE(logger_, "Codec::unregisterParser");
     for (auto it = parsers_.begin(); it != parsers_.end(); ++it) {
         if (it->second->getParserId() == parser_id) {
             parsers_.erase(it);
@@ -101,13 +101,13 @@ void Codec::unregisterParserFactory(const std::string parser_id)
 void Codec::registerEncoderFactory(
     std::unique_ptr<IImageEncoderFactory> encoderFactory, float priority)
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "Codec::registerEncoder");
+    MTIMGCODEC_LOG_TRACE(logger_, "Codec::registerEncoder");
     encoders_.emplace(priority, std::move(encoderFactory));
 }
 
 void Codec::unregisterEncoderFactory(const std::string encoder_id)
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "Codec::unregisterEncoder");
+    MTIMGCODEC_LOG_TRACE(logger_, "Codec::unregisterEncoder");
     for (auto it = encoders_.begin(); it != encoders_.end(); ++it) {
         if (it->second->getEncoderId() == encoder_id) {
             encoders_.erase(it);
@@ -119,13 +119,13 @@ void Codec::unregisterEncoderFactory(const std::string encoder_id)
 void Codec::registerDecoderFactory(
     std::unique_ptr<IImageDecoderFactory> decoderFactory, float priority)
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "Codec::registerDecoder");
+    MTIMGCODEC_LOG_TRACE(logger_, "Codec::registerDecoder");
     decoders_.emplace(priority, std::move(decoderFactory));
 }
 
 void Codec::unregisterDecoderFactory(const std::string decoder_id)
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "Codec::unregisterDecoder");
+    MTIMGCODEC_LOG_TRACE(logger_, "Codec::unregisterDecoder");
     for (auto it = decoders_.begin(); it != decoders_.end(); ++it) {
         if (it->second->getDecoderId() == decoder_id) {
             decoders_.erase(it);
@@ -134,4 +134,4 @@ void Codec::unregisterDecoderFactory(const std::string decoder_id)
     }
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

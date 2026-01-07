@@ -23,7 +23,7 @@
 #include "../src/iiostream_factory.h"
 #include "../src/io_stream.h"
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class MockIoStreamFactory : public IIoStreamFactory
 {
@@ -37,4 +37,4 @@ class MockIoStreamFactory : public IIoStreamFactory
         (const, override));
 };
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

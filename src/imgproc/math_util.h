@@ -20,8 +20,8 @@
 #ifdef __SSE__
 #include <xmmintrin.h>
 #endif
-#ifdef __CUDA_ARCH__
-#include <cuda_runtime.h>
+#ifdef __MUSA_ARCH__
+#include <musa_runtime.h>
 #else
 #include <cmath>
 #include <algorithm>
@@ -34,11 +34,11 @@
     #define M_PI 3.14159265358979323846
 #endif
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 /// @brief Round down and convert to integer
-inline NVIMGCODEC_HOST_DEV int floor_int(float x) {
-#ifdef __CUDA_ARCH__
+inline MTIMGCODEC_HOST_DEV int floor_int(float x) {
+#ifdef __MUSA_ARCH__
   return __float2int_rd(x);
 #else
   return static_cast<int>(std::floor(x));
@@ -46,8 +46,8 @@ inline NVIMGCODEC_HOST_DEV int floor_int(float x) {
 }
 
 /// @brief Round up and convert to integer
-inline NVIMGCODEC_HOST_DEV int ceil_int(float x) {
-#ifdef __CUDA_ARCH__
+inline MTIMGCODEC_HOST_DEV int ceil_int(float x) {
+#ifdef __MUSA_ARCH__
   return __float2int_ru(x);
 #else
   return static_cast<int>(std::ceil(x));
@@ -55,8 +55,8 @@ inline NVIMGCODEC_HOST_DEV int ceil_int(float x) {
 }
 
 /// @brief Round to nearest integer and convert
-inline NVIMGCODEC_HOST_DEV int round_int(float x) {
-#ifdef __CUDA_ARCH__
+inline MTIMGCODEC_HOST_DEV int round_int(float x) {
+#ifdef __MUSA_ARCH__
   return __float2int_rn(x);
 #else
   return static_cast<int>(std::roundf(x));
@@ -64,9 +64,9 @@ inline NVIMGCODEC_HOST_DEV int round_int(float x) {
 }
 
 template <typename T>
-NVIMGCODEC_HOST_DEV constexpr T clamp(const T &value, const T &lo, const T &hi) {
+MTIMGCODEC_HOST_DEV constexpr T clamp(const T &value, const T &lo, const T &hi) {
   // Going through intermediate value saves us a jump
-  #ifdef __CUDA_ARCH__
+  #ifdef __MUSA_ARCH__
     return ::min(hi, ::max(value, lo));
   #else
     T x = value < lo ? lo : value;
@@ -75,8 +75,8 @@ NVIMGCODEC_HOST_DEV constexpr T clamp(const T &value, const T &lo, const T &hi) 
 }
 
 /// @brief Calculate square root reciprocal.
-NVIMGCODEC_HOST_DEV inline float rsqrt(float x) {
-#ifdef __CUDA_ARCH__
+MTIMGCODEC_HOST_DEV inline float rsqrt(float x) {
+#ifdef __MUSA_ARCH__
   return __frsqrt_rn(x);
 #elif defined __SSE__
   // Use SSE intrinsic and one Newton-Raphson refinement step
@@ -103,8 +103,8 @@ NVIMGCODEC_HOST_DEV inline float rsqrt(float x) {
 }
 
 /// @brief Calculate fast approximation of square root reciprocal.
-NVIMGCODEC_HOST_DEV inline float fast_rsqrt(float x) {
-#ifdef __CUDA_ARCH__
+MTIMGCODEC_HOST_DEV inline float fast_rsqrt(float x) {
+#ifdef __MUSA_ARCH__
   return __frsqrt_rn(x);
 #elif defined __SSE__
   // Use SSE intrinsic.
@@ -129,13 +129,13 @@ NVIMGCODEC_HOST_DEV inline float fast_rsqrt(float x) {
 }
 
 /// @brief Calculate square root reciprocal.
-NVIMGCODEC_HOST_DEV inline double rsqrt(double x) {
+MTIMGCODEC_HOST_DEV inline double rsqrt(double x) {
   return 1.0/sqrt(x);
 }
 
 /// @brief Calculate fast approximation of square root reciprocal.
-NVIMGCODEC_HOST_DEV inline double fast_rsqrt(double x) {
-#ifdef  __CUDA_ARCH__
+MTIMGCODEC_HOST_DEV inline double fast_rsqrt(double x) {
+#ifdef  __MUSA_ARCH__
   // Not likely to be used at device side anyway.
   return rsqrt(static_cast<float>(x));
 #else
@@ -157,32 +157,32 @@ NVIMGCODEC_HOST_DEV inline double fast_rsqrt(double x) {
 #endif
 }
 
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr float deg2rad(float deg) {
   const float d2r = M_PI/180;
   return deg * d2r;
 }
 
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr float rad2deg(float rad) {
   const float r2d = 180/M_PI;
   return rad * r2d;
 }
 
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr double deg2rad(double deg) {
   const double d2r = M_PI/180;
   return deg * d2r;
 }
 
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr double rad2deg(double rad) {
   const double r2d = 180/M_PI;
   return rad * r2d;
 }
 
 /// @brief Calculates normalized sinc i.e. `sin(pi * x) / (pi * x)`
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 double sinc(double x) {
   x *= M_PI;
   if (std::abs(x) < 1e-8)
@@ -191,7 +191,7 @@ double sinc(double x) {
 }
 
 /// @brief Calculates normalized sinc i.e. `sin(pi * x) / (pi * x)`
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 float sinc(float x) {
   x *= M_PI;
   if (std::abs(x) < 1e-5f)
@@ -201,7 +201,7 @@ float sinc(float x) {
 
 /// @brief Calculates power for integer arguments
 template <typename X, typename Y>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 std::enable_if_t<std::is_integral<X>::value && std::is_integral<Y>::value,
                   decltype(std::declval<X>() * std::declval<X>())>
 ipow(X x, Y y) {
@@ -220,4 +220,4 @@ ipow(X x, Y y) {
   return acc;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

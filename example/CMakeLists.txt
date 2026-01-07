@@ -16,7 +16,7 @@
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
     # Build as a stand-alone samples project
     cmake_minimum_required(VERSION 3.18 FATAL_ERROR)
-    project(nvimgcodec_samples LANGUAGES CXX CUDA)
+    project(mtimgcodec_samples LANGUAGES CXX CUDA)
 
     set(CMAKE_CXX_STANDARD 17)
     set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,18 +30,18 @@ if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
 
     find_package(CUDAToolkit REQUIRED)
 
-    list(APPEND CMAKE_PREFIX_PATH "/opt/nvidia/nvimgcodec_cuda${CUDAToolkit_VERSION_MAJOR}/cmake")
-    find_package(nvimgcodec CONFIG REQUIRED)
+    list(APPEND CMAKE_PREFIX_PATH "/opt/nvidia/mtimgcodec_cuda${CUDAToolkit_VERSION_MAJOR}/cmake")
+    find_package(mtimgcodec CONFIG REQUIRED)
 
-    include_directories(${nvimgcodec_INCLUDE_DIR})
-    link_directories(${nvimgcodec_LIB_DIR})
+    include_directories(${mtimgcodec_INCLUDE_DIR})
+    link_directories(${mtimgcodec_LIB_DIR})
 
-    if(NOT DEFINED NVIMGCODEC_INCLUDE_DIR)
-        set(NVIMGCODEC_INCLUDE_DIR ${nvimgcodec_INCLUDE_DIR})
+    if(NOT DEFINED MTIMGCODEC_INCLUDE_DIR)
+        set(MTIMGCODEC_INCLUDE_DIR ${mtimgcodec_INCLUDE_DIR})
     endif()
-    include_directories(${NVIMGCODEC_INCLUDE_DIR})
+    include_directories(${MTIMGCODEC_INCLUDE_DIR})
 else()
-    # Build as a part of nvImageCodec project
+    # Build as a part of mtImageCodec project
     install(DIRECTORY
         ${CMAKE_CURRENT_SOURCE_DIR}/assets
         ${CMAKE_CURRENT_SOURCE_DIR}/nvimtrans
@@ -61,6 +61,8 @@ else()
 endif()
 
 add_subdirectory(nvimtrans)
+add_subdirectory(nvimtrans_dec)
+add_subdirectory(nvimtrans_enc)
 
 if(BUILD_CVCUDA_SAMPLES)
     add_subdirectory(nvimproc)

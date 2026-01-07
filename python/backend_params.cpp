@@ -21,10 +21,10 @@
 
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 BackendParams::BackendParams()
-    : backend_params_{NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t), nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED}
+    : backend_params_{MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t), nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED}
 {
 }
 
@@ -38,14 +38,14 @@ void BackendParams::exportToPython(py::module& m)
 
             By default, the load hint is set to 1.0 and the load hint policy is set to a fixed value.
             )pbdoc")
-        .def(py::init([](float load_hint, nvimgcodecLoadHintPolicy_t load_hint_policy) {
+        .def(py::init([](float load_hint, mtimgcodecLoadHintPolicy_t load_hint_policy) {
             BackendParams p;
             p.backend_params_.load_hint = load_hint;
             p.backend_params_.load_hint_policy = load_hint_policy;
             return p;
         }),
             "load_hint"_a = 1.0f,
-            "load_hint_policy"_a = NVIMGCODEC_LOAD_HINT_POLICY_FIXED,
+            "load_hint_policy"_a = MTIMGCODEC_LOAD_HINT_POLICY_FIXED,
             "Constructor with load parameters",
             R"pbdoc(
             Creates a BackendParams object with specified load parameters.
@@ -77,4 +77,4 @@ void BackendParams::exportToPython(py::module& m)
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

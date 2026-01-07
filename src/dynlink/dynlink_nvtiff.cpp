@@ -14,13 +14,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include <cuda.h>
+#include <musa.h>
 #include <stdio.h>
 #include <mutex>
 #include <string>
 #include <unordered_map>
 #include "library_loader.h"
-#include <nvtiff_version.h>
+#include <mttiff_version.h>
 #include <iostream>
 #include <filesystem>
 
@@ -32,40 +32,40 @@ namespace fs = std::filesystem;
 namespace {
 
 #if defined(__linux__) || defined(__linux) || defined(linux) || defined(_LINUX)
-  static const char* __NvtiffLibNames[] = {
-    "libnvtiff.so." STR(NVTIFF_VER_MAJOR),
-    "libnvtiff.so"
+  static const char* __MttiffLibNames[] = {
+    "libmttiff.so." STR(MTTIFF_VER_MAJOR),
+    "libmttiff.so"
   };
-  fs::path GetDefaultNvTiffPath()
+  fs::path GetDefaultMtTiffPath()
   {
       return fs::path();
   }
 #elif defined(_WIN32) || defined(_WIN64)
-  static const char* __NvtiffLibNames[] = {
-    "nvtiff_" STR(NVTIFF_VER_MAJOR) ".dll",
-    "nvtiff.dll"
+  static const char* __MttiffLibNames[] = {
+    "mttiff_" STR(MTTIFF_VER_MAJOR) ".dll",
+    "mttiff.dll"
   };
 
-  fs::path GetDefaultNvTiffPath()
+  fs::path GetDefaultMtTiffPath()
   {
       char dll_path[MAX_PATH];
       HMODULE hm = NULL;
 
       if (GetModuleHandleEx(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
-              (LPCSTR)&GetDefaultNvTiffPath, &hm) != 0) {
+              (LPCSTR)&GetDefaultMtTiffPath, &hm) != 0) {
           if (GetModuleFileName(hm, dll_path, sizeof(dll_path)) != 0) {
               fs::path path(dll_path);
               // if this comes from a shared_object like in Python site-packages,
-              // go level up dir and add "nvtiff/bin" to the path
+              // go level up dir and add "mttiff/bin" to the path
               // Examples:
-              //  C:/Python39/Lib/site-packages/nvidia/nvimgcodec/extensions/nvtiff_ext_0.dll
+              //  C:/Python39/Lib/site-packages/nvidia/mtimgcodec/extensions/mttiff_ext_0.dll
               //                               |
               //                               V
-              //  C:/Python39/Lib/site-packages/nvidia/nvtiff/bin
+              //  C:/Python39/Lib/site-packages/nvidia/mttiff/bin
               path = path.parent_path();
               path = path.parent_path();
               path = path.parent_path();
-              path /= "nvtiff";
+              path /= "mttiff";
               path /= "bin";
               return path;
           }
@@ -76,12 +76,12 @@ namespace {
 #endif
 
 
-nvimgcodec::ILibraryLoader::LibraryHandle loadNvtiffLibrary()
+mtimgcodec::ILibraryLoader::LibraryHandle loadMttiffLibrary()
 {
-    nvimgcodec::LibraryLoader lib_loader;
-    nvimgcodec::ILibraryLoader::LibraryHandle ret = nullptr;
-    fs::path default_path = GetDefaultNvTiffPath();
-    for (const char* libname : __NvtiffLibNames) {
+    mtimgcodec::LibraryLoader lib_loader;
+    mtimgcodec::ILibraryLoader::LibraryHandle ret = nullptr;
+    fs::path default_path = GetDefaultMtTiffPath();
+    for (const char* libname : __MttiffLibNames) {
         if (!default_path.empty()) {
             fs::path lib_with_path = default_path / fs::path(libname);
             ret = lib_loader.loadLibrary(lib_with_path.string());
@@ -94,21 +94,21 @@ nvimgcodec::ILibraryLoader::LibraryHandle loadNvtiffLibrary()
     }
     if (!ret) {
         fprintf(stderr,
-            "Failed to load nvtiff library! Please install nvTIFF (see "
-            "https://docs.nvidia.com/cuda/nvtiff/userguide.html#installing-nvtiff).\n"
-            "Note: If using nvImageCodec's Python distribution, "
-            "it is enough to install the nvTIFF wheel: e.g. `python3 -m pip install nvidia-nvtiff-cu" STR(CUDA_VERSION_MAJOR) "`\n");
+            "Failed to load mttiff library! Please install mtTIFF (see "
+            "https://docs.nvidia.com/musa/mttiff/userguide.html#installing-mttiff).\n"
+            "Note: If using mtImageCodec's Python distribution, "
+            "it is enough to install the mtTIFF wheel: e.g. `python3 -m pip install nvidia-mttiff-mu" STR(CUDA_VERSION_MAJOR) "`\n");
     }
     return ret;
 }
 }  // namespace
 
-void *NvtiffLoadSymbol(const char *name) {
-  nvimgcodec::LibraryLoader lib_loader;
-  static nvimgcodec::ILibraryLoader::LibraryHandle nvtiffDrvLib = loadNvtiffLibrary();
+void *MttiffLoadSymbol(const char *name) {
+  mtimgcodec::LibraryLoader lib_loader;
+  static mtimgcodec::ILibraryLoader::LibraryHandle mttiffDrvLib = loadMttiffLibrary();
   // check processing library, care later if symbol not found
   try {
-    void *ret = nvtiffDrvLib ? lib_loader.getFuncAddress(nvtiffDrvLib, name) : nullptr;
+    void *ret = mttiffDrvLib ? lib_loader.getFuncAddress(mttiffDrvLib, name) : nullptr;
     return ret;
   } catch (...) {
     return nullptr;

@@ -23,7 +23,7 @@
 #include "mock_image_parser.h"
 #include "mock_logger.h"
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 using ::testing::ByMove;
 using ::testing::Return;
@@ -54,8 +54,8 @@ TEST(codec_registry, get_codec_by_name)
 
 TEST(codec_registry, get_parser_for_given_code_stream)
 {
-    nvimgcodecCodeStreamDesc_t code_stream1;
-    nvimgcodecCodeStreamDesc_t code_stream2;
+    mtimgcodecCodeStreamDesc_t code_stream1;
+    mtimgcodecCodeStreamDesc_t code_stream2;
 
     std::unique_ptr<MockImageParser> parser1 = std::make_unique<MockImageParser>();
     MockImageParser* parser1_ptr             = parser1.get();
@@ -88,4 +88,4 @@ TEST(codec_registry, get_parser_for_given_code_stream)
     EXPECT_EQ(parser_1.get(), parser1_ptr);
 }
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

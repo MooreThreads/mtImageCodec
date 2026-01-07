@@ -15,40 +15,40 @@
 
 from __future__ import annotations
 import ctypes as c
-from nvidia import nvimgcodec
+from nvidia import mtimgcodec
 import os
 import numpy as np
 import platform
 import ctypes
 
 
-def get_nvjpeg_ver():
-    nvjpeg_ver_major, nvjpeg_ver_minor, nvjpeg_ver_patch = (c.c_int(), c.c_int(), c.c_int())
+def get_mtjpeg_ver():
+    mtjpeg_ver_major, mtjpeg_ver_minor, mtjpeg_ver_patch = (c.c_int(), c.c_int(), c.c_int())
     try:
         if platform.system() == "Linux":
-            nvjpeg_libname = f'libnvjpeg.so'
+            mtjpeg_libname = f'libmtjpeg.so'
         else:
             cuda_major_version = os.getenv("CUDA_VERSION_MAJOR", "12")
-            nvjpeg_libname = f'nvjpeg64_{cuda_major_version}.dll'
+            mtjpeg_libname = f'mtjpeg64_{cuda_major_version}.dll'
 
-        nvjpeg_lib = c.CDLL(nvjpeg_libname)
-        nvjpeg_lib.nvjpegGetProperty(0, c.byref(nvjpeg_ver_major))
-        nvjpeg_lib.nvjpegGetProperty(1, c.byref(nvjpeg_ver_minor))
-        nvjpeg_lib.nvjpegGetProperty(2, c.byref(nvjpeg_ver_patch))
+        mtjpeg_lib = c.CDLL(mtjpeg_libname)
+        mtjpeg_lib.mtjpegGetProperty(0, c.byref(mtjpeg_ver_major))
+        mtjpeg_lib.mtjpegGetProperty(1, c.byref(mtjpeg_ver_minor))
+        mtjpeg_lib.mtjpegGetProperty(2, c.byref(mtjpeg_ver_patch))
     except:
         if os.path.exists("/usr/local/cuda/lib64/"):
             for file in os.listdir("/usr/local/cuda/lib64/"):
                 try:
-                    if file.startswith("libnvjpeg.so"):
-                        nvjpeg_lib = c.CDLL(file)
-                        nvjpeg_lib.nvjpegGetProperty(0, c.byref(nvjpeg_ver_major))
-                        nvjpeg_lib.nvjpegGetProperty(1, c.byref(nvjpeg_ver_minor))
-                        nvjpeg_lib.nvjpegGetProperty(2, c.byref(nvjpeg_ver_patch))
+                    if file.startswith("libmtjpeg.so"):
+                        mtjpeg_lib = c.CDLL(file)
+                        mtjpeg_lib.mtjpegGetProperty(0, c.byref(mtjpeg_ver_major))
+                        mtjpeg_lib.mtjpegGetProperty(1, c.byref(mtjpeg_ver_minor))
+                        mtjpeg_lib.mtjpegGetProperty(2, c.byref(mtjpeg_ver_patch))
                         break
                 except:
                     continue
 
-    return nvjpeg_ver_major.value, nvjpeg_ver_minor.value, nvjpeg_ver_patch.value
+    return mtjpeg_ver_major.value, mtjpeg_ver_minor.value, mtjpeg_ver_patch.value
 
 def get_cuda_compute_capability(device_id=0):
     compute_cap = 0
@@ -66,7 +66,7 @@ img_dir_path = os.path.abspath(os.path.join(
     os.path.dirname(__file__), "../../resources"))
 
 def is_fancy_upsampling_available():
-    return nvimgcodec.__cuda_version__ >= 12010
+    return mtimgcodec.__cuda_version__ >= 12010
 
 def get_default_decoder_options():
     return ":fancy_upsampling=1" if is_fancy_upsampling_available() else ":fancy_upsampling=0"
@@ -74,29 +74,29 @@ def get_default_decoder_options():
 def get_max_diff_threshold():
     return 4 if is_fancy_upsampling_available() else 44
 
-def compare_image(test_img, ref_img):
+def compare_image(test_img, ref_img, max_diff=0):
     diff = ref_img.astype(np.int32) - test_img.astype(np.int32)
     diff = np.absolute(diff)
 
     assert test_img.shape == ref_img.shape
-    assert diff.max() <= get_max_diff_threshold()
+    assert diff.max() <= (max_diff if max_diff else get_max_diff_threshold())
 
-def compare_device_with_host_images(test_images, ref_images):
+def compare_device_with_host_images(test_images, ref_images, max_diff=0):
     for i in range(0, len(test_images)):
         np_test_img = np.asarray(test_images[i].cpu())
         ref_img = np.asarray(ref_images[i])
-        compare_image(np_test_img, ref_img)
+        compare_image(np_test_img, ref_img, max_diff)
 
-def compare_host_images(test_images, ref_images):
+def compare_host_images(test_images, ref_images, max_diff=0):
     for i in range(0, len(test_images)):
         test_img = np.asarray(test_images[i])
         ref_img = np.asarray(ref_images[i])
-        compare_image(test_img, ref_img)
+        compare_image(test_img, ref_img, max_diff)
 
-def is_nvjpeg2k_supported():
+def is_mtjpeg2k_supported():
     return True
 
-# nvTIFF requires nvCOMP to decode images with compression
+# mtTIFF requires nvCOMP to decode images with compression
 def is_nvcomp_supported(device_id=0):
     if platform.system() == "Linux" and platform.machine() == 'x86_64':
         return True 
@@ -111,9 +111,8 @@ def is_nvcomp_supported(device_id=0):
     except:
         return False
 
-def is_nvjpeg_lossless_supported(device_id=0):
-    min_cuda_compute_capability = 6.0 if platform.system() == "Linux" else 7.0
-    return get_cuda_compute_capability(device_id) >= min_cuda_compute_capability and get_nvjpeg_ver() >= (12, 2, 0)
+def is_mtjpeg_lossless_supported(device_id=0):
+    return False
 
 def load_single_image(file_path: str, load_mode: str | None = None):
     """
@@ -138,12 +137,12 @@ def load_single_image(file_path: str, load_mode: str | None = None):
 def load_batch(file_paths: list[str], load_mode: str | None = None):
     return [load_single_image(f, load_mode) for f in file_paths]
 
-def get_opencv_reference(input_img_path, color_spec=nvimgcodec.ColorSpec.RGB, any_depth=False):
+def get_opencv_reference(input_img_path, color_spec=mtimgcodec.ColorSpec.RGB, any_depth=False):
     import cv2
     flags = None
-    if color_spec == nvimgcodec.ColorSpec.RGB:
+    if color_spec == mtimgcodec.ColorSpec.RGB:
         flags = cv2.IMREAD_COLOR
-    elif color_spec == nvimgcodec.ColorSpec.UNCHANGED:
+    elif color_spec == mtimgcodec.ColorSpec.UNCHANGED:
         # UNCHANGED actually implies ANYDEPTH and we don't want that
         # we only want 'UNCHANGED' behavior to get the alpha channel, so limiting to that case
         if any_depth or 'alpha' in input_img_path:
@@ -153,7 +152,7 @@ def get_opencv_reference(input_img_path, color_spec=nvimgcodec.ColorSpec.RGB, an
             flags = cv2.IMREAD_GRAYSCALE
         else:
             flags = cv2.IMREAD_COLOR
-    elif color_spec == nvimgcodec.ColorSpec.GRAY:
+    elif color_spec == mtimgcodec.ColorSpec.GRAY:
         flags = cv2.IMREAD_GRAYSCALE
     if any_depth:
         flags = flags | cv2.IMREAD_ANYDEPTH

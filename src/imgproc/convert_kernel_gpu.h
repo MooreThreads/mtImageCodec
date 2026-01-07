@@ -17,11 +17,11 @@
  */
 #pragma once
 
-#include "nvimgcodec.h"
-#include <cuda_runtime_api.h>
+#include "mtimgcodec.h"
+#include <musa_runtime_api.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-void LaunchConvertNormKernel(const nvimgcodecImageInfo_t& out_info, const nvimgcodecImageInfo_t& in_info, cudaStream_t stream);
+void LaunchConvertNormKernel(const mtimgcodecImageInfo_t& out_info, const mtimgcodecImageInfo_t& in_info, musaStream_t stream);
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

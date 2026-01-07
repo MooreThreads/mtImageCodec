@@ -26,106 +26,99 @@ if (BUILD_TEST)
   set_target_properties(gtest gmock PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endif()
 
-function(CUDA_find_library out_path lib_name)
+function(MUSA_find_library out_path lib_name)
     find_library(${out_path} ${lib_name} PATHS ${CMAKE_CUDA_IMPLICIT_LINK_DIRECTORIES}
                  PATH_SUFFIXES lib lib64)
 endfunction()
 
-find_package(CUDAToolkit REQUIRED)
-
-include_directories(SYSTEM ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES})
-find_path(NVJPEG_INCLUDE
-    NAMES nvjpeg.h
-    PATHS
-        ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}
-        ${CMAKE_CUDA_COMPILER_TOOLKIT_ROOT}/include
+find_path(MTJPEG_INCLUDE
+    NAMES mtjpeg.h
+    PATHS ${MUSA_INC_PATH}
 )
-include_directories(SYSTEM ${NVJPEG_INCLUDE})
+include_directories(SYSTEM ${MTJPEG_INCLUDE})
 
 include_directories(SYSTEM ${PROJECT_SOURCE_DIR}/external/NVTX/c/include)
 include_directories(SYSTEM ${PROJECT_SOURCE_DIR}/external/dlpack/include)
 
-# Linking with static nvjpeg2k until there is a python package for it
-if (BUILD_NVJPEG2K_EXT)
-    if (NOT WITH_DYNAMIC_NVJPEG2K)
-        CUDA_find_library(NVJPEG2K_LIBRARY nvjpeg2k_static)
-        if (${NVJPEG2K_LIBRARY} STREQUAL "NVJPEG2K_LIBRARY-NOTFOUND")
-            message(WARNING "nvjpeg2k not found - disabled")
-            set(BUILD_NVJPEG2K_EXT OFF CACHE BOOL INTERNAL)
-            set(BUILD_NVJPEG2K_EXT OFF)
+# Linking with static mtjpeg2k until there is a python package for it
+if (BUILD_MTJPEG2K_EXT)
+    if (NOT WITH_DYNAMIC_MTJPEG2K)
+        MUSA_find_library(MTJPEG2K_LIBRARY mtjpeg2k_static)
+        if (${MTJPEG2K_LIBRARY} STREQUAL "MTJPEG2K_LIBRARY-NOTFOUND")
+            message(WARNING "mtjpeg2k not found - disabled")
+            set(BUILD_MTJPEG2K_EXT OFF CACHE BOOL INTERNAL)
+            set(BUILD_MTJPEG2K_EXT OFF)
         else()
-            message(STATUS "Found nvjpeg2k: " ${NVJPEG2K_LIBRARY})
+            message(STATUS "Found mtjpeg2k: " ${MTJPEG2K_LIBRARY})
         endif()
     else()
         # Note: We are getting the x86_64 tarball, but we are only interested in the headers.
-        include(FetchContent)
-        FetchContent_Declare(
-            nvjpeg2k_headers
-            URL      https://developer.download.nvidia.com/compute/nvjpeg2000/redist/libnvjpeg_2k/linux-x86_64/libnvjpeg_2k-linux-x86_64-0.8.0.38-archive.tar.xz
-            URL_HASH SHA512=21acc1bfa7b6967fc2240dac9c9041faa6c10c9fe356f754748b6a6154e92031b0e4d8d1a0a1d1cdfb5c68b929126d548e7ea3d321609d339c2a6668281d2180
-        )
-        FetchContent_Populate(nvjpeg2k_headers)
-        set(nvjpeg2k_SEARCH_PATH "${nvjpeg2k_headers_SOURCE_DIR}/include")
+        # include(FetchContent)
+        # FetchContent_Declare(
+        #     mtjpeg2k_headers
+        #     URL      https://developer.download.nvidia.com/compute/mtjpeg2000/redist/libmtjpeg_2k/linux-x86_64/libmtjpeg_2k-linux-x86_64-0.8.0.38-archive.tar.xz
+        #     URL_HASH SHA512=21acc1bfa7b6967fc2240dac9c9041faa6c10c9fe356f754748b6a6154e92031b0e4d8d1a0a1d1cdfb5c68b929126d548e7ea3d321609d339c2a6668281d2180
+        # )
+        # FetchContent_Populate(mtjpeg2k_headers)
+        # set(mtjpeg2k_SEARCH_PATH "${mtjpeg2k_headers_SOURCE_DIR}/include")
     endif()
 
-    if(NOT DEFINED NVJPEG2K_INCLUDE)
-        find_path(NVJPEG2K_INCLUDE
-            NAMES nvjpeg2k.h
-            PATHS ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}
-                  ${CMAKE_CUDA_COMPILER_TOOLKIT_ROOT}/include
-                  ${nvjpeg2k_SEARCH_PATH}
+    if(NOT DEFINED MTJPEG2K_INCLUDE)
+        find_path(MTJPEG2K_INCLUDE
+            NAMES mtjpeg2k.h
+            PATHS ${MUSA_INC_PATH}
         )
     endif()
 endif()
 
-if (BUILD_NVJPEG2K_EXT)
-    message(STATUS "NVJPEG2K_INCLUDE=${NVJPEG2K_INCLUDE}")
-    include_directories(SYSTEM ${NVJPEG2K_INCLUDE})
+if (BUILD_MTJPEG2K_EXT)
+    message(STATUS "MTJPEG2K_INCLUDE=${MTJPEG2K_INCLUDE}")
+    include_directories(SYSTEM ${MTJPEG2K_INCLUDE})
 else()
-    message(STATUS "nvjpeg2k extension build disabled")
+    message(STATUS "mtjpeg2k extension build disabled")
 endif()
 
-if (BUILD_NVTIFF_EXT)
-    if (WITH_DYNAMIC_NVTIFF)
-        message(STATUS "Dynamic nvTIFF extension build")
+if (BUILD_MTTIFF_EXT)
+    if (WITH_DYNAMIC_MTTIFF)
+        message(STATUS "Dynamic mtTIFF extension build")
         # Note: We are getting the x86_64 tarball, but we are only interested in the headers.
         include(FetchContent)
         FetchContent_Declare(
-            nvtiff_headers
-            URL      https://developer.download.nvidia.com/compute/nvtiff/redist/libnvtiff/linux-x86_64/libnvtiff-linux-x86_64-0.5.0.67_cuda12-archive.tar.xz
+            mttiff_headers
+            URL      https://developer.download.nvidia.com/compute/mttiff/redist/libmttiff/linux-x86_64/libmttiff-linux-x86_64-0.5.0.67_cuda12-archive.tar.xz
             URL_HASH SHA512=62dea5c9b72aa3f4e18b306e3f1e60a00082e67c6cedc95442413b39aa48e41ae4b9371a5ff210a37a6cb3008ed308aeb78cbf2a7b9df55bc5ee7a6da0899832 
         )
-        FetchContent_Populate(nvtiff_headers)
-        set(nvtiff_SEARCH_PATH "${nvtiff_headers_SOURCE_DIR}/include")
+        FetchContent_Populate(mttiff_headers)
+        set(mttiff_SEARCH_PATH "${mttiff_headers_SOURCE_DIR}/include")
 
-        find_path(NVTIFF_INCLUDE
-            NAMES nvtiff.h
+        find_path(MTTIFF_INCLUDE
+            NAMES mttiff.h
             PATHS ${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}
                 ${CMAKE_CUDA_COMPILER_TOOLKIT_ROOT}/include
-                ${nvtiff_SEARCH_PATH}
+                ${mttiff_SEARCH_PATH}
         )
     else()
-        find_library(NVTIFF_LIB nvtiff_static PATH_SUFFIXES lib lib64)
-        if(NOT NVTIFF_LIB)
-            message(WARNING, "nvTIFF library not found. Disabling its extensions and tests build.")
-            set(BUILD_NVTIFF_EXT OFF CACHE BOOL INTERNAL)
-            set(BUILD_NVTIFF_EXT OFF)
+        find_library(MTTIFF_LIB mttiff_static PATH_SUFFIXES lib lib64)
+        if(NOT MTTIFF_LIB)
+            message(WARNING, "mtTIFF library not found. Disabling its extensions and tests build.")
+            set(BUILD_MTTIFF_EXT OFF CACHE BOOL INTERNAL)
+            set(BUILD_MTTIFF_EXT OFF)
         else()
-            message(STATUS "Found nvTIFF: ${NVTIFF_LIB}")
-            find_path(NVTIFF_INCLUDE NAMES nvtiff.h)
-            if(NOT NVTIFF_INCLUDE)
+            message(STATUS "Found mtTIFF: ${MTTIFF_LIB}")
+            find_path(MTTIFF_INCLUDE NAMES mttiff.h)
+            if(NOT MTTIFF_INCLUDE)
                 message(FATAL_ERROR,
-                " Found nvTIFF library file but not header file, please check your install"
-                " or disable nvTIFF extension build with -DBUILD_NVTIFF_EXT=OFF")
+                " Found mtTIFF library file but not header file, please check your install"
+                " or disable mtTIFF extension build with -DBUILD_MTTIFF_EXT=OFF")
             endif()
         endif()
     endif()
 endif()
-if (BUILD_NVTIFF_EXT)
-    message(STATUS "Using NVTIFF_INCLUDE=${NVTIFF_INCLUDE}")
-    include_directories(SYSTEM ${NVTIFF_INCLUDE})
+if (BUILD_MTTIFF_EXT)
+    message(STATUS "Using MTTIFF_INCLUDE=${MTTIFF_INCLUDE}")
+    include_directories(SYSTEM ${MTTIFF_INCLUDE})
 else()
-    message(STATUS "nvtiff extension build disabled")
+    message(STATUS "mttiff extension build disabled")
 endif()
 
 set(TIFF_LIBRARY_DEPS)
@@ -200,8 +193,8 @@ endif()
 # #################################################################
 include_directories(${PROJECT_SOURCE_DIR}/external/boost/preprocessor/include)
 
-set(NVIMGCODEC_COMMON_DEPENDENCIES "")
-list(APPEND NVIMGCODEC_COMMON_DEPENDENCIES rt)
-list(APPEND NVIMGCODEC_COMMON_DEPENDENCIES pthread)
-list(APPEND NVIMGCODEC_COMMON_DEPENDENCIES m)
-list(APPEND NVIMGCODEC_COMMON_DEPENDENCIES dl)
+set(MTIMGCODEC_COMMON_DEPENDENCIES "")
+list(APPEND MTIMGCODEC_COMMON_DEPENDENCIES rt)
+list(APPEND MTIMGCODEC_COMMON_DEPENDENCIES pthread)
+list(APPEND MTIMGCODEC_COMMON_DEPENDENCIES m)
+list(APPEND MTIMGCODEC_COMMON_DEPENDENCIES dl)

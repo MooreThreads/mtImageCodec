@@ -22,7 +22,7 @@
 
 #include "io_stream.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 template <typename T>
 class MemIoStream : public IoStream
@@ -132,4 +132,4 @@ class MemIoStream : public IoStream
     std::function<unsigned char*(void*, size_t)> resize_buffer_func_ = nullptr;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

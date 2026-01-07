@@ -17,16 +17,16 @@
 
 #pragma once
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-#ifndef NVIMGCODEC_FORCEINLINE
+#ifndef MTIMGCODEC_FORCEINLINE
 #if defined(_MSC_VER)
-#define NVIMGCODEC_FORCEINLINE __forceinline
+#define MTIMGCODEC_FORCEINLINE __forceinline
 #elif defined(__GNUC__) && __GNUC__ >= 4
-#define NVIMGCODEC_FORCEINLINE __attribute__((always_inline)) inline
+#define MTIMGCODEC_FORCEINLINE __attribute__((always_inline)) inline
 #else
-#define NVIMGCODEC_FORCEINLINE inline
+#define MTIMGCODEC_FORCEINLINE inline
 #endif
 #endif
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

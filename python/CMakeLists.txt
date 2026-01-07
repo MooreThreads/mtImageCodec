@@ -17,18 +17,18 @@ include(Utils)
 include(GNUInstallDirs)
 
 
-# If nvimgcodec target is not available (e.g. building only Python bindings), use
-# find_package to find the nvimgcodec native library in the system
-if(NOT TARGET nvimgcodec)
-    find_package(nvimgcodec REQUIRED)
-    add_library(nvimgcodec ALIAS nvimgcodec::nvimgcodec)
+# If mtimgcodec target is not available (e.g. building only Python bindings), use
+# find_package to find the mtimgcodec native library in the system
+if(NOT TARGET mtimgcodec)
+    find_package(mtimgcodec REQUIRED)
+    add_library(mtimgcodec ALIAS mtimgcodec::mtimgcodec)
 endif()
 
 if(UNIX)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -fPIC -fvisibility=hidden")
 endif()
 
-set(PY_NVIMGCODEC_SRCS
+set(PY_MTIMGCODEC_SRCS
     main.cpp
     module.cpp
     image.cpp
@@ -54,49 +54,49 @@ set(PY_NVIMGCODEC_SRCS
     region.cpp)
 
 if(UNIX)
-    set(PY_NVIMGCODEC_IMPL_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/nvidia/nvimgcodec)
+    set(PY_MTIMGCODEC_IMPL_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}/nvidia/mtimgcodec)
 else()
-    set(PY_NVIMGCODEC_IMPL_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\nvimgcodec)
+    set(PY_MTIMGCODEC_IMPL_OUTPUT_DIR ${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\mtimgcodec)
 endif()
 
 if (WITH_DYNAMIC_CUDA)
-    set(CUDA_DRIVER_LIB dynlink_cuda)
+    set(MUSA_DRIVER_LIB dynlink_cuda)
 else()
-    set(CUDA_DRIVER_LIB CUDA::cuda_driver)
+    set(MUSA_DRIVER_LIB musa)
 endif()
 
-build_per_python_lib(nvimgcodec_python
-    OUTPUT_NAME nvimgcodec_impl
-    OUTPUT_DIR ${PY_NVIMGCODEC_IMPL_OUTPUT_DIR}
-    PUBLIC_LIBS nvimgcodec
-    PRIV_LIBS CUDA::cudart_static ${CUDA_DRIVER_LIB} $<TARGET_OBJECTS:nvimgcodec_imgproc_static>
-    SRC ${PY_NVIMGCODEC_SRCS})
+build_per_python_lib(mtimgcodec_python
+    OUTPUT_NAME mtimgcodec_impl
+    OUTPUT_DIR ${PY_MTIMGCODEC_IMPL_OUTPUT_DIR}
+    PUBLIC_LIBS mtimgcodec
+    PRIV_LIBS musart ${MUSA_DRIVER_LIB} $<TARGET_OBJECTS:mtimgcodec_imgproc_static>
+    SRC ${PY_MTIMGCODEC_SRCS})
 
 # Setup wheel depependencies
-# Check if the variable NVIMGCODEC_FLAVOR_MINUS contains the substring "tegra"
-string(FIND "${NVIMGCODEC_FLAVOR_MINUS}" "tegra" SUBSTR_INDEX)
+# Check if the variable MTIMGCODEC_FLAVOR_MINUS contains the substring "tegra"
+string(FIND "${MTIMGCODEC_FLAVOR_MINUS}" "tegra" SUBSTR_INDEX)
 if(SUBSTR_INDEX GREATER -1) # Contains 'tegra'
-    # TODO (nvjpeg and nvcomp packages?)
+    # TODO (mtjpeg and nvcomp packages?)
     set(EXTRAS_REQUIRE "{
-        'nvjpeg2k': [ 'nvidia-nvjpeg2k-tegra-cu12'],
-        'nvtiff': ['nvidia-nvtiff-tegra-cu12'],
+        'mtjpeg2k': [ 'nvidia-mtjpeg2k-tegra-cu12'],
+        'mttiff': ['nvidia-mttiff-tegra-cu12'],
         'all': [
-            'nvidia-nvjpeg2k-tegra-cu12',
-            'nvidia-nvtiff-tegra-cu12',
+            'nvidia-mtjpeg2k-tegra-cu12',
+            'nvidia-mttiff-tegra-cu12',
         ],
     }")
 else()
     set(EXTRAS_REQUIRE "{
-        'nvjpeg': [ 'nvidia-nvjpeg-cu${CUDA_VERSION_MAJOR}'],
-        'nvjpeg2k': [ 'nvidia-nvjpeg2k-cu${CUDA_VERSION_MAJOR}'],
-        'nvtiff': [ 
-            'nvidia-nvtiff-cu${CUDA_VERSION_MAJOR}', 
+        'mtjpeg': [ 'nvidia-mtjpeg-cu${CUDA_VERSION_MAJOR}'],
+        'mtjpeg2k': [ 'nvidia-mtjpeg2k-cu${CUDA_VERSION_MAJOR}'],
+        'mttiff': [ 
+            'nvidia-mttiff-cu${CUDA_VERSION_MAJOR}', 
             'nvidia-nvcomp-cu${CUDA_VERSION_MAJOR}'
         ],
         'all': [
-            'nvidia-nvjpeg-cu${CUDA_VERSION_MAJOR}',
-            'nvidia-nvjpeg2k-cu${CUDA_VERSION_MAJOR}',
-            'nvidia-nvtiff-cu${CUDA_VERSION_MAJOR}',
+            'nvidia-mtjpeg-cu${CUDA_VERSION_MAJOR}',
+            'nvidia-mtjpeg2k-cu${CUDA_VERSION_MAJOR}',
+            'nvidia-mttiff-cu${CUDA_VERSION_MAJOR}',
             'nvidia-nvcomp-cu${CUDA_VERSION_MAJOR}',
         ],
     }")
@@ -104,35 +104,35 @@ endif()
 
 # TODO(janton)
 file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/nvidia" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/")
-make_directory("${CMAKE_CURRENT_BINARY_DIR}/nvidia/nvimgcodec/extensions")
-configure_file("__init__.py.in" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/nvimgcodec/__init__.py")
+make_directory("${CMAKE_CURRENT_BINARY_DIR}/nvidia/mtimgcodec/extensions")
+configure_file("__init__.py.in" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/mtimgcodec/__init__.py")
 configure_file("setup.py.in" "${CMAKE_CURRENT_BINARY_DIR}/setup.py")
 file(COPY "${CMAKE_CURRENT_SOURCE_DIR}/MANIFEST.in" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
 file(COPY "${PROJECT_SOURCE_DIR}/Acknowledgements.txt" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
 file(COPY "${PROJECT_SOURCE_DIR}/LICENSE.txt" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}")
 
-if(NVIMGCODEC_COPY_LIBS_TO_PYTHON_DIR)
-    add_custom_target(copy_libs_to_python_dir ALL DEPENDS nvimgcodec_python)
-    add_dependencies(copy_libs_to_python_dir nvimgcodec)
+if(MTIMGCODEC_COPY_LIBS_TO_PYTHON_DIR)
+    add_custom_target(copy_libs_to_python_dir ALL DEPENDS mtimgcodec_python)
+    add_dependencies(copy_libs_to_python_dir mtimgcodec)
 
-    if (BUILD_NVBMP_EXT)
-        add_dependencies(copy_libs_to_python_dir nvbmp_ext)
+    if (BUILD_MTBMP_EXT)
+        add_dependencies(copy_libs_to_python_dir mtbmp_ext)
     endif()
 
-    if (BUILD_NVPNM_EXT)
-        add_dependencies(copy_libs_to_python_dir nvpnm_ext)
+    if (BUILD_MTPNM_EXT)
+        add_dependencies(copy_libs_to_python_dir mtpnm_ext)
     endif()
 
-    if (BUILD_NVJPEG_EXT)
-        add_dependencies(copy_libs_to_python_dir nvjpeg_ext)
+    if (BUILD_MTJPEG_EXT)
+        add_dependencies(copy_libs_to_python_dir mtjpeg_ext)
     endif()
 
-    if (BUILD_NVJPEG2K_EXT)
-        add_dependencies(copy_libs_to_python_dir nvjpeg2k_ext)
+    if (BUILD_MTJPEG2K_EXT)
+        add_dependencies(copy_libs_to_python_dir mtjpeg2k_ext)
     endif()
 
-    if (BUILD_NVTIFF_EXT)
-        add_dependencies(copy_libs_to_python_dir nvtiff_ext)
+    if (BUILD_MTTIFF_EXT)
+        add_dependencies(copy_libs_to_python_dir mttiff_ext)
     endif()
 
     if(BUILD_LIBJPEG_TURBO_EXT)
@@ -150,9 +150,9 @@ if(NVIMGCODEC_COPY_LIBS_TO_PYTHON_DIR)
     if(UNIX)
         add_custom_command(
             TARGET copy_libs_to_python_dir
-            COMMAND cp "${PROJECT_BINARY_DIR}/src/libnvimgcodec.so.0" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/nvimgcodec" &&
-            cp "${PROJECT_BINARY_DIR}/extensions/*/*.so*" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/nvimgcodec/extensions" &&
-            cp -r "${PROJECT_SOURCE_DIR}/include" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/nvimgcodec"
+            COMMAND cp "${PROJECT_BINARY_DIR}/src/libmtimgcodec.so.0" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/mtimgcodec" &&
+            cp "${PROJECT_BINARY_DIR}/extensions/*/*.so*" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/mtimgcodec/extensions" &&
+            cp -r "${PROJECT_SOURCE_DIR}/include" "${CMAKE_CURRENT_BINARY_DIR}/nvidia/mtimgcodec"
         )
     else()
         string(REGEX REPLACE "/" "\\\\" PROJECT_BINARY_DIR ${PROJECT_BINARY_DIR})
@@ -160,19 +160,19 @@ if(NVIMGCODEC_COPY_LIBS_TO_PYTHON_DIR)
         string(REGEX REPLACE "/" "\\\\" CMAKE_CURRENT_BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR})
         add_custom_command(
             TARGET copy_libs_to_python_dir
-            COMMAND copy "${PROJECT_BINARY_DIR}\\src\\${CMAKE_BUILD_TYPE}\\nvimgcodec_0.dll" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\nvimgcodec" &&
-            copy "${PROJECT_BINARY_DIR}\\python\\${CMAKE_BUILD_TYPE}\\*.pyd" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\nvimgcodec" && 
-            for /r  "${PROJECT_BINARY_DIR}\\extensions" %%f in \(*.dll\) do xcopy "%%f" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\nvimgcodec\\extensions\\" /Y &&
-            xcopy "${PROJECT_SOURCE_DIR}\\include\\*.*" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\nvimgcodec\\include\\" /S /Y )
+            COMMAND copy "${PROJECT_BINARY_DIR}\\src\\${CMAKE_BUILD_TYPE}\\mtimgcodec_0.dll" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\mtimgcodec" &&
+            copy "${PROJECT_BINARY_DIR}\\python\\${CMAKE_BUILD_TYPE}\\*.pyd" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\mtimgcodec" && 
+            for /r  "${PROJECT_BINARY_DIR}\\extensions" %%f in \(*.dll\) do xcopy "%%f" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\mtimgcodec\\extensions\\" /Y &&
+            xcopy "${PROJECT_SOURCE_DIR}\\include\\*.*" "${CMAKE_CURRENT_BINARY_DIR}\\nvidia\\mtimgcodec\\include\\" /S /Y )
     endif()
 
-endif(NVIMGCODEC_COPY_LIBS_TO_PYTHON_DIR)
+endif(MTIMGCODEC_COPY_LIBS_TO_PYTHON_DIR)
 
 
 if(BUILD_WHEEL)
-    string(REGEX REPLACE "-" "_" NVIMGCODEC_FLAVOR_UNDERSCORE "${NVIMGCODEC_FLAVOR_MINUS}")
+    string(REGEX REPLACE "-" "_" MTIMGCODEC_FLAVOR_UNDERSCORE "${MTIMGCODEC_FLAVOR_MINUS}")
     set(WHEEL_PYTHON_TAG "py3")
-    set(WHEEL_FILENAME "nvidia_nvimgcodec${NVIMGCODEC_FLAVOR_UNDERSCORE}_cu${CUDA_VERSION_MAJOR}-${NVIMGCODEC_VERSION_WITH_BUILD}-${WHEEL_PYTHON_TAG}-none-${NVIMGCODEC_WHL_PLATFORM_NAME}.whl")
+    set(WHEEL_FILENAME "nvidia_mtimgcodec${MTIMGCODEC_FLAVOR_UNDERSCORE}_cu${CUDA_VERSION_MAJOR}-${MTIMGCODEC_VERSION_WITH_BUILD}-${WHEEL_PYTHON_TAG}-none-${MTIMGCODEC_WHL_PLATFORM_NAME}.whl")
     set(WHEEL_DIR "${CMAKE_CURRENT_BINARY_DIR}")
     set(WHEEL_FILEPATH "${WHEEL_DIR}/${WHEEL_FILENAME}")
 
@@ -186,14 +186,14 @@ if(BUILD_WHEEL)
                         --verbose
                         --compression=stored
                         --python-tag=${WHEEL_PYTHON_TAG}
-                        --plat-name=${NVIMGCODEC_WHL_PLATFORM_NAME}
+                        --plat-name=${MTIMGCODEC_WHL_PLATFORM_NAME}
                         --dist-dir=. &&
                     ${CMAKE_CURRENT_SOURCE_DIR}/bundle-wheel.sh ${WHEEL_FILEPATH} NO NO ${WHEEL_FILENAME} /usr/local ${WHEEL_DIR} YES
         )
     else()
         add_custom_command(
             TARGET wheel
-            COMMAND ${PYTHON_EXECUTABLE} -m pip wheel --build-option --verbose --build-option --compression=stored --build-option --python-tag=${WHEEL_PYTHON_TAG} --build-option --plat-name=${NVIMGCODEC_WHL_PLATFORM_NAME} ${CMAKE_CURRENT_BINARY_DIR}
+            COMMAND ${PYTHON_EXECUTABLE} -m pip wheel --build-option --verbose --build-option --compression=stored --build-option --python-tag=${WHEEL_PYTHON_TAG} --build-option --plat-name=${MTIMGCODEC_WHL_PLATFORM_NAME} ${CMAKE_CURRENT_BINARY_DIR}
         )
     endif()
 endif()

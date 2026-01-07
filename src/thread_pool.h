@@ -28,7 +28,7 @@
 #include <utility>
 #include <vector>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 // arbitrary value for the CPU device ID
 constexpr int CPU_ONLY_DEVICE_ID = -99999;
@@ -94,4 +94,4 @@ class ThreadPool
     std::vector<std::queue<std::string>> tl_errors_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

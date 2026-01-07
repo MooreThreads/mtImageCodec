@@ -21,7 +21,7 @@
 #include "imgproc/host_dev.h"
 #include "imgproc/geom/box.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 /**
  * Defines region of interest.
@@ -44,4 +44,4 @@ namespace nvimgcodec {
 template <int ndims>
 using Roi = Box<ndims, int>;
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

@@ -29,7 +29,7 @@
 #include "mock_library_loader.h"
 #include "mock_logger.h"
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 using ::testing::_;
 using ::testing::ByMove;
@@ -43,21 +43,21 @@ uint32_t testExtModuleGetVersion()
     return 1;
 }
 
-nvimgcodecStatus_t testExtModuleCreate(void* instance, nvimgcodecExtension_t* extension, const nvimgcodecFrameworkDesc_t* framework)
+mtimgcodecStatus_t testExtModuleCreate(void* instance, mtimgcodecExtension_t* extension, const mtimgcodecFrameworkDesc_t* framework)
 {
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t testExtModuleDestroy(nvimgcodecExtension_t extension)
+mtimgcodecStatus_t testExtModuleDestroy(mtimgcodecExtension_t extension)
 {
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t testExtModuleEntry(nvimgcodecExtensionDesc_t* ext_desc)
+mtimgcodecStatus_t testExtModuleEntry(mtimgcodecExtensionDesc_t* ext_desc)
 {
     ext_desc->create = &testExtModuleCreate;
     ext_desc->destroy = &testExtModuleDestroy;
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
 TEST(PluginFrameworkTest, test_ext_module_discovery)
@@ -65,7 +65,7 @@ TEST(PluginFrameworkTest, test_ext_module_discovery)
     MockCodecRegistry codec_registry;
 
     std::unique_ptr<MockEnvironment> env = std::make_unique<MockEnvironment>();
-    EXPECT_CALL(*env.get(), getVariable("NVIMGCODEC_EXTENSIONS_PATH")).Times(1).WillOnce(Return(""));
+    EXPECT_CALL(*env.get(), getVariable("MTIMGCODEC_EXTENSIONS_PATH")).Times(1).WillOnce(Return(""));
 
     std::unique_ptr<MockDirectoryScaner> directory_scaner = std::make_unique<MockDirectoryScaner>();
     EXPECT_CALL(*directory_scaner.get(), start(_)).Times(1);
@@ -79,10 +79,10 @@ TEST(PluginFrameworkTest, test_ext_module_discovery)
 
     EXPECT_CALL(*directory_scaner.get(), next())
         .Times(4)
-        .WillOnce(Return("libnvjpeg.so.22.11.0.0"))
-        .WillOnce(Return("libnvjpeg2k.so.0.6.0.0"))
+        .WillOnce(Return("libmtjpeg.so.22.11.0.0"))
+        .WillOnce(Return("libmtjpeg2k.so.0.6.0.0"))
         .WillOnce(Return("~libtiff.so.0.6.0.0"))
-        .WillOnce(Return("libnvjpeg2k.so.0"));
+        .WillOnce(Return("libmtjpeg2k.so.0"));
     EXPECT_CALL(*directory_scaner.get(), symlinkStatus(_))
         .Times(4)
         .WillOnce(Return(fs::file_status(fs::file_type::regular)))
@@ -100,7 +100,7 @@ TEST(PluginFrameworkTest, test_ext_module_discovery)
         .WillOnce(Return(handle0))
         .WillOnce(Return(handle1))
         .WillOnce(Return(handle2));
-    EXPECT_CALL(*library_loader.get(), getFuncAddress(_, Eq("nvimgcodecExtensionModuleEntry")))
+    EXPECT_CALL(*library_loader.get(), getFuncAddress(_, Eq("mtimgcodecExtensionModuleEntry")))
         .WillRepeatedly(Return((ILibraryLoader::LibraryHandle)&testExtModuleEntry));
     EXPECT_CALL(*library_loader.get(), unloadLibrary(_)).Times(3);
 
@@ -128,7 +128,7 @@ class PluginFrameworkExtensionsPathTest : public ::testing::Test
 
     void TestExtensionsOnePath(const std::string& env_test_path, const std::string& soft_test_path, const std::string& expected_test_path)
     {
-        EXPECT_CALL(*env_.get(), getVariable("NVIMGCODEC_EXTENSIONS_PATH")).WillRepeatedly(Return(env_test_path));
+        EXPECT_CALL(*env_.get(), getVariable("MTIMGCODEC_EXTENSIONS_PATH")).WillRepeatedly(Return(env_test_path));
         EXPECT_CALL(*directory_scaner_.get(), start(fs::path(expected_test_path))).Times(1);
 
         PluginFramework framework(
@@ -139,7 +139,7 @@ class PluginFrameworkExtensionsPathTest : public ::testing::Test
     void TestExtensionsMultiplePaths(
         const std::string& env_test_path, const std::string& soft_test_path, const std::vector<std::string>& expected_paths)
     {
-        EXPECT_CALL(*env_.get(), getVariable("NVIMGCODEC_EXTENSIONS_PATH")).WillRepeatedly(Return(env_test_path));
+        EXPECT_CALL(*env_.get(), getVariable("MTIMGCODEC_EXTENSIONS_PATH")).WillRepeatedly(Return(env_test_path));
         for (auto p : expected_paths) {
             EXPECT_CALL(*directory_scaner_.get(), start(fs::path(p))).Times(1);
         }
@@ -214,7 +214,7 @@ class PluginFrameworkExtensionsVersionTest : public ::testing::Test
     void SetUp() override
     {
         env_ = std::make_unique<MockEnvironment>();
-        EXPECT_CALL(*env_.get(), getVariable("NVIMGCODEC_EXTENSIONS_PATH")).WillRepeatedly(Return(""));
+        EXPECT_CALL(*env_.get(), getVariable("MTIMGCODEC_EXTENSIONS_PATH")).WillRepeatedly(Return(""));
         directory_scaner_ = std::make_unique<MockDirectoryScaner>();
         EXPECT_CALL(*directory_scaner_.get(), exists(_)).WillRepeatedly(Return(true));
         EXPECT_CALL(*directory_scaner_.get(), hasMore()).WillRepeatedly(Return(false));
@@ -226,12 +226,12 @@ class PluginFrameworkExtensionsVersionTest : public ::testing::Test
 
     void TearDown() override {}
 
-    static nvimgcodecStatus_t ExtCreate(void* instance, nvimgcodecExtension_t* extension, const nvimgcodecFrameworkDesc_t* framework)
+    static mtimgcodecStatus_t ExtCreate(void* instance, mtimgcodecExtension_t* extension, const mtimgcodecFrameworkDesc_t* framework)
     {
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
-    static nvimgcodecStatus_t ExtDestroy(nvimgcodecExtension_t extension) { return NVIMGCODEC_STATUS_SUCCESS; }
+    static mtimgcodecStatus_t ExtDestroy(mtimgcodecExtension_t extension) { return MTIMGCODEC_STATUS_SUCCESS; }
 
     MockLogger logger_;
     MockCodecRegistry codec_registry_;
@@ -244,51 +244,51 @@ class PluginFrameworkExtensionsVersionTest : public ::testing::Test
 
 TEST_F(PluginFrameworkExtensionsVersionTest, test_when_there_is_already_ext_with_the_same_ver_register_returns_invalid)
 {
-    nvimgcodecExtension_t ext1;
-    nvimgcodecExtensionDesc_t ext1_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000, NVIMGCODEC_EXT_API_VER,
+    mtimgcodecExtension_t ext1;
+    mtimgcodecExtensionDesc_t ext1_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000, MTIMGCODEC_EXT_API_VER,
         &PluginFrameworkExtensionsVersionTest::ExtCreate, &PluginFrameworkExtensionsVersionTest::ExtDestroy};
 
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext1, &ext1_desc));
-    ASSERT_EQ(NVIMGCODEC_STATUS_INVALID_PARAMETER, framework_->registerExtension(&ext1, &ext1_desc));
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, framework_->unregisterExtension(ext1));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext1, &ext1_desc));
+    ASSERT_EQ(MTIMGCODEC_STATUS_INVALID_PARAMETER, framework_->registerExtension(&ext1, &ext1_desc));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, framework_->unregisterExtension(ext1));
 }
 
 TEST_F(PluginFrameworkExtensionsVersionTest, test_when_there_is_already_ext_with_the_newer_ver_register_returns_invalid)
 {
-    nvimgcodecExtension_t ext1;
-    nvimgcodecExtensionDesc_t ext1_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000, NVIMGCODEC_EXT_API_VER,
+    mtimgcodecExtension_t ext1;
+    mtimgcodecExtensionDesc_t ext1_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000, MTIMGCODEC_EXT_API_VER,
         &PluginFrameworkExtensionsVersionTest::ExtCreate, &PluginFrameworkExtensionsVersionTest::ExtDestroy};
-    nvimgcodecExtension_t ext2;
+    mtimgcodecExtension_t ext2;
 
-    nvimgcodecExtensionDesc_t ext2_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 0100, NVIMGCODEC_EXT_API_VER,
+    mtimgcodecExtensionDesc_t ext2_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 0100, MTIMGCODEC_EXT_API_VER,
         &PluginFrameworkExtensionsVersionTest::ExtCreate, &PluginFrameworkExtensionsVersionTest::ExtDestroy};
 
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext1, &ext1_desc));
-    ASSERT_EQ(NVIMGCODEC_STATUS_INVALID_PARAMETER, framework_->registerExtension(&ext2, &ext2_desc));
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, framework_->unregisterExtension(ext1));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext1, &ext1_desc));
+    ASSERT_EQ(MTIMGCODEC_STATUS_INVALID_PARAMETER, framework_->registerExtension(&ext2, &ext2_desc));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, framework_->unregisterExtension(ext1));
 }
 
 TEST_F(PluginFrameworkExtensionsVersionTest, test_when_there_is_already_ext_with_the_older_ver_register_returns_success)
 {
-    nvimgcodecExtension_t ext1;
-    nvimgcodecExtensionDesc_t ext1_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000, NVIMGCODEC_EXT_API_VER,
+    mtimgcodecExtension_t ext1;
+    mtimgcodecExtensionDesc_t ext1_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000, MTIMGCODEC_EXT_API_VER,
         &PluginFrameworkExtensionsVersionTest::ExtCreate, &PluginFrameworkExtensionsVersionTest::ExtDestroy};
-    nvimgcodecExtension_t ext2;
-    nvimgcodecExtensionDesc_t ext2_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 2000, NVIMGCODEC_EXT_API_VER,
+    mtimgcodecExtension_t ext2;
+    mtimgcodecExtensionDesc_t ext2_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 2000, MTIMGCODEC_EXT_API_VER,
         &PluginFrameworkExtensionsVersionTest::ExtCreate, &PluginFrameworkExtensionsVersionTest::ExtDestroy};
 
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext1, &ext1_desc));
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext2, &ext2_desc));
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, framework_->unregisterExtension(ext1));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext1, &ext1_desc));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, framework_->registerExtension(&ext2, &ext2_desc));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, framework_->unregisterExtension(ext1));
 }
 
 TEST_F(PluginFrameworkExtensionsVersionTest, test_when_registering_ext_with_newer_api_ver_register_returns_unsupported)
 {
-    nvimgcodecExtension_t ext1;
-    nvimgcodecExtensionDesc_t ext1_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000,
-        NVIMGCODEC_EXT_API_VER + 1, &PluginFrameworkExtensionsVersionTest::ExtCreate, &PluginFrameworkExtensionsVersionTest::ExtDestroy};
+    mtimgcodecExtension_t ext1;
+    mtimgcodecExtensionDesc_t ext1_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), nullptr, nullptr, "test_ext", 1000,
+        MTIMGCODEC_EXT_API_VER + 1, &PluginFrameworkExtensionsVersionTest::ExtCreate, &PluginFrameworkExtensionsVersionTest::ExtDestroy};
 
-    ASSERT_EQ(NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED, framework_->registerExtension(&ext1, &ext1_desc));
+    ASSERT_EQ(MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED, framework_->registerExtension(&ext1, &ext1_desc));
 }
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

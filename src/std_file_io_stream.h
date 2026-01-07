@@ -22,7 +22,7 @@
 #include "file_io_stream.h"
 #include <mutex>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class StdFileIoStream : public FileIoStream
 {
@@ -48,4 +48,4 @@ class StdFileIoStream : public FileIoStream
     mutable std::vector<uint8_t> buffer_;
     mutable std::atomic<uint8_t*> buffer_data_{nullptr};
 };
-} //nvimgcodec
+} //mtimgcodec

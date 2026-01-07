@@ -17,15 +17,15 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IDebugMessenger
 {
   public:
     virtual ~IDebugMessenger() = default;
-    virtual const nvimgcodecDebugMessengerDesc_t* getDesc() = 0;
+    virtual const mtimgcodecDebugMessengerDesc_t* getDesc() = 0;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

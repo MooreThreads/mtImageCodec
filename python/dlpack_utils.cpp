@@ -19,67 +19,68 @@
 #include "type_utils.h"
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-bool is_cuda_accessible(DLDeviceType devType)
+bool is_musa_accessible(DLDeviceType devType)
 {
     switch (devType) {
     case kDLCUDAHost:
     case kDLCUDA:
     case kDLCUDAManaged:
+    case kDLExtDev:
         return true;
     default:
         return false;
     }
 }
 
-nvimgcodecSampleDataType_t type_from_dlpack(const DLDataType& dtype)
+mtimgcodecSampleDataType_t type_from_dlpack(const DLDataType& dtype)
 {
-    nvimgcodecSampleDataType_t data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
+    mtimgcodecSampleDataType_t data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
     switch (dtype.code) {
     case kDLBool:
     case kDLInt:
         switch (dtype.bits) {
         case 8:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_INT8;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_INT8;
             break;
         case 16:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_INT16;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_INT16;
             break;
         case 32:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_INT32;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_INT32;
             break;
         case 64:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_INT64;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_INT64;
             break;
         }
         break;
     case kDLUInt:
         switch (dtype.bits) {
         case 8:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
             break;
         case 16:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
             break;
         case 32:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT32;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT32;
             break;
         case 64:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT64;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT64;
             break;
         }
         break;
     case kDLFloat:
         switch (dtype.bits) {
         case 16:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16;
             break;
         case 32:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32;
             break;
         case 64:
-            data_type = NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64;
+            data_type = MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64;
             break;
         }
         break;
@@ -91,55 +92,55 @@ nvimgcodecSampleDataType_t type_from_dlpack(const DLDataType& dtype)
     return data_type;
 }
 
-DLDataType type_to_dlpack(nvimgcodecSampleDataType_t data_type)
+DLDataType type_to_dlpack(mtimgcodecSampleDataType_t data_type)
 {
     DLDataType dt = {};
     dt.lanes = 1;
 
     switch (data_type) {
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT8:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT8:
         dt.code = kDLInt;
         dt.bits = 8;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8:
         dt.code = kDLUInt;
         dt.bits = 8;
         break;
 
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT16:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT16:
         dt.code = kDLInt;
         dt.bits = 16;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16:
         dt.code = kDLUInt;
         dt.bits = 16;
 
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT32:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT32:
         dt.code = kDLInt;
         dt.bits = 32;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT32:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT32:
         dt.code = kDLUInt;
         dt.bits = 32;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_INT64:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_INT64:
         dt.code = kDLInt;
         dt.bits = 64;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT64:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT64:
         dt.code = kDLUInt;
         dt.bits = 64;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16:
         dt.code = kDLFloat;
         dt.bits = 16;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32:
         dt.code = kDLFloat;
         dt.bits = 32;
         break;
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64:
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64:
         dt.code = kDLFloat;
         dt.bits = 64;
         break;
@@ -165,7 +166,7 @@ DLPackTensor::DLPackTensor(DLManagedTensor* dl_managed_tensor)
 {
 }
 
-DLPackTensor::DLPackTensor(const nvimgcodecImageInfo_t& image_info, std::shared_ptr<unsigned char> image_buffer)
+DLPackTensor::DLPackTensor(const mtimgcodecImageInfo_t& image_info, std::shared_ptr<unsigned char> image_buffer)
     : internal_dl_managed_tensor_{}
     , dl_managed_tensor_ptr_{&internal_dl_managed_tensor_}
     , image_buffer_(image_buffer)
@@ -180,26 +181,26 @@ DLPackTensor::DLPackTensor(const nvimgcodecImageInfo_t& image_info, std::shared_
         DLTensor& tensor = internal_dl_managed_tensor_.dl_tensor;
 
         // Set up device
-        if (image_info.buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
-            tensor.device.device_type = kDLCUDA;
+        if (image_info.buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
+            tensor.device.device_type = kDLExtDev;
             if (image_info.buffer == nullptr) {
                 throw std::runtime_error("NULL CUDA buffer not accepted");
             }
 
-            cudaPointerAttributes attrs = {};
-            cudaError_t err = cudaPointerGetAttributes(&attrs, image_info.buffer);
-            cudaGetLastError(); // reset the cuda error (if any)
-            if (err != cudaSuccess || attrs.type == cudaMemoryTypeUnregistered) {
-                throw std::runtime_error("Buffer is not CUDA-accessible");
+            musaPointerAttributes attrs = {};
+            musaError_t err = musaPointerGetAttributes(&attrs, image_info.buffer);
+            musaGetLastError(); // reset the musa error (if any)
+            if (err != musaSuccess || attrs.type == musaMemoryTypeUnregistered) {
+                throw std::runtime_error("Buffer is not MUSA-accessible");
             }
             tensor.device.device_id = attrs.device;
-        } else if (image_info.buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
+        } else if (image_info.buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
             tensor.device.device_type = kDLCPU;
             if (image_info.buffer == nullptr) {
                 throw std::runtime_error("NULL host buffer not accepted");
             }
         } else {
-            throw std::runtime_error("Unsupported buffer type. Buffer type must be CUDA or CPU");
+            throw std::runtime_error("Unsupported buffer type. Buffer type must be MUSA or CPU");
         }
 
         // Set up ndim
@@ -269,18 +270,18 @@ DLTensor& DLPackTensor::operator*()
     return internal_dl_managed_tensor_.dl_tensor;
 }
 
-void DLPackTensor::getImageInfo(nvimgcodecImageInfo_t* image_info)
+void DLPackTensor::getImageInfo(mtimgcodecImageInfo_t* image_info)
 {
-    constexpr int NVIMGCODEC_MAXDIMS = 3; //The maximum number of dimensions allowed in arrays.
+    constexpr int MTIMGCODEC_MAXDIMS = 3; //The maximum number of dimensions allowed in arrays.
     const int ndim = dl_managed_tensor_ptr_->dl_tensor.ndim;
-    if (ndim > NVIMGCODEC_MAXDIMS) {
+    if (ndim > MTIMGCODEC_MAXDIMS) {
         throw std::runtime_error("DLPack tensor number of dimensions is higher than the supported maxdims=3");
     }
     if (ndim < 3) {
         throw std::runtime_error("DLPack tensor number of dimension is lower than expected at least 3");
     }
 
-    if (!is_cuda_accessible(dl_managed_tensor_ptr_->dl_tensor.device.device_type)) {
+    if (!is_musa_accessible(dl_managed_tensor_ptr_->dl_tensor.device.device_type)) {
         throw std::runtime_error("Unsupported device in DLTensor. Only CUDA-accessible memory buffers can be wrapped");
     }
 
@@ -305,9 +306,9 @@ void DLPackTensor::getImageInfo(nvimgcodecImageInfo_t* image_info)
         image_info->plane_info[0].num_channels = 1;
     }
 
-    image_info->color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-    image_info->sample_format = is_interleaved ? NVIMGCODEC_SAMPLEFORMAT_I_RGB : NVIMGCODEC_SAMPLEFORMAT_P_RGB;
-    image_info->chroma_subsampling = NVIMGCODEC_SAMPLING_444;
+    image_info->color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+    image_info->sample_format = is_interleaved ? MTIMGCODEC_SAMPLEFORMAT_I_RGB : MTIMGCODEC_SAMPLEFORMAT_P_RGB;
+    image_info->chroma_subsampling = MTIMGCODEC_SAMPLING_444;
 
     int pitch_in_bytes = dl_managed_tensor_ptr_->dl_tensor.strides != NULL && dl_managed_tensor_ptr_->dl_tensor.strides
                              ?
@@ -327,10 +328,10 @@ void DLPackTensor::getImageInfo(nvimgcodecImageInfo_t* image_info)
     }
     image_info->buffer = buffer;
     image_info->buffer_size = buffer_size;
-    image_info->buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
+    image_info->buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
 }
 
-py::capsule DLPackTensor::getPyCapsule(intptr_t consumer_stream, cudaStream_t producer_stream)
+py::capsule DLPackTensor::getPyCapsule(intptr_t consumer_stream, musaStream_t producer_stream)
 {
     // When ownership was already taken
     if (dl_managed_tensor_ptr_ == nullptr) {
@@ -355,21 +356,21 @@ py::capsule DLPackTensor::getPyCapsule(intptr_t consumer_stream, cudaStream_t pr
     static constexpr intptr_t kDoNotSync = -1; // if provided stream is -1, no stream order should be established;
     if (consumer_stream != kDoNotSync) {
         if (!dlpack_cuda_event_) {
-            cudaEvent_t event;
-            CHECK_CUDA(cudaEventCreate(&event));
-            dlpack_cuda_event_ = std::shared_ptr<std::remove_pointer<cudaEvent_t>::type>(event, [](cudaEvent_t e) { cudaEventDestroy(e); });
+            musaEvent_t event;
+            CHECK_CUDA(musaEventCreate(&event));
+            dlpack_cuda_event_ = std::shared_ptr<std::remove_pointer<musaEvent_t>::type>(event, [](musaEvent_t e) { musaEventDestroy(e); });
         } else {
             return py::capsule();
         }
         // the consumer stream should wait for the work on Image stream
-        auto cu_consumer_stream = reinterpret_cast<cudaStream_t>(consumer_stream);
+        auto cu_consumer_stream = reinterpret_cast<musaStream_t>(consumer_stream);
         if (cu_consumer_stream != producer_stream) {
-            CHECK_CUDA(cudaEventRecord(dlpack_cuda_event_.get(), producer_stream));
-            CHECK_CUDA(cudaStreamWaitEvent(cu_consumer_stream, dlpack_cuda_event_.get()));
+            CHECK_CUDA(musaEventRecord(dlpack_cuda_event_.get(), producer_stream));
+            CHECK_CUDA(musaStreamWaitEvent(cu_consumer_stream, dlpack_cuda_event_.get()));
         }
     }
 
     return cap;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

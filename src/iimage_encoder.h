@@ -17,13 +17,13 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include <string>
 #include <vector>
 #include "processing_results.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IEncodeState;
 class IImage;
@@ -33,13 +33,13 @@ class IImageEncoder
 {
   public:
     virtual ~IImageEncoder() = default;
-    virtual nvimgcodecBackendKind_t getBackendKind() const = 0;
+    virtual mtimgcodecBackendKind_t getBackendKind() const = 0;
     virtual std::unique_ptr<IEncodeState> createEncodeStateBatch() const = 0;
-    virtual bool canEncode(const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecImageDesc_t* image,
-        const nvimgcodecEncodeParams_t* params, nvimgcodecProcessingStatus_t* status, int thread_idx) const = 0;
-    virtual bool encode(const nvimgcodecCodeStreamDesc_t* code_stream, nvimgcodecImageDesc_t* image,
-        const nvimgcodecEncodeParams_t* params, nvimgcodecProcessingStatus_t* status, int thread_idx) = 0;
+    virtual bool canEncode(const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecImageDesc_t* image,
+        const mtimgcodecEncodeParams_t* params, mtimgcodecProcessingStatus_t* status, int thread_idx) const = 0;
+    virtual bool encode(const mtimgcodecCodeStreamDesc_t* code_stream, mtimgcodecImageDesc_t* image,
+        const mtimgcodecEncodeParams_t* params, mtimgcodecProcessingStatus_t* status, int thread_idx) = 0;
     virtual const char* encoderId() const = 0;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

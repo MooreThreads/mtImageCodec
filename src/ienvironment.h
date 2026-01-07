@@ -19,7 +19,7 @@
 
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IEnvironment
 {
@@ -29,4 +29,4 @@ class IEnvironment
     virtual std::string getVariable(const std::string& env_var) = 0;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -20,12 +20,12 @@
 // Device code utilities go into this file.
 // For host code utilities, see cuda_rt_utils.h
 
-#include <cuda_runtime.h>  // for __host__ and __device__
+#include <musa_runtime.h>  // for __host__ and __device__
 #include <malloc.h>
 #include <type_traits>
 #include "host_dev.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 // allocator using device-side malloc/free
 
@@ -78,4 +78,4 @@ __host__ __device__ void cuda_swap(T &a, T &b) {
   b = cuda_move(tmp);
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

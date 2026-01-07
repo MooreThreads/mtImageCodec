@@ -17,32 +17,32 @@ from __future__ import annotations
 import os
 import numpy as np
 import pytest as t
-from nvidia import nvimgcodec
+from nvidia import mtimgcodec
 from utils import *
-import nvjpeg_test_speedup
+import mtjpeg_test_speedup
 
 def impl_encode_single_jpeg2k_dtype_with_precision(img_path, shape, dtype, precision):
     input_img_path = os.path.join(img_dir_path, img_path)
-    decoder = nvimgcodec.Decoder()
-    encoder = nvimgcodec.Encoder()
+    decoder = mtimgcodec.Decoder()
+    encoder = mtimgcodec.Encoder()
 
     type_precision = (dtype(0).nbytes * 8)
 
     # First decode to the original bitdepth
     reference = decoder.read(
-        input_img_path, params=nvimgcodec.DecodeParams(color_spec=nvimgcodec.ColorSpec.UNCHANGED, allow_any_depth=True))
+        input_img_path, params=mtimgcodec.DecodeParams(color_spec=mtimgcodec.ColorSpec.UNCHANGED, allow_any_depth=True))
     assert reference.shape == shape
     assert reference.dtype == dtype
     img_precision = reference.precision or type_precision
     assert img_precision == precision
 
     # Encoded unchanged
-    encode_params = nvimgcodec.EncodeParams(jpeg2k_encode_params=nvimgcodec.Jpeg2kEncodeParams(reversible=True))
+    encode_params = mtimgcodec.EncodeParams(jpeg2k_encode_params=mtimgcodec.Jpeg2kEncodeParams(reversible=True))
     encoded = encoder.encode(reference, "jpeg2k", params=encode_params)
     
     # Decode and verify
-    tested = decoder.decode(encoded, params=nvimgcodec.DecodeParams(
-        color_spec=nvimgcodec.ColorSpec.UNCHANGED, allow_any_depth=True))
+    tested = decoder.decode(encoded, params=mtimgcodec.DecodeParams(
+        color_spec=mtimgcodec.ColorSpec.UNCHANGED, allow_any_depth=True))
     assert tested.shape == shape
     assert tested.dtype == dtype
     img_precision = tested.precision or type_precision
@@ -52,7 +52,7 @@ def impl_encode_single_jpeg2k_dtype_with_precision(img_path, shape, dtype, preci
     np.testing.assert_allclose(reference.cpu(), tested.cpu(), atol=atol)
 
 
-@t.mark.skipif(not is_nvjpeg2k_supported(), reason="nvjpeg2k encoder not yet supported on aarch64")
+@t.mark.skipif(not is_mtjpeg2k_supported(), reason="mtjpeg2k encoder not yet supported on aarch64")
 def test_encode_single_jpeg2k_16bit():
     impl_encode_single_jpeg2k_dtype_with_precision(
         "jpeg2k/cat-111793_640-16bit-gray.jp2", (426, 640, 1), np.uint16, 16)

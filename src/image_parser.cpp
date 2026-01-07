@@ -18,9 +18,9 @@
 #include <cassert>
 #include <iostream>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-ImageParser::ImageParser(const nvimgcodecParserDesc_t* desc)
+ImageParser::ImageParser(const mtimgcodecParserDesc_t* desc)
     : parser_desc_(desc)
 {
     parser_desc_->create(parser_desc_->instance, &parser_);
@@ -40,12 +40,12 @@ std::string ImageParser::getCodecName() const
     return parser_desc_->codec;
 }
 
-nvimgcodecStatus_t ImageParser::getImageInfo(
-    nvimgcodecCodeStreamDesc_t* code_stream, nvimgcodecImageInfo_t* image_info)
+mtimgcodecStatus_t ImageParser::getImageInfo(
+    mtimgcodecCodeStreamDesc_t* code_stream, mtimgcodecImageInfo_t* image_info)
 {
     assert(code_stream);
     assert(parser_desc_->getImageInfo);
     return parser_desc_->getImageInfo(parser_, image_info, code_stream);
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

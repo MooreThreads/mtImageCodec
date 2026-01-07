@@ -28,14 +28,14 @@
 #include "error_handling.h"
 #include "imgproc/color_space_conversion_impl.h"
 #include "log.h"
-#include "nvimgcodec.h"
+#include "mtimgcodec.h"
 
 namespace libtiff {
 
 class DecoderHelper
 {
   public:
-    explicit DecoderHelper(nvimgcodecIoStreamDesc_t* io_stream)
+    explicit DecoderHelper(mtimgcodecIoStreamDesc_t* io_stream)
         : io_stream_(io_stream)
     {}
 
@@ -43,7 +43,7 @@ class DecoderHelper
     {
         DecoderHelper* helper = reinterpret_cast<DecoderHelper*>(handle);
         size_t read_nbytes = 0;
-        if (helper->io_stream_->read(helper->io_stream_->instance, &read_nbytes, buffer, n) != NVIMGCODEC_STATUS_SUCCESS)
+        if (helper->io_stream_->read(helper->io_stream_->instance, &read_nbytes, buffer, n) != MTIMGCODEC_STATUS_SUCCESS)
             return 0;
         else
             return read_nbytes;
@@ -58,10 +58,10 @@ class DecoderHelper
     static toff_t seek(thandle_t handle, toff_t offset, int whence)
     {
         DecoderHelper* helper = reinterpret_cast<DecoderHelper*>(handle);
-        if (helper->io_stream_->seek(helper->io_stream_->instance, offset, whence) != NVIMGCODEC_STATUS_SUCCESS)
+        if (helper->io_stream_->seek(helper->io_stream_->instance, offset, whence) != MTIMGCODEC_STATUS_SUCCESS)
             return -1;
         ptrdiff_t curr_offset = 0;
-        if (helper->io_stream_->tell(helper->io_stream_->instance, &curr_offset) != NVIMGCODEC_STATUS_SUCCESS)
+        if (helper->io_stream_->tell(helper->io_stream_->instance, &curr_offset) != MTIMGCODEC_STATUS_SUCCESS)
             return -1;
         return curr_offset;
     }
@@ -71,10 +71,10 @@ class DecoderHelper
         // This function will be used by LibTIFF only if input is InputKind::HostMemory.
         DecoderHelper* helper = reinterpret_cast<DecoderHelper*>(handle);
         size_t data_size = 0;
-        if (helper->io_stream_->size(helper->io_stream_->instance, &data_size) != NVIMGCODEC_STATUS_SUCCESS)
+        if (helper->io_stream_->size(helper->io_stream_->instance, &data_size) != MTIMGCODEC_STATUS_SUCCESS)
             return -1;
         void* addr = nullptr;
-        if (helper->io_stream_->map(helper->io_stream_->instance, &addr, 0, data_size) != NVIMGCODEC_STATUS_SUCCESS)
+        if (helper->io_stream_->map(helper->io_stream_->instance, &addr, 0, data_size) != MTIMGCODEC_STATUS_SUCCESS)
             return -1;
         if (addr == nullptr)
             return -1;
@@ -94,7 +94,7 @@ class DecoderHelper
     {
         DecoderHelper* helper = reinterpret_cast<DecoderHelper*>(handle);
         size_t data_size = 0;
-        if (helper->io_stream_->size(helper->io_stream_->instance, &data_size) != NVIMGCODEC_STATUS_SUCCESS)
+        if (helper->io_stream_->size(helper->io_stream_->instance, &data_size) != MTIMGCODEC_STATUS_SUCCESS)
             return 0;
         return data_size;
     }
@@ -107,17 +107,17 @@ class DecoderHelper
     }
 
   private:
-    nvimgcodecIoStreamDesc_t* io_stream_;
+    mtimgcodecIoStreamDesc_t* io_stream_;
 };
 
-std::unique_ptr<TIFF, void (*)(TIFF*)> OpenTiff(nvimgcodecIoStreamDesc_t* io_stream)
+std::unique_ptr<TIFF, void (*)(TIFF*)> OpenTiff(mtimgcodecIoStreamDesc_t* io_stream)
 {
     TIFF* tiffptr;
     TIFFMapFileProc mapproc = nullptr;
     TIFFUnmapFileProc unmapproc = nullptr;
 
     void* addr = nullptr;
-    if (io_stream->map(io_stream->instance, &addr, 0, 1) == NVIMGCODEC_STATUS_SUCCESS && addr != nullptr) {
+    if (io_stream->map(io_stream->instance, &addr, 0, 1) == MTIMGCODEC_STATUS_SUCCESS && addr != nullptr) {
         mapproc = &DecoderHelper::map;
         unmapproc = &DecoderHelper::unmap;
         io_stream->unmap(io_stream->instance, &addr, 1);
@@ -274,7 +274,7 @@ void TiffConvert(const TiffInfo& info, OutputType* out, const void* in, size_t n
             }
         }
         if (info.is_palette) {
-            using nvimgcodec::ConvertNorm;
+            using mtimgcodec::ConvertNorm;
             out[3 * i + 0] = ConvertNorm<OutputType>(info.palette.red[result]);
             out[3 * i + 1] = ConvertNorm<OutputType>(info.palette.green[result]);
             out[3 * i + 2] = ConvertNorm<OutputType>(info.palette.blue[result]);
@@ -290,90 +290,90 @@ void TiffConvert(const TiffInfo& info, OutputType* out, const void* in, size_t n
 
 struct DecoderImpl
 {
-    DecoderImpl(const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework, const nvimgcodecExecutionParams_t* exec_params);
+    DecoderImpl(const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework, const mtimgcodecExecutionParams_t* exec_params);
     ~DecoderImpl();
 
-    static nvimgcodecStatus_t static_destroy(nvimgcodecDecoder_t decoder);
+    static mtimgcodecStatus_t static_destroy(mtimgcodecDecoder_t decoder);
 
-    nvimgcodecProcessingStatus_t canDecode(
-        const nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params, int thread_idx);
-    static nvimgcodecProcessingStatus_t static_can_decode(nvimgcodecDecoder_t decoder, const nvimgcodecImageDesc_t* image,
-        const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params, int thread_idx)
+    mtimgcodecProcessingStatus_t canDecode(
+        const mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params, int thread_idx);
+    static mtimgcodecProcessingStatus_t static_can_decode(mtimgcodecDecoder_t decoder, const mtimgcodecImageDesc_t* image,
+        const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params, int thread_idx)
     {
         try {
             XM_CHECK_NULL(decoder);
             auto handle = reinterpret_cast<DecoderImpl*>(decoder);
             return handle->canDecode(image, code_stream, params, thread_idx);
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_PROCESSING_STATUS_FAIL;
+            return MTIMGCODEC_PROCESSING_STATUS_FAIL;
         }
     }
 
-    nvimgcodecStatus_t decode(
-        const nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params, int thread_idx);
-    static nvimgcodecStatus_t static_decode_sample(nvimgcodecDecoder_t decoder, const nvimgcodecImageDesc_t* image,
-        const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params, int thread_idx)
+    mtimgcodecStatus_t decode(
+        const mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params, int thread_idx);
+    static mtimgcodecStatus_t static_decode_sample(mtimgcodecDecoder_t decoder, const mtimgcodecImageDesc_t* image,
+        const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params, int thread_idx)
     {
         try {
             XM_CHECK_NULL(decoder);
             auto handle = reinterpret_cast<DecoderImpl*>(decoder);
             return handle->decode(image, code_stream, params, thread_idx);
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_STATUS_EXECUTION_FAILED;;
+            return MTIMGCODEC_STATUS_EXECUTION_FAILED;;
         }
     }
 
     const char* plugin_id_;
-    const nvimgcodecFrameworkDesc_t* framework_;
-    const nvimgcodecExecutionParams_t* exec_params_;
+    const mtimgcodecFrameworkDesc_t* framework_;
+    const mtimgcodecExecutionParams_t* exec_params_;
 };
 
-LibtiffDecoderPlugin::LibtiffDecoderPlugin(const nvimgcodecFrameworkDesc_t* framework)
-    : decoder_desc_{NVIMGCODEC_STRUCTURE_TYPE_DECODER_DESC, sizeof(nvimgcodecDecoderDesc_t), NULL, this, plugin_id_, "tiff", NVIMGCODEC_BACKEND_KIND_CPU_ONLY, static_create,
+LibtiffDecoderPlugin::LibtiffDecoderPlugin(const mtimgcodecFrameworkDesc_t* framework)
+    : decoder_desc_{MTIMGCODEC_STRUCTURE_TYPE_DECODER_DESC, sizeof(mtimgcodecDecoderDesc_t), NULL, this, plugin_id_, "tiff", MTIMGCODEC_BACKEND_KIND_CPU_ONLY, static_create,
           DecoderImpl::static_destroy, DecoderImpl::static_can_decode, DecoderImpl::static_decode_sample, nullptr, nullptr}
     , framework_(framework)
 {}
 
-nvimgcodecDecoderDesc_t* LibtiffDecoderPlugin::getDecoderDesc()
+mtimgcodecDecoderDesc_t* LibtiffDecoderPlugin::getDecoderDesc()
 {
     return &decoder_desc_;
 }
 
-nvimgcodecProcessingStatus_t DecoderImpl::canDecode(
-    const nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params, int thread_idx)
+mtimgcodecProcessingStatus_t DecoderImpl::canDecode(
+    const mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params, int thread_idx)
 {
     (void) thread_idx;
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "can_decode ");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "can_decode ");
         XM_CHECK_NULL(code_stream);
         XM_CHECK_NULL(params);
 
         XM_CHECK_NULL(image);
-        nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+        mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
         auto ret = image->getImageInfo(image->instance, &image_info);
-        if (ret != NVIMGCODEC_STATUS_SUCCESS)
-            return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        if (ret != MTIMGCODEC_STATUS_SUCCESS)
+            return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
 
-        nvimgcodecImageInfo_t cs_image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+        mtimgcodecImageInfo_t cs_image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
         code_stream->getImageInfo(code_stream->instance, &cs_image_info);
 
         bool is_tiff = strcmp(cs_image_info.codec_name, "tiff") == 0;
         if (!is_tiff) {
-            return NVIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
+            return MTIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
         }
 
-        nvimgcodecProcessingStatus_t status = NVIMGCODEC_PROCESSING_STATUS_SUCCESS;
+        mtimgcodecProcessingStatus_t status = MTIMGCODEC_PROCESSING_STATUS_SUCCESS;
         switch (image_info.sample_format) {
-        case NVIMGCODEC_SAMPLEFORMAT_P_YUV:
-            status |= NVIMGCODEC_PROCESSING_STATUS_SAMPLE_FORMAT_UNSUPPORTED;
+        case MTIMGCODEC_SAMPLEFORMAT_P_YUV:
+            status |= MTIMGCODEC_PROCESSING_STATUS_SAMPLE_FORMAT_UNSUPPORTED;
             break;
-        case NVIMGCODEC_SAMPLEFORMAT_I_BGR:
-        case NVIMGCODEC_SAMPLEFORMAT_I_RGB:
-        case NVIMGCODEC_SAMPLEFORMAT_P_BGR:
-        case NVIMGCODEC_SAMPLEFORMAT_P_RGB:
-        case NVIMGCODEC_SAMPLEFORMAT_P_Y:
-        case NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED:
-        case NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
+        case MTIMGCODEC_SAMPLEFORMAT_I_BGR:
+        case MTIMGCODEC_SAMPLEFORMAT_I_RGB:
+        case MTIMGCODEC_SAMPLEFORMAT_P_BGR:
+        case MTIMGCODEC_SAMPLEFORMAT_P_RGB:
+        case MTIMGCODEC_SAMPLEFORMAT_P_Y:
+        case MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED:
+        case MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
         default:
             break; // supported
         }
@@ -382,8 +382,8 @@ nvimgcodecProcessingStatus_t DecoderImpl::canDecode(
             image_info.plane_info[0].precision != 0 &&
             image_info.plane_info[0].precision != 1)
         {
-            status |= NVIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED;
-            NVIMGCODEC_LOG_INFO(
+            status |= MTIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED;
+            MTIMGCODEC_LOG_INFO(
                 framework_,
                 plugin_id_,
                 "libTIFF extension can only decode to a type that has full precision (like 8 bits, not 6)."
@@ -391,67 +391,67 @@ nvimgcodecProcessingStatus_t DecoderImpl::canDecode(
         }
 
         if (image_info.num_planes == 1) {
-            if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_BGR || image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_RGB)
-                status |= NVIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
+            if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_BGR || image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_RGB)
+                status |= MTIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
         } else if (image_info.num_planes > 1) {
-            if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_I_BGR || image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_I_RGB ||
-                image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED)
-                status |= NVIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
+            if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_I_BGR || image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_I_RGB ||
+                image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED)
+                status |= MTIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
         }
-        if (image_info.num_planes != 1 && image_info.num_planes != 3 && image_info.sample_format != NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED)
-            status |= NVIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
+        if (image_info.num_planes != 1 && image_info.num_planes != 3 && image_info.sample_format != MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED)
+            status |= MTIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
 
         if (image_info.plane_info[0].num_channels == 1) {
-            if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_I_BGR || image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_I_RGB)
-                status |= NVIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
+            if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_I_BGR || image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_I_RGB)
+                status |= MTIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
         } else if (image_info.plane_info[0].num_channels > 1) {
-            if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_BGR || image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_RGB ||
-                image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED)
-                status |= NVIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
+            if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_BGR || image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_RGB ||
+                image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED)
+                status |= MTIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
         }
         if (image_info.plane_info[0].num_channels != 1 && image_info.plane_info[0].num_channels != 3 &&
-            image_info.sample_format != NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED)
-            status |= NVIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
+            image_info.sample_format != MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED)
+            status |= MTIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
 
         // This codec doesn't apply EXIF orientation
         if (params->apply_exif_orientation &&
             (image_info.orientation.flip_x || image_info.orientation.flip_y || image_info.orientation.rotated != 0)) {
-            status |= NVIMGCODEC_PROCESSING_STATUS_ORIENTATION_UNSUPPORTED;
+            status |= MTIMGCODEC_PROCESSING_STATUS_ORIENTATION_UNSUPPORTED;
         }
         return status;
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if libtiff can decode - " << e.what());
-        return NVIMGCODEC_PROCESSING_STATUS_FAIL;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if libtiff can decode - " << e.what());
+        return MTIMGCODEC_PROCESSING_STATUS_FAIL;
     }
 }
 
-DecoderImpl::DecoderImpl(const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework, const nvimgcodecExecutionParams_t* exec_params)
+DecoderImpl::DecoderImpl(const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework, const mtimgcodecExecutionParams_t* exec_params)
     : plugin_id_(plugin_id)
     , framework_(framework)
     , exec_params_(exec_params)
 {
 }
 
-nvimgcodecStatus_t LibtiffDecoderPlugin::create(
-    nvimgcodecDecoder_t* decoder, const nvimgcodecExecutionParams_t* exec_params, const char* options)
+mtimgcodecStatus_t LibtiffDecoderPlugin::create(
+    mtimgcodecDecoder_t* decoder, const mtimgcodecExecutionParams_t* exec_params, const char* options)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "libtiff_create");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "libtiff_create");
         XM_CHECK_NULL(decoder);
         XM_CHECK_NULL(exec_params);
-        *decoder = reinterpret_cast<nvimgcodecDecoder_t>(new DecoderImpl(plugin_id_, framework_, exec_params));
+        *decoder = reinterpret_cast<mtimgcodecDecoder_t>(new DecoderImpl(plugin_id_, framework_, exec_params));
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create libtiff decoder - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create libtiff decoder - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t LibtiffDecoderPlugin::static_create(
-    void* instance, nvimgcodecDecoder_t* decoder, const nvimgcodecExecutionParams_t* exec_params, const char* options)
+mtimgcodecStatus_t LibtiffDecoderPlugin::static_create(
+    void* instance, mtimgcodecDecoder_t* decoder, const mtimgcodecExecutionParams_t* exec_params, const char* options)
 {
     if (!instance) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
 
     auto handle = reinterpret_cast<LibtiffDecoderPlugin*>(instance);
@@ -460,57 +460,57 @@ nvimgcodecStatus_t LibtiffDecoderPlugin::static_create(
 
 DecoderImpl::~DecoderImpl()
 {
-    NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "libtiff_destroy");
+    MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "libtiff_destroy");
 }
 
-nvimgcodecStatus_t DecoderImpl::static_destroy(nvimgcodecDecoder_t decoder)
+mtimgcodecStatus_t DecoderImpl::static_destroy(mtimgcodecDecoder_t decoder)
 {
     try {
         auto handle = reinterpret_cast<DecoderImpl*>(decoder);
         delete handle;
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
 
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
 template <typename Output, typename Input>
-nvimgcodecProcessingStatus_t decodeImplTyped2(
-    const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework, const nvimgcodecImageInfo_t& image_info, TIFF* tiff, const TiffInfo& info)
+mtimgcodecProcessingStatus_t decodeImplTyped2(
+    const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework, const mtimgcodecImageInfo_t& image_info, TIFF* tiff, const TiffInfo& info)
 {
     if (info.photometric_interpretation != PHOTOMETRIC_RGB && info.photometric_interpretation != PHOTOMETRIC_MINISBLACK &&
         info.photometric_interpretation != PHOTOMETRIC_PALETTE) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported photometric interpretation: " << info.photometric_interpretation);
-        return NVIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported photometric interpretation: " << info.photometric_interpretation);
+        return MTIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
     }
 
     if (info.is_planar) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Planar TIFFs are not supported");
-        return NVIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Planar TIFFs are not supported");
+        return MTIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
     }
 
     if (info.bit_depth > 32) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported bit depth: " << info.bit_depth);
-        return NVIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported bit depth: " << info.bit_depth);
+        return MTIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
     }
 
     if (info.is_tiled && (info.tile_width % 16 != 0 || info.tile_height % 16 != 0)) {
         // http://www.libtiff.org/libtiff.html
         // (...) tile width and length must each be a multiple of 16 pixels
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "TIFF tile dimensions must be a multiple of 16");
-        return NVIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "TIFF tile dimensions must be a multiple of 16");
+        return MTIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
     }
 
     if (info.is_tiled && (info.bit_depth != 8 && info.bit_depth != 16 && info.bit_depth != 32)) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported bit depth in tiled TIFF: " << info.bit_depth);
-        return NVIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported bit depth in tiled TIFF: " << info.bit_depth);
+        return MTIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
     }
 
     // Other fill orders are rare and discouraged by TIFF specification, but can happen
     if (info.fill_order != FILLORDER_MSB2LSB) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Only FILL_ORDER=1 is supported");
-        return NVIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Only FILL_ORDER=1 is supported");
+        return MTIMGCODEC_PROCESSING_STATUS_CODESTREAM_UNSUPPORTED;
     }
 
     size_t buf_nbytes;
@@ -527,36 +527,36 @@ nvimgcodecProcessingStatus_t decodeImplTyped2(
     int num_channels;
     bool planar;
     switch (image_info.sample_format) {
-    case NVIMGCODEC_SAMPLEFORMAT_I_RGB:
-    case NVIMGCODEC_SAMPLEFORMAT_I_BGR:
+    case MTIMGCODEC_SAMPLEFORMAT_I_RGB:
+    case MTIMGCODEC_SAMPLEFORMAT_I_BGR:
         num_channels = 3;
         planar = false;
         break;
-    case NVIMGCODEC_SAMPLEFORMAT_P_RGB:
-    case NVIMGCODEC_SAMPLEFORMAT_P_BGR:
+    case MTIMGCODEC_SAMPLEFORMAT_P_RGB:
+    case MTIMGCODEC_SAMPLEFORMAT_P_BGR:
         num_channels = 3;
         planar = true;
         break;
-    case NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED:
+    case MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED:
         num_channels = info.channels;
         planar = false;
         break;
-    case NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
+    case MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
         num_channels = info.channels;
         planar = true;
         break;
-    case NVIMGCODEC_SAMPLEFORMAT_P_Y:
+    case MTIMGCODEC_SAMPLEFORMAT_P_Y:
         num_channels = 1;
         planar = true;
         break;
     default:
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported sample_format: " << image_info.sample_format);
-        return NVIMGCODEC_PROCESSING_STATUS_SAMPLE_FORMAT_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported sample_format: " << image_info.sample_format);
+        return MTIMGCODEC_PROCESSING_STATUS_SAMPLE_FORMAT_UNSUPPORTED;
     }
 
     if (image_info.num_planes > info.channels && !(info.channels == 1 && image_info.num_planes == 3)) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Invalid number of planes: " << image_info.num_planes);
-        return NVIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Invalid number of planes: " << image_info.num_planes);
+        return MTIMGCODEC_PROCESSING_STATUS_NUM_PLANES_UNSUPPORTED;
     }
 
     int64_t region_start_y = image_info.region.ndim == 2 ? image_info.region.start[0] : 0;
@@ -630,11 +630,11 @@ nvimgcodecProcessingStatus_t decodeImplTyped2(
             Output* dst = img_out + (tile_begin_y - region_start_y) * stride_y + (tile_begin_x - region_start_x) * stride_x;
             const Input* src = in + (tile_begin_y - tile_y) * tile_stride_y + (tile_begin_x - tile_x) * tile_stride_x;
 
-            using nvimgcodec::ConvertSatNorm;
-            using nvimgcodec::rgb_to_gray;
-            using nvimgcodec::vec;
+            using mtimgcodec::ConvertSatNorm;
+            using mtimgcodec::rgb_to_gray;
+            using mtimgcodec::vec;
             switch (image_info.sample_format) {
-            case NVIMGCODEC_SAMPLEFORMAT_P_Y:
+            case MTIMGCODEC_SAMPLEFORMAT_P_Y:
                 if (info.channels == 1) {
                     auto* plane = dst;
                     for (uint32_t i = 0; i < tile_size_y; i++) {
@@ -662,18 +662,18 @@ nvimgcodecProcessingStatus_t decodeImplTyped2(
                         }
                     }
                 } else {
-                    NVIMGCODEC_LOG_ERROR(
+                    MTIMGCODEC_LOG_ERROR(
                         framework, plugin_id, "Unexpected number of channels for conversion to grayscale: " << info.channels);
-                    return NVIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
+                    return MTIMGCODEC_PROCESSING_STATUS_NUM_CHANNELS_UNSUPPORTED;
                 }
                 break;
-            case NVIMGCODEC_SAMPLEFORMAT_P_RGB:
-            case NVIMGCODEC_SAMPLEFORMAT_P_BGR:
-            case NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED: {
+            case MTIMGCODEC_SAMPLEFORMAT_P_RGB:
+            case MTIMGCODEC_SAMPLEFORMAT_P_BGR:
+            case MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED: {
                 uint32_t plane_stride = image_info.plane_info[0].height * image_info.plane_info[0].row_stride;
                 for (uint32_t c = 0; c < image_info.num_planes; c++) {
                     uint32_t dst_p = c;
-                    if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_BGR)
+                    if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_BGR)
                         dst_p = c == 2 ? 0 : c == 0 ? 2 : c;
                     uint32_t source_channel = info.channels == 1 ? 0 : c;
                     auto* plane = dst + dst_p * plane_stride / sizeof(Output);
@@ -687,9 +687,9 @@ nvimgcodecProcessingStatus_t decodeImplTyped2(
                 }
             } break;
 
-            case NVIMGCODEC_SAMPLEFORMAT_I_RGB:
-            case NVIMGCODEC_SAMPLEFORMAT_I_BGR:
-            case NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED: {
+            case MTIMGCODEC_SAMPLEFORMAT_I_RGB:
+            case MTIMGCODEC_SAMPLEFORMAT_I_BGR:
+            case MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED: {
                 for (uint32_t i = 0; i < tile_size_y; i++) {
                     auto* row = dst + i * stride_y;
                     auto* tile_row = src + i * tile_stride_y;
@@ -704,7 +704,7 @@ nvimgcodecProcessingStatus_t decodeImplTyped2(
                             assert(info.channels >= image_info.plane_info[0].num_channels);
                             for (uint32_t c = 0; c < image_info.plane_info[0].num_channels; c++) {
                                 uint32_t out_c = c;
-                                if (image_info.sample_format == NVIMGCODEC_SAMPLEFORMAT_I_BGR)
+                                if (image_info.sample_format == MTIMGCODEC_SAMPLEFORMAT_I_BGR)
                                     out_c = c == 2 ? 0 : c == 0 ? 2 : c;
                                 *(pixel + out_c) = ConvertSatNorm<Output>(*(tile_pixel + c));
                             }
@@ -713,19 +713,19 @@ nvimgcodecProcessingStatus_t decodeImplTyped2(
                 }
             } break;
 
-            case NVIMGCODEC_SAMPLEFORMAT_P_YUV:
+            case MTIMGCODEC_SAMPLEFORMAT_P_YUV:
             default:
-                NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported sample_format: " << image_info.sample_format);
-                return NVIMGCODEC_PROCESSING_STATUS_SAMPLE_FORMAT_UNSUPPORTED;
+                MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported sample_format: " << image_info.sample_format);
+                return MTIMGCODEC_PROCESSING_STATUS_SAMPLE_FORMAT_UNSUPPORTED;
             }
         }
     }
-    return NVIMGCODEC_PROCESSING_STATUS_SUCCESS;
+    return MTIMGCODEC_PROCESSING_STATUS_SUCCESS;
 }
 
 template <typename Output>
-nvimgcodecProcessingStatus_t decodeImplTyped(
-    const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework, const nvimgcodecImageInfo_t& image_info, TIFF* tiff, const TiffInfo& info)
+mtimgcodecProcessingStatus_t decodeImplTyped(
+    const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework, const mtimgcodecImageInfo_t& image_info, TIFF* tiff, const TiffInfo& info)
 {
     if (info.bit_depth <= 8) {
         return decodeImplTyped2<Output, uint8_t>(plugin_id, framework, image_info, tiff, info);
@@ -734,69 +734,69 @@ nvimgcodecProcessingStatus_t decodeImplTyped(
     } else if (info.bit_depth <= 32) {
         return decodeImplTyped2<Output, uint32_t>(plugin_id, framework, image_info, tiff, info);
     } else {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported bit depth: " << info.bit_depth);
-        return NVIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Unsupported bit depth: " << info.bit_depth);
+        return MTIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED;
     }
 }
 
-nvimgcodecStatus_t DecoderImpl::decode(
-    const nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params, int thread_idx)
+mtimgcodecStatus_t DecoderImpl::decode(
+    const mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params, int thread_idx)
 {
     (void) thread_idx;
     try {
         XM_CHECK_NULL(image);
-        nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+        mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
         auto ret = image->getImageInfo(image->instance, &image_info);
-        if (ret != NVIMGCODEC_STATUS_SUCCESS) {
-            image->imageReady(image->instance, NVIMGCODEC_PROCESSING_STATUS_IMAGE_CORRUPTED);
+        if (ret != MTIMGCODEC_STATUS_SUCCESS) {
+            image->imageReady(image->instance, MTIMGCODEC_PROCESSING_STATUS_IMAGE_CORRUPTED);
             return ret;
         }
 
         if (image_info.region.ndim != 0 && image_info.region.ndim != 2) {
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid region of interest");
-            image->imageReady(image->instance, NVIMGCODEC_PROCESSING_STATUS_FAIL);
-            return NVIMGCODEC_STATUS_EXECUTION_FAILED;
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid region of interest");
+            image->imageReady(image->instance, MTIMGCODEC_PROCESSING_STATUS_FAIL);
+            return MTIMGCODEC_STATUS_EXECUTION_FAILED;
         }
 
-        if (image_info.buffer_kind != NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected buffer kind");
-            image->imageReady(image->instance, NVIMGCODEC_PROCESSING_STATUS_FAIL);
-            return NVIMGCODEC_STATUS_EXECUTION_FAILED;
+        if (image_info.buffer_kind != MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected buffer kind");
+            image->imageReady(image->instance, MTIMGCODEC_PROCESSING_STATUS_FAIL);
+            return MTIMGCODEC_STATUS_EXECUTION_FAILED;
         }
 
         code_stream->io_stream->seek(code_stream->io_stream->instance, 0, SEEK_SET);
         auto tiff = OpenTiff(code_stream->io_stream);
         auto info = GetTiffInfo(tiff.get());
         if(TIFFNumberOfDirectories(tiff.get()) != 1) {
-            NVIMGCODEC_LOG_INFO(framework_, plugin_id_, "This tiff file have multiple images, this decoder will decode the first one.");
+            MTIMGCODEC_LOG_INFO(framework_, plugin_id_, "This tiff file have multiple images, this decoder will decode the first one.");
         }
-        nvimgcodecProcessingStatus_t res;
+        mtimgcodecProcessingStatus_t res;
         switch (image_info.plane_info[0].sample_type) {
-        case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8:
+        case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8:
             res = decodeImplTyped<uint8_t>(plugin_id_, framework_, image_info, tiff.get(), info);
             break;
-        case NVIMGCODEC_SAMPLE_DATA_TYPE_INT8:
+        case MTIMGCODEC_SAMPLE_DATA_TYPE_INT8:
             res = decodeImplTyped<int8_t>(plugin_id_, framework_, image_info, tiff.get(), info);
             break;
-        case NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16:
+        case MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16:
             res = decodeImplTyped<uint16_t>(plugin_id_, framework_, image_info, tiff.get(), info);
             break;
-        case NVIMGCODEC_SAMPLE_DATA_TYPE_INT16:
+        case MTIMGCODEC_SAMPLE_DATA_TYPE_INT16:
             res = decodeImplTyped<int16_t>(plugin_id_, framework_, image_info, tiff.get(), info);
             break;
-        case NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32:
+        case MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32:
             res = decodeImplTyped<float>(plugin_id_, framework_, image_info, tiff.get(), info);
             break;
         default:
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid data type: " << image_info.plane_info[0].sample_type);
-            res = NVIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED;
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid data type: " << image_info.plane_info[0].sample_type);
+            res = MTIMGCODEC_PROCESSING_STATUS_SAMPLE_TYPE_UNSUPPORTED;
             break;
         }
         image->imageReady(image->instance, res);
-        return res == NVIMGCODEC_PROCESSING_STATUS_SUCCESS ? NVIMGCODEC_STATUS_SUCCESS : NVIMGCODEC_STATUS_EXECUTION_FAILED;
+        return res == MTIMGCODEC_PROCESSING_STATUS_SUCCESS ? MTIMGCODEC_STATUS_SUCCESS : MTIMGCODEC_STATUS_EXECUTION_FAILED;
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not decode jpeg code stream - " << e.what());
-        return NVIMGCODEC_STATUS_EXECUTION_FAILED;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not decode jpeg code stream - " << e.what());
+        return MTIMGCODEC_STATUS_EXECUTION_FAILED;
     }
 }
 

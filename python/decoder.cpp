@@ -27,67 +27,67 @@
 #include "error_handling.h"
 #include "type_utils.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-Decoder::Decoder(nvimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
+Decoder::Decoder(mtimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
     std::optional<std::vector<Backend>> backends, const std::string& options)
     : decoder_(nullptr)
     , instance_(instance)
     , logger_(logger)
 {
-    nvimgcodecDecoder_t decoder;
-    std::vector<nvimgcodecBackend_t> nvimgcds_backends(backends.has_value() ? backends.value().size() : 0);
+    mtimgcodecDecoder_t decoder;
+    std::vector<mtimgcodecBackend_t> mtimgcds_backends(backends.has_value() ? backends.value().size() : 0);
     if (backends.has_value()) {
         for (size_t i = 0; i < backends.value().size(); ++i) {
-            nvimgcds_backends[i] = backends.value()[i].backend_;
+            mtimgcds_backends[i] = backends.value()[i].backend_;
         }
     }
 
-    auto backends_ptr = nvimgcds_backends.size() ? nvimgcds_backends.data() : nullptr;
-    nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
+    auto backends_ptr = mtimgcds_backends.size() ? mtimgcds_backends.data() : nullptr;
+    mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
     exec_params.device_id = device_id;
     exec_params.max_num_cpu_threads = max_num_cpu_threads;
-    exec_params.num_backends = nvimgcds_backends.size();
+    exec_params.num_backends = mtimgcds_backends.size();
     exec_params.backends = backends_ptr;
 
-    is_cpu_only_ = nvimgcds_backends.size() > 0;
-    for (size_t i = 0; is_cpu_only_ && i < nvimgcds_backends.size(); i++) {
-        if (nvimgcds_backends[i].kind != NVIMGCODEC_BACKEND_KIND_CPU_ONLY)
+    is_cpu_only_ = mtimgcds_backends.size() > 0;
+    for (size_t i = 0; is_cpu_only_ && i < mtimgcds_backends.size(); i++) {
+        if (mtimgcds_backends[i].kind != MTIMGCODEC_BACKEND_KIND_CPU_ONLY)
             is_cpu_only_ = false;
     }
 
-    nvimgcodecDecoderCreate(instance, &decoder, &exec_params, options.c_str());
+    mtimgcodecDecoderCreate(instance, &decoder, &exec_params, options.c_str());
 
-    decoder_ = std::shared_ptr<std::remove_pointer<nvimgcodecDecoder_t>::type>(
-        decoder, [](nvimgcodecDecoder_t decoder) { nvimgcodecDecoderDestroy(decoder); });
+    decoder_ = std::shared_ptr<std::remove_pointer<mtimgcodecDecoder_t>::type>(
+        decoder, [](mtimgcodecDecoder_t decoder) { mtimgcodecDecoderDestroy(decoder); });
 }
 
-Decoder::Decoder(nvimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
-    std::optional<std::vector<nvimgcodecBackendKind_t>> backend_kinds, const std::string& options)
+Decoder::Decoder(mtimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
+    std::optional<std::vector<mtimgcodecBackendKind_t>> backend_kinds, const std::string& options)
     : decoder_(nullptr)
     , instance_(instance)
     , logger_(logger)
 {
-    nvimgcodecDecoder_t decoder;
-    std::vector<nvimgcodecBackend_t> nvimgcds_backends(backend_kinds.has_value() ? backend_kinds.value().size() : 0);
+    mtimgcodecDecoder_t decoder;
+    std::vector<mtimgcodecBackend_t> mtimgcds_backends(backend_kinds.has_value() ? backend_kinds.value().size() : 0);
     if (backend_kinds.has_value()) {
         for (size_t i = 0; i < backend_kinds.value().size(); ++i) {
-            nvimgcds_backends[i].kind = backend_kinds.value()[i];
-            nvimgcds_backends[i].params = {
-                NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t), nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED};
+            mtimgcds_backends[i].kind = backend_kinds.value()[i];
+            mtimgcds_backends[i].params = {
+                MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t), nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED};
         }
     }
 
-    auto backends_ptr = nvimgcds_backends.size() ? nvimgcds_backends.data() : nullptr;
-    nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
+    auto backends_ptr = mtimgcds_backends.size() ? mtimgcds_backends.data() : nullptr;
+    mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
     exec_params.device_id = device_id;
     exec_params.max_num_cpu_threads = max_num_cpu_threads;
-    exec_params.num_backends = nvimgcds_backends.size();
+    exec_params.num_backends = mtimgcds_backends.size();
     exec_params.backends = backends_ptr;
-    nvimgcodecDecoderCreate(instance, &decoder, &exec_params, options.c_str());
+    mtimgcodecDecoderCreate(instance, &decoder, &exec_params, options.c_str());
 
-    decoder_ = std::shared_ptr<std::remove_pointer<nvimgcodecDecoder_t>::type>(
-        decoder, [](nvimgcodecDecoder_t decoder) { nvimgcodecDecoderDestroy(decoder); });
+    decoder_ = std::shared_ptr<std::remove_pointer<mtimgcodecDecoder_t>::type>(
+        decoder, [](mtimgcodecDecoder_t decoder) { mtimgcodecDecoderDestroy(decoder); });
 }
 
 Decoder::~Decoder()
@@ -98,7 +98,7 @@ py::object Decoder::decode(const DecodeSource* data, std::optional<DecodeParams>
 {
     assert(data);
     std::vector<py::object> images =
-        decode_impl(std::vector<nvimgcodecCodeStream_t>{data->code_stream()->handle()}, std::vector<std::optional<Region>>{data->region()}, params, cuda_stream);
+        decode_impl(std::vector<mtimgcodecCodeStream_t>{data->code_stream()->handle()}, std::vector<std::optional<Region>>{data->region()}, params, cuda_stream);
     return images.size() == 1 ? images[0] : py::none();
 }
 
@@ -107,7 +107,7 @@ std::vector<py::object> Decoder::decode(
     std::optional<DecodeParams> params_opt,
     intptr_t cuda_stream)
 {
-    std::vector<nvimgcodecCodeStream_t> code_streams;
+    std::vector<mtimgcodecCodeStream_t> code_streams;
     std::vector<std::optional<Region>> rois;
     code_streams.reserve(decode_source_arg.size());
     rois.reserve(decode_source_arg.size());
@@ -120,16 +120,16 @@ std::vector<py::object> Decoder::decode(
 }
 
 std::vector<py::object> Decoder::decode_impl(
-    const std::vector<nvimgcodecCodeStream_t>& code_streams_arg,
+    const std::vector<mtimgcodecCodeStream_t>& code_streams_arg,
     std::vector<std::optional<Region>> rois,
     std::optional<DecodeParams> params_opt,
     intptr_t cuda_stream)
 {
     size_t orig_nsamples = code_streams_arg.size();
     assert(rois.size() == orig_nsamples);
-    std::vector<nvimgcodecCodeStream_t> code_streams;
+    std::vector<mtimgcodecCodeStream_t> code_streams;
     code_streams.reserve(orig_nsamples);
-    std::vector<nvimgcodecImage_t> images;
+    std::vector<mtimgcodecImage_t> images;
     images.reserve(orig_nsamples);
     std::vector<size_t> orig_sample_idx;
     orig_sample_idx.reserve(orig_nsamples);
@@ -149,29 +149,29 @@ std::vector<py::object> Decoder::decode_impl(
     for (size_t i = 0; i < orig_nsamples; i++) {
         const auto& code_stream = code_streams_arg[i];
         const auto& roi = rois[i];
-        nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-        nvimgcodecStatus_t ret_getimginfo(NVIMGCODEC_STATUS_NOT_INITIALIZED);
+        mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+        mtimgcodecStatus_t ret_getimginfo(MTIMGCODEC_STATUS_NOT_INITIALIZED);
         {
             py::gil_scoped_release release;
-            ret_getimginfo = nvimgcodecCodeStreamGetImageInfo(code_stream, &image_info);
+            ret_getimginfo = mtimgcodecCodeStreamGetImageInfo(code_stream, &image_info);
         }
-        if (ret_getimginfo != NVIMGCODEC_STATUS_SUCCESS) {
+        if (ret_getimginfo != MTIMGCODEC_STATUS_SUCCESS) {
             // not logging here again, the specific error should be logged by the function
             
             py_images.push_back(py::none());
             continue;
         }
 
-        if (image_info.num_planes > NVIMGCODEC_MAX_NUM_PLANES) {
-            NVIMGCODEC_LOG_WARNING(logger_, "Number of components exceeds the maximum value allowed by the library: "
-                                                << image_info.num_planes << " > " << NVIMGCODEC_MAX_NUM_PLANES
+        if (image_info.num_planes > MTIMGCODEC_MAX_NUM_PLANES) {
+            MTIMGCODEC_LOG_WARNING(logger_, "Number of components exceeds the maximum value allowed by the library: "
+                                                << image_info.num_planes << " > " << MTIMGCODEC_MAX_NUM_PLANES
                                                 << ". If your application requires more components, please report it to "
-                                                   "https://github.com/NVIDIA/nvImageCodec/issues.");
+                                                   "https://github.com/NVIDIA/mtImageCodec/issues.");
             py_images.push_back(py::none());                                                   
             continue;
         }
 
-        auto sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+        auto sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
         int precision = 0;  // full dynamic range of the type
         if (params.allow_any_depth_) {
             sample_type = image_info.plane_info[0].sample_type;
@@ -179,25 +179,25 @@ std::vector<py::object> Decoder::decode_impl(
         }
         int bytes_per_element = sample_type_to_bytes_per_element(sample_type);
 
-        image_info.cuda_stream = reinterpret_cast<cudaStream_t>(cuda_stream);
+        image_info.cuda_stream = reinterpret_cast<musaStream_t>(cuda_stream);
 
         //Decode to format
         bool decode_to_interleaved = true;
-        image_info.chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+        image_info.chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
 
-        if (params.color_spec_ == NVIMGCODEC_COLORSPEC_SRGB) {
-            image_info.sample_format = decode_to_interleaved ? NVIMGCODEC_SAMPLEFORMAT_I_RGB : NVIMGCODEC_SAMPLEFORMAT_P_RGB;
-            image_info.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
+        if (params.color_spec_ == MTIMGCODEC_COLORSPEC_SRGB) {
+            image_info.sample_format = decode_to_interleaved ? MTIMGCODEC_SAMPLEFORMAT_I_RGB : MTIMGCODEC_SAMPLEFORMAT_P_RGB;
+            image_info.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
             image_info.plane_info[0].num_channels = decode_to_interleaved ? 3 /*I_RGB*/ : 1 /*P_RGB*/;
             image_info.num_planes = decode_to_interleaved ? 1 : image_info.num_planes;
-        } else if (params.color_spec_ == NVIMGCODEC_COLORSPEC_GRAY) {
-            image_info.sample_format = NVIMGCODEC_SAMPLEFORMAT_P_Y;
-            image_info.color_spec = NVIMGCODEC_COLORSPEC_GRAY;
+        } else if (params.color_spec_ == MTIMGCODEC_COLORSPEC_GRAY) {
+            image_info.sample_format = MTIMGCODEC_SAMPLEFORMAT_P_Y;
+            image_info.color_spec = MTIMGCODEC_COLORSPEC_GRAY;
             image_info.plane_info[0].num_channels = 1;
             image_info.num_planes = 1;
-        } else if (params.color_spec_ == NVIMGCODEC_COLORSPEC_UNCHANGED) {
-            image_info.sample_format = decode_to_interleaved ? NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED : NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED;
-            image_info.color_spec = NVIMGCODEC_COLORSPEC_UNCHANGED;
+        } else if (params.color_spec_ == MTIMGCODEC_COLORSPEC_UNCHANGED) {
+            image_info.sample_format = decode_to_interleaved ? MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED : MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED;
+            image_info.color_spec = MTIMGCODEC_COLORSPEC_UNCHANGED;
             uint32_t num_channels = std::max(image_info.num_planes, image_info.plane_info[0].num_channels);
             image_info.plane_info[0].num_channels = decode_to_interleaved ? num_channels : 1;
             image_info.num_planes = decode_to_interleaved ? 1 : num_channels;
@@ -231,22 +231,22 @@ std::vector<py::object> Decoder::decode_impl(
         }
         image_info.buffer = nullptr;
         image_info.buffer_size = buffer_size;
-        image_info.buffer_kind = is_cpu_only_ ? NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST : NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
+        image_info.buffer_kind = is_cpu_only_ ? MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST : MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
 
-        static const char* max_image_size_str = std::getenv("NVIMGCODEC_MAX_IMAGE_SIZE");
+        static const char* max_image_size_str = std::getenv("MTIMGCODEC_MAX_IMAGE_SIZE");
         static const int64_t max_image_sz = max_image_size_str && atol(max_image_size_str);
         if (max_image_sz > 0 && buffer_size > max_image_sz) {
-            NVIMGCODEC_LOG_WARNING(
+            MTIMGCODEC_LOG_WARNING(
                 logger_, "Total image volume (height x width x channels x bytes_per_sample) exceeds the maximum configured value: "
-                             << buffer_size << " > NVIMGCODEC_MAX_IMAGE_SIZE(" << max_image_sz
-                             << "). Use NVIMGCODEC_MAX_IMAGE_SIZE env variable to control this maximum value.");
+                             << buffer_size << " > MTIMGCODEC_MAX_IMAGE_SIZE(" << max_image_sz
+                             << "). Use MTIMGCODEC_MAX_IMAGE_SIZE env variable to control this maximum value.");
             continue;
         }
 
         code_streams.push_back(code_stream);
 
         Image img(instance_, &image_info);
-        images.push_back(img.getNvImgCdcsImage());
+        images.push_back(img.getMtImgCdcsImage());
         orig_sample_idx.push_back(i);
         py_images.push_back(py::cast(std::move(img)));
     }
@@ -255,23 +255,23 @@ std::vector<py::object> Decoder::decode_impl(
         return py_images;
     }
 
-    std::vector<nvimgcodecProcessingStatus_t> decode_status;
+    std::vector<mtimgcodecProcessingStatus_t> decode_status;
     {
         py::gil_scoped_release release;
-        nvimgcodecFuture_t decode_future;
-        CHECK_NVIMGCODEC(nvimgcodecDecoderDecode(
+        mtimgcodecFuture_t decode_future;
+        CHECK_MTIMGCODEC(mtimgcodecDecoderDecode(
             decoder_.get(), code_streams.data(), images.data(), code_streams.size(), &params.decode_params_, &decode_future));
-        nvimgcodecFutureWaitForAll(decode_future);
+        mtimgcodecFutureWaitForAll(decode_future);
         size_t status_size;
         decode_status.resize(code_streams.size());
-        nvimgcodecFutureGetProcessingStatus(decode_future, &decode_status[0], &status_size);
+        mtimgcodecFutureGetProcessingStatus(decode_future, &decode_status[0], &status_size);
         assert(status_size == code_streams.size());
-        nvimgcodecFutureDestroy(decode_future);
+        mtimgcodecFutureDestroy(decode_future);
     }
 
     for (size_t i = 0; i < decode_status.size(); ++i) {
-        if (decode_status[i] != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
-            NVIMGCODEC_LOG_WARNING(logger_, "Something went wrong during decoding image #" << i << " there will be None on corresponding output position");
+        if (decode_status[i] != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+            MTIMGCODEC_LOG_WARNING(logger_, "Something went wrong during decoding image #" << i << " there will be None on corresponding output position");
             py_images[orig_sample_idx[i]] = py::none();
         }
     }
@@ -289,7 +289,7 @@ void Decoder::exit(const std::optional<pybind11::type>& exc_type, const std::opt
     decoder_.reset();
 }
 
-void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogger* logger)
+void Decoder::exportToPython(py::module& m, mtimgcodecInstance_t instance, ILogger* logger)
 {
     // clang-format off
     py::class_<Decoder>(m, "Decoder", "Decoder for image decoding operations. "
@@ -310,13 +310,13 @@ void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 
                 backends: List of allowed backends. If empty, all backends are allowed with default parameters.
                 
-                options: Decoder specific options e.g.: "nvjpeg:fancy_upsampling=1"
+                options: Decoder specific options e.g.: "mtjpeg:fancy_upsampling=1"
 
             )pbdoc",
-            "device_id"_a = NVIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backends"_a = py::none(),
+            "device_id"_a = MTIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backends"_a = py::none(),
             "options"_a = ":fancy_upsampling=0")
         .def(py::init<>(
-            [instance, logger](int device_id, int max_num_cpu_threads, std::optional<std::vector<nvimgcodecBackendKind_t>> backend_kinds,
+            [instance, logger](int device_id, int max_num_cpu_threads, std::optional<std::vector<mtimgcodecBackendKind_t>> backend_kinds,
                                const std::string& options) {
                 return new Decoder(instance, logger, device_id, max_num_cpu_threads, backend_kinds, options);
             }),
@@ -330,10 +330,10 @@ void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 
                 backend_kinds: List of allowed backend kinds. If empty or None, all backends are allowed with default parameters.
 
-                options: Decoder specific options e.g.: "nvjpeg:fancy_upsampling=1"
+                options: Decoder specific options e.g.: "mtjpeg:fancy_upsampling=1"
 
             )pbdoc",
-            "device_id"_a = NVIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backend_kinds"_a = py::none(),
+            "device_id"_a = MTIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backend_kinds"_a = py::none(),
             "options"_a = ":fancy_upsampling=0")
         .def("read", py::overload_cast<const DecodeSource*, std::optional<DecodeParams>, intptr_t>(&Decoder::decode), R"pbdoc(
             Executes decoding from a filename.
@@ -343,10 +343,10 @@ void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 
                 params: Decode parameters.
 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place.
 
             Returns:
-                nvimgcodec.Image or None if the image cannot be decoded because of any reason.
+                mtimgcodec.Image or None if the image cannot be decoded because of any reason.
         )pbdoc",
             "path"_a, "params"_a = py::none(), "cuda_stream"_a = 0)
         .def("read", py::overload_cast<const std::vector<const DecodeSource*>&, std::optional<DecodeParams>, intptr_t>(&Decoder::decode),
@@ -358,10 +358,10 @@ void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 
                 params: Decode parameters.
 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place.
 
             Returns:
-                List of decoded nvimgcodec.Image's. There is None in returned list on positions which could not be decoded.
+                List of decoded mtimgcodec.Image's. There is None in returned list on positions which could not be decoded.
 
             )pbdoc",
             "paths"_a, "params"_a = py::none(), "cuda_stream"_a = 0)
@@ -373,10 +373,10 @@ void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 
                 params: Decode parameters.
 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place.
 
             Returns:
-                nvimgcodec.Image or None if the image cannot be decoded because of any reason.
+                mtimgcodec.Image or None if the image cannot be decoded because of any reason.
 
             )pbdoc",
             "src"_a, "params"_a = py::none(), "cuda_stream"_a = 0)
@@ -389,10 +389,10 @@ void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 
                 params: Decode parameters.
 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place.
 
             Returns:
-                List of decoded nvimgcodec.Image's. There is None in returned list on positions which could not be decoded.
+                List of decoded mtimgcodec.Image's. There is None in returned list on positions which could not be decoded.
             )pbdoc",
             "srcs"_a, "params"_a = py::none(), "cuda_stream"_a = 0)
         .def("__enter__", &Decoder::enter, "Enter the runtime context related to this decoder.")
@@ -401,4 +401,4 @@ void Decoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
     // clang-format on
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

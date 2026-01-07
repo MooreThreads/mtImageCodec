@@ -25,7 +25,7 @@
 #include <numeric>
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 void ProcessingResultsPromise::set(int index, ProcessingResult res) {
   if (is_set_[index].exchange(true))
@@ -72,4 +72,4 @@ ProcessingResultsPromise::ProcessingResultsPromise(int num_samples)
   is_all_set_.store(false);
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

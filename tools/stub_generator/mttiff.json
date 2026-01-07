@@ -1,0 +1,23 @@
+{
+   "extra_include":[
+      "<mttiff.h>"
+   ],
+   "return_type":"mttiffStatus_t",
+   "calling_conv":"MTTIFFAPI",
+   "not_found_error":"MTTIFF_STATUS_EXECUTION_FAILED",
+"functions": {
+      "mttiffStreamCreate": {},
+      "mttiffDecoderCreate": {},
+      "mttiffDecoderDestroy": {},
+      "mttiffStreamDestroy": {},
+      "mttiffStreamParse": {},
+      "mttiffStreamGetImageInfo": {},
+      "mttiffStreamGetNumImages": {},
+      "mttiffDecodeImage": {},
+      "mttiffDecodeParamsCreate": {},
+      "mttiffDecodeParamsDestroy": {},
+      "mttiffDecodeParamsSetOutputFormat": {},
+      "mttiffDecodeParamsSetROI": {},
+      "mttiffDecodeCheckSupported": {}
+   }
+}

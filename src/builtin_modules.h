@@ -17,11 +17,11 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <vector>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-const std::vector<nvimgcodecExtensionDesc_t>& get_builtin_modules();
+const std::vector<mtimgcodecExtensionDesc_t>& get_builtin_modules();
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

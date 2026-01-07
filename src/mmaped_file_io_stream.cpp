@@ -72,7 +72,7 @@ fail:
   return p;
 }
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 using MappedFile = std::tuple<std::weak_ptr<void>, size_t>;
 

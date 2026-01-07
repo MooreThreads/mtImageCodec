@@ -17,12 +17,12 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <string>
 #include "ilibrary_loader.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 #if defined(__linux__) || defined(__linux) || defined(linux) || defined(_LINUX)
 class LibraryLoader : public ILibraryLoader
@@ -71,4 +71,4 @@ class LibraryLoader : public ILibraryLoader
 
 #endif
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

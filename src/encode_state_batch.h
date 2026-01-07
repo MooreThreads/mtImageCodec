@@ -18,10 +18,10 @@
 #pragma once
 
 #include <memory>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "iencode_state.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class EncodeStateBatch : public IEncodeState
 {
@@ -33,4 +33,4 @@ class EncodeStateBatch : public IEncodeState
     std::shared_ptr<ProcessingResultsPromise> promise_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

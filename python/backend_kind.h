@@ -17,11 +17,11 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -30,5 +30,5 @@ struct BackendKind {
     static void exportToPython(py::module& m);
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec
 

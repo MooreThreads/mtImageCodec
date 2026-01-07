@@ -17,11 +17,11 @@
 
 #pragma once
 
-#include <cuda_runtime.h>
+#include <musa_runtime.h>
 #include <type_traits>
 #include "cuda_utils.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 struct DeviceString {
   __device__ DeviceString() {}
@@ -268,4 +268,4 @@ dev_to_string(F x) {
   return buf+lcursor;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

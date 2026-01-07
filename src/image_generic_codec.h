@@ -19,7 +19,7 @@
 
 #define NOMINMAX
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <algorithm>
 #include <cassert>
 #include <chrono>
@@ -49,7 +49,7 @@
 #include "processing_results.h"
 #include "user_executor.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IImage;
 class ICodeStream;
@@ -60,8 +60,8 @@ class ILogger;
 template <typename ProcessorEntry>
 struct SampleEntry : public IImage
 {
-    SampleEntry(const nvimgcodecExecutionParams_t* exec_params)
-        : image_desc{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_DESC, sizeof(nvimgcodecImageDesc_t), nullptr, this, static_get_image_info, static_image_ready}
+    SampleEntry(const mtimgcodecExecutionParams_t* exec_params)
+        : image_desc{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_DESC, sizeof(mtimgcodecImageDesc_t), nullptr, this, static_get_image_info, static_image_ready}
         , pinned_buffer(exec_params)
         , device_buffer(exec_params)
     {
@@ -72,47 +72,47 @@ struct SampleEntry : public IImage
     void setIndex(int index) override { sample_idx = index; }
     int getIndex() override { return sample_idx; }
 
-    void setImageInfo(const nvimgcodecImageInfo_t* new_image_info) override { image_info = *new_image_info; }
-    void getImageInfo(nvimgcodecImageInfo_t* out_image_info) override { *out_image_info = image_info; }
+    void setImageInfo(const mtimgcodecImageInfo_t* new_image_info) override { image_info = *new_image_info; }
+    void getImageInfo(mtimgcodecImageInfo_t* out_image_info) override { *out_image_info = image_info; }
 
     void setPromise(std::shared_ptr<ProcessingResultsPromise> new_promise) override { /** not used */ }
     std::shared_ptr<ProcessingResultsPromise> getPromise() override { /** not used */ return nullptr; }
 
-    nvimgcodecStatus_t imageReady(nvimgcodecProcessingStatus_t processing_status)
+    mtimgcodecStatus_t imageReady(mtimgcodecProcessingStatus_t processing_status)
     {
         status = processing_status;
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
-    static nvimgcodecStatus_t static_get_image_info(void* instance, nvimgcodecImageInfo_t* result)
+    static mtimgcodecStatus_t static_get_image_info(void* instance, mtimgcodecImageInfo_t* result)
     {
         assert(instance);
         SampleEntry* handle = reinterpret_cast<SampleEntry*>(instance);
         handle->getImageInfo(result);
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
-    static nvimgcodecStatus_t static_image_ready(void* instance, nvimgcodecProcessingStatus_t processing_status)
+    static mtimgcodecStatus_t static_image_ready(void* instance, mtimgcodecProcessingStatus_t processing_status)
     {
         assert(instance);
         SampleEntry* handle = reinterpret_cast<SampleEntry*>(instance);
         handle->imageReady(processing_status);
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
-    nvimgcodecImageDesc_t* getImageDesc() override {
+    mtimgcodecImageDesc_t* getImageDesc() override {
         return &image_desc;
     }
 
-    nvimgcodecImageDesc_t image_desc{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_DESC, sizeof(nvimgcodecImageDesc_t), nullptr};
+    mtimgcodecImageDesc_t image_desc{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_DESC, sizeof(mtimgcodecImageDesc_t), nullptr};
     int sample_idx = -1;
-    nvimgcodecProcessingStatus_t status = NVIMGCODEC_PROCESSING_STATUS_UNKNOWN;
-    nvimgcodecProcessingStatus_t fallback_status = NVIMGCODEC_PROCESSING_STATUS_UNKNOWN;
+    mtimgcodecProcessingStatus_t status = MTIMGCODEC_PROCESSING_STATUS_UNKNOWN;
+    mtimgcodecProcessingStatus_t fallback_status = MTIMGCODEC_PROCESSING_STATUS_UNKNOWN;
     ICodeStream* code_stream = nullptr;
     ICodec* codec = nullptr;
     IImage* orig_image = nullptr; // image descriptor from the user
-    nvimgcodecImageInfo_t orig_image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t orig_image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     ProcessorEntry* processor = nullptr;
     bool copy_pending = false;
     PinnedBuffer pinned_buffer;
@@ -123,12 +123,12 @@ struct PerThread
 {
     explicit PerThread(int device_id)
     {
-        if (device_id == NVIMGCODEC_DEVICE_CPU_ONLY) {
+        if (device_id == MTIMGCODEC_DEVICE_CPU_ONLY) {
             stream = nullptr;
             event = nullptr;
         } else {
-            CHECK_CUDA(cudaStreamCreateWithFlags(&stream, cudaStreamNonBlocking));
-            CHECK_CUDA(cudaEventCreate(&event));
+            CHECK_CUDA(musaStreamCreateWithFlags(&stream, musaStreamNonBlocking));
+            CHECK_CUDA(musaEventCreate(&event));
         }
     }
     PerThread(const PerThread& oth) = delete;
@@ -144,9 +144,9 @@ struct PerThread
     PerThread& operator=(PerThread&& other) noexcept {
         if (this != &other) {
             if (event)
-                cudaEventDestroy(event);
+                musaEventDestroy(event);
             if (stream)
-                cudaStreamDestroy(stream);
+                musaStreamDestroy(stream);
             stream = std::exchange(other.stream, nullptr);
             event = std::exchange(other.event, nullptr);
             user_streams = std::move(other.user_streams);
@@ -157,18 +157,18 @@ struct PerThread
     ~PerThread()
     {
         if (event) {
-            cudaEventDestroy(event);
+            musaEventDestroy(event);
             event = nullptr;
         }
         if (stream) {
-            cudaStreamDestroy(stream);
+            musaStreamDestroy(stream);
             stream = nullptr;
         }
     }
 
-    cudaStream_t stream;
-    cudaEvent_t event;
-    std::set<cudaStream_t> user_streams;
+    musaStream_t stream;
+    musaEvent_t event;
+    std::set<musaStream_t> user_streams;
 };
 
 // CRTP pattern
@@ -181,8 +181,8 @@ class ImageGenericCodec
         const Factory* factory_;
         std::unique_ptr<Processor> instance_;
         std::string id_;
-        nvimgcodecBackendKind_t backend_kind_;
-        nvimgcodecBackendParams_t backend_params_;
+        mtimgcodecBackendKind_t backend_kind_;
+        mtimgcodecBackendParams_t backend_params_;
         size_t sample_count_hint_ = 0;
         size_t assigned_batch_size_ = 0;
         size_t sample_count_ = 0;
@@ -190,7 +190,7 @@ class ImageGenericCodec
     };
 
     explicit ImageGenericCodec(
-        ILogger* logger, ICodecRegistry* codec_registry, const nvimgcodecExecutionParams_t* exec_params, const char* options = nullptr)
+        ILogger* logger, ICodecRegistry* codec_registry, const mtimgcodecExecutionParams_t* exec_params, const char* options = nullptr)
         : logger_(logger)
         , codec_registry_(codec_registry)
         , exec_params_(*exec_params)
@@ -198,8 +198,8 @@ class ImageGenericCodec
         , options_(options ? options : "")
         , executor_(std::move(GetExecutor(exec_params, logger)))
     {
-        if (exec_params_.device_id == NVIMGCODEC_DEVICE_CURRENT) {
-            CHECK_CUDA(cudaGetDevice(&exec_params_.device_id));
+        if (exec_params_.device_id == MTIMGCODEC_DEVICE_CURRENT) {
+            CHECK_CUDA(musaGetDevice(&exec_params_.device_id));
         }
 
         auto backend = exec_params->backends;
@@ -213,13 +213,13 @@ class ImageGenericCodec
 
         num_threads_cuda_ = num_threads_;
         for (auto& b : backends_) {
-            if ((b.kind == NVIMGCODEC_BACKEND_KIND_HYBRID_CPU_GPU || b.kind == NVIMGCODEC_BACKEND_KIND_GPU_ONLY) &&
+            if ((b.kind == MTIMGCODEC_BACKEND_KIND_HYBRID_CPU_GPU || b.kind == MTIMGCODEC_BACKEND_KIND_GPU_ONLY) &&
                 b.params.load_hint < 1.0f) {
                 auto candidate_num_threads_cuda = std::round(num_threads_ * b.params.load_hint);
                 candidate_num_threads_cuda = candidate_num_threads_cuda < 0 ? 0 : candidate_num_threads_cuda;
                 if (candidate_num_threads_cuda < num_threads_cuda_) {
                     num_threads_cuda_ = candidate_num_threads_cuda;
-                    NVIMGCODEC_LOG_INFO(
+                    MTIMGCODEC_LOG_INFO(
                         logger_, "Setting num_threads_cuda = " << num_threads_cuda_ << " (num_threads = " << num_threads_ << ")");
                 }
             }
@@ -237,24 +237,24 @@ class ImageGenericCodec
         processors_.resize(total_num_processors);
 
         size_t processor_count = 0;
-        NVIMGCODEC_LOG_TRACE(logger_, "initializing " << codec_registry_->getCodecsCount() << " codecs");
+        MTIMGCODEC_LOG_TRACE(logger_, "initializing " << codec_registry_->getCodecsCount() << " codecs");
         for (size_t codec_idx = 0; codec_idx < codec_registry_->getCodecsCount(); codec_idx++) {
             auto* codec = codec_registry_->getCodecByIndex(codec_idx);
-            NVIMGCODEC_LOG_TRACE(logger_, "initializing " << codec->name());
+            MTIMGCODEC_LOG_TRACE(logger_, "initializing " << codec->name());
 
             ProcessorEntry*& first_processor = codec_to_first_processor_[codec];
             size_t num_processors = Impl::getProcessorsNum(codec);
-            NVIMGCODEC_LOG_TRACE(logger_, "initializing " << num_processors << " processors for " << codec->name());
+            MTIMGCODEC_LOG_TRACE(logger_, "initializing " << num_processors << " processors for " << codec->name());
             for (size_t i = 0; i < num_processors; i++) {
                 auto* factory = Impl::getFactory(codec, i);
                 if (!factory) {
                     continue;
                 }
-                NVIMGCODEC_LOG_TRACE(logger_, "initializing " << Impl::getId(factory));
+                MTIMGCODEC_LOG_TRACE(logger_, "initializing " << Impl::getId(factory));
 
                 auto backend_kind = factory->getBackendKind();
-                auto backend_params = nvimgcodecBackendParams_t{NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t),
-                    nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED};
+                auto backend_params = mtimgcodecBackendParams_t{MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t),
+                    nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED};
                 auto backend = exec_params_.backends;
 
                 bool backend_allowed = true;
@@ -269,7 +269,7 @@ class ImageGenericCodec
                     }
                 }
                 if (!backend_allowed) {
-                    NVIMGCODEC_LOG_DEBUG(logger_, "backend " << backend_kind << " not allowed. Skipping " << Impl::getId(factory));
+                    MTIMGCODEC_LOG_DEBUG(logger_, "backend " << backend_kind << " not allowed. Skipping " << Impl::getId(factory));
                     continue;
                 }
 
@@ -282,7 +282,7 @@ class ImageGenericCodec
                 processor.sample_count_ = 0;
 
                 if (exec_params->pre_init) {
-                    NVIMGCODEC_LOG_INFO(logger_, "create " << processor.id_ << " load_hint " << processor.backend_params_.load_hint
+                    MTIMGCODEC_LOG_INFO(logger_, "create " << processor.id_ << " load_hint " << processor.backend_params_.load_hint
                                                            << " load_hint_policy " << processor.backend_params_.load_hint_policy);
                     processor.instance_ = Impl::createInstance(processor.factory_, &exec_params_, options_.c_str());
                     if (Impl::hasBatchedAPI(processor.instance_.get()))
@@ -298,7 +298,7 @@ class ImageGenericCodec
                     curr_processor->fallback_ = &processor;
                 }
 
-                NVIMGCODEC_LOG_TRACE(logger_, "initializing " << Impl::getId(factory) << " DONE");
+                MTIMGCODEC_LOG_TRACE(logger_, "initializing " << Impl::getId(factory) << " DONE");
             }
         }
         assert(processor_count <= total_num_processors);
@@ -306,11 +306,11 @@ class ImageGenericCodec
         for (auto& processor : processors_) {
             if (processor.fallback_ == nullptr &&
                 (processor.backend_params_.load_hint < 1.0f ||
-                    processor.backend_params_.load_hint_policy == NVIMGCODEC_LOAD_HINT_POLICY_ADAPTIVE_MINIMIZE_IDLE_TIME)) {
-                NVIMGCODEC_LOG_INFO(
+                    processor.backend_params_.load_hint_policy == MTIMGCODEC_LOAD_HINT_POLICY_ADAPTIVE_MINIMIZE_IDLE_TIME)) {
+                MTIMGCODEC_LOG_INFO(
                     logger_, processor.id_ << ": adjusting load hint to 1.0f (non-adaptive), as there's no fallback processor available");
                 processor.backend_params_.load_hint = 1.0f;
-                processor.backend_params_.load_hint_policy = NVIMGCODEC_LOAD_HINT_POLICY_FIXED;
+                processor.backend_params_.load_hint_policy = MTIMGCODEC_LOAD_HINT_POLICY_FIXED;
             }
         }
     }
@@ -342,8 +342,8 @@ class ImageGenericCodec
     std::set<ProcessorEntry*> batched_processors_;
     std::unordered_map<const ICodec*, ProcessorEntry*> codec_to_first_processor_;
 
-    std::vector<const nvimgcodecCodeStreamDesc_t*> batched_code_stream_descs_;
-    std::vector<const nvimgcodecImageDesc_t*> batched_image_descs_;
+    std::vector<const mtimgcodecCodeStreamDesc_t*> batched_code_stream_descs_;
+    std::vector<const mtimgcodecImageDesc_t*> batched_image_descs_;
     std::vector<SampleEntry<ProcessorEntry>*> batched_processed_;
 
     std::vector<PerThread> per_thread_;
@@ -353,9 +353,9 @@ class ImageGenericCodec
     std::vector<int> curr_order_;
     std::shared_ptr<ProcessingResultsPromise> curr_promise_;
 
-    const nvimgcodecDecodeParams_t* curr_params_;
-    nvimgcodecExecutionParams_t exec_params_;
-    std::vector<nvimgcodecBackend_t> backends_;
+    const mtimgcodecDecodeParams_t* curr_params_;
+    mtimgcodecExecutionParams_t exec_params_;
+    std::vector<mtimgcodecBackend_t> backends_;
     std::string options_;
     std::unique_ptr<IExecutor> executor_;
 
@@ -368,17 +368,17 @@ class ImageGenericCodec
 
     void preSync(SampleEntry<ProcessorEntry>& sample, int tid)
     {
-        if (exec_params_.device_id == NVIMGCODEC_DEVICE_CPU_ONLY)
+        if (exec_params_.device_id == MTIMGCODEC_DEVICE_CPU_ONLY)
             return;
         auto& t = per_thread_[tid];
         auto user_cuda_stream = sample.orig_image_info.cuda_stream;
         if (t.user_streams.find(user_cuda_stream) == t.user_streams.end()) {
             if (!exec_params_.skip_pre_sync) {
                 nvtx3::scoped_range marker{"sync"};
-                NVIMGCODEC_LOG_TRACE(logger_, "cudaEventRecord(" << t.event << ", " << user_cuda_stream << ")");
-                CHECK_CUDA(cudaEventRecord(t.event, user_cuda_stream));
-                NVIMGCODEC_LOG_TRACE(logger_, "cudaStreamWaitEvent(" << t.stream << ", " << t.event << ")");
-                CHECK_CUDA(cudaStreamWaitEvent(t.stream, t.event));
+                MTIMGCODEC_LOG_TRACE(logger_, "musaEventRecord(" << t.event << ", " << user_cuda_stream << ")");
+                CHECK_CUDA(musaEventRecord(t.event, user_cuda_stream));
+                MTIMGCODEC_LOG_TRACE(logger_, "musaStreamWaitEvent(" << t.stream << ", " << t.event << ")");
+                CHECK_CUDA(musaStreamWaitEvent(t.stream, t.event));
             }
             t.user_streams.insert(user_cuda_stream);
         }
@@ -386,20 +386,20 @@ class ImageGenericCodec
 
     void postSync(int tid)
     {
-        if (exec_params_.device_id == NVIMGCODEC_DEVICE_CPU_ONLY)
+        if (exec_params_.device_id == MTIMGCODEC_DEVICE_CPU_ONLY)
             return;
         auto& t = per_thread_[tid];
         if (!t.user_streams.empty()) {
             nvtx3::scoped_range marker{"sync"};
             for (auto user_cuda_stream : t.user_streams) {
-                // this captures the state of t.stream in the cuda event t.event
-                NVIMGCODEC_LOG_DEBUG(logger_, tid << ": cudaEventRecord(" << t.event << ", " << t.stream << ")");
-                CHECK_CUDA(cudaEventRecord(t.event, t.stream));
+                // this captures the state of t.stream in the musa event t.event
+                MTIMGCODEC_LOG_DEBUG(logger_, tid << ": musaEventRecord(" << t.event << ", " << t.stream << ")");
+                CHECK_CUDA(musaEventRecord(t.event, t.stream));
                 // this is so that any post processing on image waits for t.event_ i.e. decoding to finish,
                 // without this the post-processing tasks such as encoding, would not know that decoding has finished on this
                 // particular image
-                NVIMGCODEC_LOG_TRACE(logger_, tid << ": cudaStreamWaitEvent(" << user_cuda_stream << ", " << t.event << ")");
-                CHECK_CUDA(cudaStreamWaitEvent(user_cuda_stream, t.event));
+                MTIMGCODEC_LOG_TRACE(logger_, tid << ": musaStreamWaitEvent(" << user_cuda_stream << ", " << t.event << ")");
+                CHECK_CUDA(musaStreamWaitEvent(user_cuda_stream, t.event));
             }
         }
     }
@@ -411,7 +411,7 @@ class ImageGenericCodec
         sample.sample_idx = sample_idx;
         sample.code_stream = code_streams_[sample_idx];
         sample.orig_image = images_[sample_idx];
-        sample.orig_image_info = nvimgcodecImageInfo_t{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+        sample.orig_image_info = mtimgcodecImageInfo_t{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
         sample.orig_image->getImageInfo(&sample.orig_image_info);
         sample.image_info = sample.orig_image_info;
         sample.codec = sample.code_stream->getCodec();
@@ -419,7 +419,7 @@ class ImageGenericCodec
 
     void setupSample(int sample_idx, int tid)
     {
-        NVIMGCODEC_LOG_TRACE(logger_, tid << ": setupSample #" << sample_idx);
+        MTIMGCODEC_LOG_TRACE(logger_, tid << ": setupSample #" << sample_idx);
         // If we know the processors were already initialized, we can init the sample in parallel here
         // otherwise it needs to be done earlier
         if (exec_params_.pre_init)
@@ -430,21 +430,21 @@ class ImageGenericCodec
         auto it = codec_to_first_processor_.find(sample.codec);
         assert(it != codec_to_first_processor_.end());
         sample.processor = it->second;
-        sample.status = NVIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
-        sample.fallback_status = NVIMGCODEC_PROCESSING_STATUS_UNKNOWN;
+        sample.status = MTIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
+        sample.fallback_status = MTIMGCODEC_PROCESSING_STATUS_UNKNOWN;
 
         if (!sample.codec || !sample.processor) {
             sample.processor = nullptr;
-            sample.status = NVIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
-            NVIMGCODEC_LOG_DEBUG(logger_, tid << ": failure #" << sample_idx << " : NVIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED");
+            sample.status = MTIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
+            MTIMGCODEC_LOG_DEBUG(logger_, tid << ": failure #" << sample_idx << " : MTIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED");
             curr_promise_->set(sample_idx, ProcessingResult::failure(sample.status));
             return;
         }
 
         for (; sample.processor; sample.processor = sample.processor->fallback_) {
-            sample.fallback_status = NVIMGCODEC_PROCESSING_STATUS_UNKNOWN;
+            sample.fallback_status = MTIMGCODEC_PROCESSING_STATUS_UNKNOWN;
             sample.status = static_cast<Impl*>(this)->canProcessImpl(sample, sample.processor, tid);
-            if (sample.status == NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+            if (sample.status == MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
                 // there's a chance we'd like to fallback. Querying the next decoder just in case.
                 if (static_cast<int>(sample.processor->sample_count_hint_) < num_samples_ &&
                     sample_idx >= static_cast<int>(sample.processor->sample_count_hint_) && sample.processor->fallback_) {
@@ -453,7 +453,7 @@ class ImageGenericCodec
                 break;
             }
         }
-        if (sample.status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+        if (sample.status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
             curr_promise_->set(sample_idx, ProcessingResult::failure(sample.status));
         }
     }
@@ -471,29 +471,29 @@ class ImageGenericCodec
         nvtx3::scoped_range marker{"completeSetup"};
         for (int sample_idx : curr_order_) {
             auto& sample = samples_[sample_idx];
-            if (sample.status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
-                NVIMGCODEC_LOG_INFO(logger_, "Sample #" << sample.sample_idx << " can't be processed");
+            if (sample.status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+                MTIMGCODEC_LOG_INFO(logger_, "Sample #" << sample.sample_idx << " can't be processed");
                 continue;
             }
             auto* first_processor = sample.processor;
             while (sample.processor->sample_count_ >= sample.processor->sample_count_hint_ && sample.processor->fallback_) {
-                if (sample.fallback_status == NVIMGCODEC_PROCESSING_STATUS_UNKNOWN) {
+                if (sample.fallback_status == MTIMGCODEC_PROCESSING_STATUS_UNKNOWN) {
                     sample.fallback_status = static_cast<Impl*>(this)->canProcessImpl(sample, sample.processor->fallback_, 0);
                 }
-                assert(sample.fallback_status != NVIMGCODEC_PROCESSING_STATUS_UNKNOWN);
-                if (sample.fallback_status == NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
-                    NVIMGCODEC_LOG_DEBUG(logger_, "Sample #" << sample.sample_idx << ", moving to next processor: " << sample.processor->fallback_->id_);
+                assert(sample.fallback_status != MTIMGCODEC_PROCESSING_STATUS_UNKNOWN);
+                if (sample.fallback_status == MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+                    MTIMGCODEC_LOG_DEBUG(logger_, "Sample #" << sample.sample_idx << ", moving to next processor: " << sample.processor->fallback_->id_);
                     sample.processor = sample.processor->fallback_;
-                    sample.status = NVIMGCODEC_PROCESSING_STATUS_SUCCESS;
-                    sample.fallback_status = NVIMGCODEC_PROCESSING_STATUS_UNKNOWN;
+                    sample.status = MTIMGCODEC_PROCESSING_STATUS_SUCCESS;
+                    sample.fallback_status = MTIMGCODEC_PROCESSING_STATUS_UNKNOWN;
                 } else {
-                    NVIMGCODEC_LOG_DEBUG(logger_, "Sample #" << sample.sample_idx << ", using first processor: " << first_processor->id_);
+                    MTIMGCODEC_LOG_DEBUG(logger_, "Sample #" << sample.sample_idx << ", using first processor: " << first_processor->id_);
                     sample.processor = first_processor;
                     break;  // stop search
                 }
             }
-            assert(sample.status == NVIMGCODEC_PROCESSING_STATUS_SUCCESS);
-            NVIMGCODEC_LOG_DEBUG(logger_, "Sample #" << sample.sample_idx << " assigned to " << sample.processor->id_);
+            assert(sample.status == MTIMGCODEC_PROCESSING_STATUS_SUCCESS);
+            MTIMGCODEC_LOG_DEBUG(logger_, "Sample #" << sample.sample_idx << " assigned to " << sample.processor->id_);
             sample.processor->sample_count_++;
         }
     }
@@ -530,7 +530,7 @@ class ImageGenericCodec
                     if (processor->instance_)
                         break;
 
-                    NVIMGCODEC_LOG_INFO(logger_, "create " << processor->id_ << " load_hint " << processor->backend_params_.load_hint
+                    MTIMGCODEC_LOG_INFO(logger_, "create " << processor->id_ << " load_hint " << processor->backend_params_.load_hint
                                                            << " load_hint_policy " << processor->backend_params_.load_hint_policy);
                     processor->instance_ = Impl::createInstance(processor->factory_, &exec_params_, options_.c_str());
                     if (Impl::hasBatchedAPI(processor->instance_.get()))
@@ -547,19 +547,19 @@ class ImageGenericCodec
     }
 
     void canProcess(const std::vector<ICodeStream*>& code_streams, const std::vector<IImage*>& images,
-        nvimgcodecProcessingStatus_t* processing_status, int force_format)
+        mtimgcodecProcessingStatus_t* processing_status, int force_format)
     {
         initState(code_streams, images);
         for (int sample_idx : curr_order_) {
             auto& sample = samples_[sample_idx];
-            processing_status[sample_idx] = sample.status = NVIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
+            processing_status[sample_idx] = sample.status = MTIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
             if (!sample.codec) {
                 continue;
             }
             while (sample.processor) {
                 sample.status = static_cast<Impl*>(this)->canProcessImpl(sample, sample.processor, 0);
                 bool can_decode_with_other_format_or_params = (static_cast<unsigned int>(sample.status) & 0b11) == 0b01;
-                if (sample.status == NVIMGCODEC_PROCESSING_STATUS_SUCCESS || (!force_format && can_decode_with_other_format_or_params)) {
+                if (sample.status == MTIMGCODEC_PROCESSING_STATUS_SUCCESS || (!force_format && can_decode_with_other_format_or_params)) {
                     break;
                 }
                 sample.processor = sample.processor->fallback_;
@@ -590,13 +590,13 @@ class ImageGenericCodec
     {
         auto& t = per_thread_[tid];
         t.user_streams.clear();
-        NVIMGCODEC_LOG_TRACE(logger_, tid << ": processSample");
+        MTIMGCODEC_LOG_TRACE(logger_, tid << ": processSample");
 
         auto& sample = samples_[sample_idx];
         auto sample_idx_str = std::to_string(sample_idx);
         nvtx3::scoped_range marker{Impl::process_name() + " #" + sample_idx_str};
 
-        sample.status = NVIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
+        sample.status = MTIMGCODEC_PROCESSING_STATUS_CODEC_UNSUPPORTED;
         sample.image_info.cuda_stream = t.stream;
 
         preSync(sample, tid);
@@ -604,42 +604,42 @@ class ImageGenericCodec
         bool failed = false;
         for (auto*& processor = sample.processor; processor; processor = nextParallelProcessor(processor->fallback_)) {
             if (failed) {
-                NVIMGCODEC_LOG_DEBUG(logger_, tid << ": " << processor->id_ << " canDecode #" << sample.sample_idx);
+                MTIMGCODEC_LOG_DEBUG(logger_, tid << ": " << processor->id_ << " canDecode #" << sample.sample_idx);
                 assert(processor->instance_);
 
                 assert(!Impl::hasBatchedAPI(processor->instance_.get()));
                 sample.status = static_cast<Impl*>(this)->canProcessImpl(sample, sample.processor, tid);
-                failed = (sample.status != NVIMGCODEC_PROCESSING_STATUS_SUCCESS);
+                failed = (sample.status != MTIMGCODEC_PROCESSING_STATUS_SUCCESS);
                 if (failed)
                     continue;
             }
 
             nvtx3::scoped_range marker{processor->id_ + " decode #" + sample_idx_str};
-            NVIMGCODEC_LOG_DEBUG(logger_, tid << ": " << processor->id_ << " decode #" << sample_idx);
+            MTIMGCODEC_LOG_DEBUG(logger_, tid << ": " << processor->id_ << " decode #" << sample_idx);
 
             assert(!curr_promise_->isSet(sample_idx));
-            sample.status = NVIMGCODEC_PROCESSING_STATUS_UNKNOWN;
+            sample.status = MTIMGCODEC_PROCESSING_STATUS_UNKNOWN;
             failed = !static_cast<Impl*>(this)->processImpl(sample, tid);
             if (!failed)
                 break;
         }
 
-        if (sample.status == NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
-            NVIMGCODEC_LOG_DEBUG(logger_, tid << ": " << sample.processor->id_ << " set success #" << sample_idx << " done");
+        if (sample.status == MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+            MTIMGCODEC_LOG_DEBUG(logger_, tid << ": " << sample.processor->id_ << " set success #" << sample_idx << " done");
             curr_promise_->set(sample_idx, ProcessingResult::success());
         } else {
-            assert(sample.status != NVIMGCODEC_PROCESSING_STATUS_UNKNOWN);
-            NVIMGCODEC_LOG_DEBUG(logger_, tid << ": " << (sample.processor ? sample.processor->id_ : "") << " set failure #"
+            assert(sample.status != MTIMGCODEC_PROCESSING_STATUS_UNKNOWN);
+            MTIMGCODEC_LOG_DEBUG(logger_, tid << ": " << (sample.processor ? sample.processor->id_ : "") << " set failure #"
                                                 << sample_idx << " status=" << sample.status);
             curr_promise_->set(sample_idx, ProcessingResult::failure(sample.status));
         }
 
-        NVIMGCODEC_LOG_TRACE(logger_, tid << ": processSample DONE");
+        MTIMGCODEC_LOG_TRACE(logger_, tid << ": processSample DONE");
     }
 
     ProcessingResultsPromise::FutureImpl process(const std::vector<ICodeStream*>& code_streams, const std::vector<IImage*>& images)
     {
-        NVIMGCODEC_LOG_INFO(logger_, Impl::process_name() << " num_samples=" << code_streams.size());
+        MTIMGCODEC_LOG_INFO(logger_, Impl::process_name() << " num_samples=" << code_streams.size());
         auto executor = executor_->getExecutorDesc();
 
         assert(static_cast<int>(per_thread_.size()) >= executor->getNumThreads(executor->instance));
@@ -649,7 +649,7 @@ class ImageGenericCodec
             last_iter_duration = std::chrono::duration_cast<std::chrono::milliseconds>(last_activity_ - start_iteration_time_);
             last_iter_duration_main =
                 std::chrono::duration_cast<std::chrono::milliseconds>(last_activity_main_thread_ - start_iteration_time_);
-            NVIMGCODEC_LOG_INFO(logger_, "Last iter time : " << last_iter_duration.count() << "ms, Last iter time main thread : "
+            MTIMGCODEC_LOG_INFO(logger_, "Last iter time : " << last_iter_duration.count() << "ms, Last iter time main thread : "
                                                              << last_iter_duration_main.count() << "ms");
         }
         start_iteration_time_ = std::chrono::high_resolution_clock::now();
@@ -725,21 +725,21 @@ class ImageGenericCodec
 
     void batchProcess()
     {
-        NVIMGCODEC_LOG_TRACE(logger_, "batchProcess");
+        MTIMGCODEC_LOG_TRACE(logger_, "batchProcess");
         auto executor = executor_->getExecutorDesc();
         // Batch processors run on the main thread
-        NVIMGCODEC_LOG_TRACE(logger_, "batched_processors_ size=" << batched_processors_.size());
+        MTIMGCODEC_LOG_TRACE(logger_, "batched_processors_ size=" << batched_processors_.size());
         for (auto* processor_ptr : batched_processors_) {
             auto& processor = *processor_ptr;
             assert(processor.instance_ && Impl::hasBatchedAPI(processor.instance_.get()));
-            NVIMGCODEC_LOG_DEBUG(logger_, processor.id_ + " start");
+            MTIMGCODEC_LOG_DEBUG(logger_, processor.id_ + " start");
             batched_code_stream_descs_.clear();
             batched_image_descs_.clear();
             batched_processed_.clear();
             for (int sample_idx : curr_order_) {
                 auto& sample = samples_[sample_idx];
                 assert(sample_idx == sample.sample_idx);
-                if (sample.processor == processor_ptr && sample.status == NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+                if (sample.processor == processor_ptr && sample.status == MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
                     batched_processed_.push_back(&sample);
                     batched_code_stream_descs_.push_back(sample.code_stream->getCodeStreamDesc());
                     batched_image_descs_.push_back(sample.getImageDesc());
@@ -747,21 +747,21 @@ class ImageGenericCodec
             }
 
             if (batched_code_stream_descs_.empty()) {
-                NVIMGCODEC_LOG_DEBUG(logger_, processor.id_ + ": no samples for this processor. Skip");
+                MTIMGCODEC_LOG_DEBUG(logger_, processor.id_ + ": no samples for this processor. Skip");
                 continue;
             }
 
             auto ret = static_cast<Impl*>(this)->processBatchImpl(processor);
             size_t fallback_count = 0;
             for (auto* sample : batched_processed_) {
-                if (ret && sample->status == NVIMGCODEC_PROCESSING_STATUS_SUCCESS) {
-                    NVIMGCODEC_LOG_DEBUG(logger_, processor.id_ << " set success #" << sample->sample_idx);
+                if (ret && sample->status == MTIMGCODEC_PROCESSING_STATUS_SUCCESS) {
+                    MTIMGCODEC_LOG_DEBUG(logger_, processor.id_ << " set success #" << sample->sample_idx);
                     curr_promise_->set(sample->sample_idx, ProcessingResult::success());
                 } else if (!sample->processor->fallback_) {
-                    NVIMGCODEC_LOG_INFO(logger_, processor.id_ + " set failure #" << sample->sample_idx << " status=" << sample->status);
+                    MTIMGCODEC_LOG_INFO(logger_, processor.id_ + " set failure #" << sample->sample_idx << " status=" << sample->status);
                     curr_promise_->set(sample->sample_idx, ProcessingResult::failure(sample->status));
                 } else {
-                    NVIMGCODEC_LOG_INFO(
+                    MTIMGCODEC_LOG_INFO(
                         logger_, processor.id_ << " failed #" << sample->sample_idx << ". Trying next: " << processor.fallback_->id_);
                     sample->processor = sample->processor->fallback_;
                     auto parallel_process_task = [](int tid, int sample_idx, void* context) -> void {
@@ -777,12 +777,12 @@ class ImageGenericCodec
             if (fallback_count > 0)
                 executor->run(executor->instance, exec_params_.device_id);
 
-            NVIMGCODEC_LOG_DEBUG(logger_, processor.id_ + " DONE");
+            MTIMGCODEC_LOG_DEBUG(logger_, processor.id_ + " DONE");
         }
-        NVIMGCODEC_LOG_TRACE(logger_, "batchProcess DONE");
+        MTIMGCODEC_LOG_TRACE(logger_, "batchProcess DONE");
     }
 
-    static std::unique_ptr<IExecutor> GetExecutor(const nvimgcodecExecutionParams_t* exec_params, ILogger* logger)
+    static std::unique_ptr<IExecutor> GetExecutor(const mtimgcodecExecutionParams_t* exec_params, ILogger* logger)
     {
         if (exec_params->executor)
             return std::make_unique<UserExecutor>(exec_params->executor);
@@ -825,13 +825,13 @@ class ImageGenericCodec
         for (auto* processor : batched_processors_) {
             if (!processor->instance_ || !Impl::hasBatchedAPI(processor->instance_.get()) || !processor->fallback_) {
                 processor->sample_count_hint_ = num_samples_;
-            } else if (processor->backend_params_.load_hint_policy == NVIMGCODEC_LOAD_HINT_POLICY_ADAPTIVE_MINIMIZE_IDLE_TIME) {
+            } else if (processor->backend_params_.load_hint_policy == MTIMGCODEC_LOAD_HINT_POLICY_ADAPTIVE_MINIMIZE_IDLE_TIME) {
                 if (!adaptive_load_update_done) {
                     adaptive_load_param_update();
                     adaptive_load_update_done = true;
                 }
                 auto new_load_hint = std::clamp(processor->backend_params_.load_hint + multiplier * adaptive_delta_, 0.0f, 1.0f);
-                NVIMGCODEC_LOG_INFO(logger_,
+                MTIMGCODEC_LOG_INFO(logger_,
                     processor->id_ << " adjust load hint from " << processor->backend_params_.load_hint << " to " << new_load_hint);
                 processor->backend_params_.load_hint = new_load_hint;
             }
@@ -840,10 +840,10 @@ class ImageGenericCodec
             if (processor->assigned_batch_size_ == 0) {
                 processor->assigned_batch_size_ =
                     selectBatchSize(processor->backend_params_.load_hint, num_samples_, minibatch);
-                NVIMGCODEC_LOG_INFO(
+                MTIMGCODEC_LOG_INFO(
                     logger_, processor->id_ << " selecting max batch size to " << processor->assigned_batch_size_ << " mini_bs=" << minibatch);
             } else {
-                NVIMGCODEC_LOG_INFO(
+                MTIMGCODEC_LOG_INFO(
                     logger_, processor->id_ << " Using previous max batch size of " << processor->assigned_batch_size_);
             }
             processor->sample_count_hint_ = std::min<size_t>(processor->assigned_batch_size_, num_samples_);
@@ -851,4 +851,4 @@ class ImageGenericCodec
     }
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

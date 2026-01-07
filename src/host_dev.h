@@ -17,20 +17,20 @@
 
 #pragma once
 
-#if defined(__CUDACC__)
-#define NVIMGCODEC_HOST_DEV __host__ __device__
+#if defined(__MUSACC__)
+#define MTIMGCODEC_HOST_DEV __host__ __device__
 #else
-#define NVIMGCODEC_HOST_DEV
+#define MTIMGCODEC_HOST_DEV
 #endif
 
-#if defined(__CUDACC__)
-#define NVIMGCODEC_HOST __host__
+#if defined(__MUSACC__)
+#define MTIMGCODEC_HOST __host__
 #else
-#define NVIMGCODEC_HOST
+#define MTIMGCODEC_HOST
 #endif
 
-#if defined(__CUDACC__)
-#define NVIMGCODEC_DEVICE __device__
+#if defined(__MUSACC__)
+#define MTIMGCODEC_DEVICE __device__
 #else
-#define NVIMGCODEC_DEVICE
+#define MTIMGCODEC_DEVICE
 #endif

@@ -32,7 +32,7 @@
 #define MAT_LAYOUT_ROW_MAJOR 1
 #endif
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 template <int rows_, int cols_, typename Element>
 struct mat {
@@ -73,21 +73,21 @@ struct mat {
   constexpr mat(mat &&) = default;
 
   /// @brief Fills the diagonal with a scalar value
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr mat(Element scalar) : m{} {  // NOLINT
     int n = rows < cols ? rows : cols;
     for (int i = 0; i < n; i++)
       m[i][i] = scalar;
   }
 
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr mat(const Element(&values)[rows][cols]) : m{} {  // NOLINT
     MAT_ELEMENT_LOOP(i, j)
       at(i, j) = values[i][j];
   }
 
   template <typename U, int c = cols>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr mat(const vec<rows, U> &v) : m{} {  // NOLINT
     static_assert(c == 1, "Only single-column matrices can be constructed from vectors");
     for (int i = 0; i < rows; i++)
@@ -95,11 +95,11 @@ struct mat {
   }
 
   template <typename U>
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr mat(const mat<rows, cols, U> &rhs) : mat(rhs.template cast<Element>()) {  // NOLINT
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr auto row(int r) const {
   #if MAT_LAYOUT_ROW_MAJOR
     return m[r];
@@ -111,7 +111,7 @@ struct mat {
   #endif
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr auto col(int c) const {
   #if MAT_LAYOUT_ROW_MAJOR
     vec<rows, Element> ret{};
@@ -123,7 +123,7 @@ struct mat {
   #endif
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   void set_col(int c, const col_t &col) {
   #if MAT_LAYOUT_ROW_MAJOR
     for (int i = 0; i < rows; i++)
@@ -133,7 +133,7 @@ struct mat {
   #endif
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   void set_row(int r, const row_t &row) {
   #if MAT_LAYOUT_ROW_MAJOR
     m[r] = row;
@@ -143,7 +143,7 @@ struct mat {
   #endif
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Element &at(int r, int c) {
   #if MAT_LAYOUT_ROW_MAJOR
     return m[r][c];
@@ -151,7 +151,7 @@ struct mat {
     return m[c][r];
   #endif
   }
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr const Element &at(int r, int c) const {
   #if MAT_LAYOUT_ROW_MAJOR
     return m[r][c];
@@ -160,18 +160,18 @@ struct mat {
   #endif
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr Element &operator()(int r, int c) {
     return at(r, c);
   }
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr const Element &operator()(int r, int c) const {
     return at(r, c);
   }
 
   mat &operator=(const mat &) = default;
 
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr mat<cols, rows, Element> T() const {
     mat<cols, rows, Element> retval{};
     MAT_ELEMENT_LOOP(i, j)
@@ -180,7 +180,7 @@ struct mat {
   }
 
   template <typename U>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr mat<rows, cols, U> cast() const {
     mat<rows, cols, U> result{};
     MAT_ELEMENT_LOOP(i, j)
@@ -188,12 +188,12 @@ struct mat {
     return result;
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr mat operator+() const {
     return *this;
   }
 
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr mat operator-() const {
     mat result{};
     MAT_ELEMENT_LOOP(i, j)
@@ -201,7 +201,7 @@ struct mat {
     return result;
   }
 
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr mat operator~() const {
     mat result{};
     MAT_ELEMENT_LOOP(i, j)
@@ -211,7 +211,7 @@ struct mat {
 
 #define DEFINE_ASSIGN_MAT_OP(op)                                    \
   template <typename U>                                             \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                                    \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                                    \
   mat &operator op(const mat<rows, cols, U> &other) {               \
     MAT_STORAGE_LOOP(i)                                             \
       m[i] op other.m[i];                                           \
@@ -220,7 +220,7 @@ struct mat {
 
 #define DEFINE_ASSIGN_MAT_SCALAR_OP(op)                             \
   template <typename U>                                             \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                                    \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                                    \
   std::enable_if_t<is_scalar<U>::value, mat<rows, cols, Element> &> \
   operator op(const U &other) {                                     \
     MAT_STORAGE_LOOP(i)                                             \
@@ -252,7 +252,7 @@ struct mat {
   #undef DEFINE_ASSIGN_MAT_SCALAR_OP
 
   template <int rhs_cols, typename U>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   inline mat &operator*=(const mat<cols, rhs_cols, U> &m) {
     static_assert(rhs_cols == cols && rhs_cols == rows,
                   "Operator *= can only be applied to square matrices");
@@ -261,7 +261,7 @@ struct mat {
   }
 
   template <typename U, int rhs_cols>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr auto operator*(const mat<cols, rhs_cols, U> &rhs) const {
     using R = promote_vec_t<Element, U>;
     mat<rows, rhs_cols, R> result{};
@@ -282,7 +282,7 @@ struct mat {
   }
 
   template <typename U>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr auto operator*(const vec<cols, U> &v) const {
     using R = promote_vec_t<Element, U>;
   #if MAT_LAYOUT_ROW_MAJOR
@@ -305,25 +305,25 @@ struct mat {
   /**
    * @brief Creates a matrix with given value assigned on it's main diagonal
    */
-  NVIMGCODEC_HOST_DEV static constexpr mat diag(Element scalar) {
+  MTIMGCODEC_HOST_DEV static constexpr mat diag(Element scalar) {
     return mat(scalar);
   }
 
   /**
-   * @return nvimgcodec::mat with ones on the main diagonal and zeros elsewhere
+   * @return mtimgcodec::mat with ones on the main diagonal and zeros elsewhere
    */
-  NVIMGCODEC_HOST_DEV static constexpr mat eye() {
+  MTIMGCODEC_HOST_DEV static constexpr mat eye() {
     return diag(1);
   }
 
 
-  NVIMGCODEC_HOST_DEV static constexpr mat identity() {
+  MTIMGCODEC_HOST_DEV static constexpr mat identity() {
     return diag(1);
   }
 };
 
 template <int rows, int cols, typename T, typename U>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr bool operator==(const mat<rows, cols, T> &a, const mat<rows, cols, U> &b) {
   MAT_ELEMENT_LOOP(i, j)
     if (a(i, j) != b(i, j))
@@ -332,13 +332,13 @@ constexpr bool operator==(const mat<rows, cols, T> &a, const mat<rows, cols, U> 
 }
 
 template <int rows, int cols, typename T, typename U>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr bool operator!=(const mat<rows, cols, T> &a, const mat<rows, cols, U> &b) {
   return !(a == b);
 }
 
 template <int rows, int cols, int in_rows, int in_cols, typename Element>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr auto sub(const mat<in_rows, in_cols, Element> &m, int r = 0, int c = 0) {
   mat<rows, cols, Element> result{};
   MAT_ELEMENT_LOOP(i, j)
@@ -348,7 +348,7 @@ constexpr auto sub(const mat<in_rows, in_cols, Element> &m, int r = 0, int c = 0
 
 #define DEFINE_ELEMENTWISE_MAT_MAT_BINOP(op)                  \
   template <int rows, int cols, typename T1, typename T2>     \
-  NVIMGCODEC_HOST_DEV                                               \
+  MTIMGCODEC_HOST_DEV                                               \
   constexpr auto operator op(const mat<rows, cols, T1> &a,    \
                              const mat<rows, cols, T2> &b) {  \
     using R = promote_vec_t<T1, T2>;                          \
@@ -361,7 +361,7 @@ constexpr auto sub(const mat<in_rows, in_cols, Element> &m, int r = 0, int c = 0
 #define DEFINE_ELEMENTWISE_RHS_BINOP(op)                                \
   template <int rows, int cols, typename T1, typename T2,               \
             typename R = promote_vec_scalar_t<T1, T2>>                  \
-  NVIMGCODEC_HOST_DEV                                                         \
+  MTIMGCODEC_HOST_DEV                                                         \
   constexpr std::enable_if_t<is_scalar<T2>::value, mat<rows, cols, R>>  \
     operator op(const mat<rows, cols, T1> &a, const T2 &b) {            \
     mat<rows, cols, R> result{};                                        \
@@ -373,7 +373,7 @@ constexpr auto sub(const mat<in_rows, in_cols, Element> &m, int r = 0, int c = 0
 #define DEFINE_ELEMENTWISE_LHS_BINOP(op)                                \
   template <int rows, int cols, typename T1, typename T2,               \
             typename R = promote_vec_scalar_t<T2, T1>>                  \
-  NVIMGCODEC_HOST_DEV                                                         \
+  MTIMGCODEC_HOST_DEV                                                         \
   constexpr std::enable_if_t<is_scalar<T1>::value, mat<rows, cols, R>>  \
   operator op(const T1 &a, const mat<rows, cols, T2> &b) {              \
     mat<rows, cols, R> result{};                                        \
@@ -440,7 +440,7 @@ DEFINE_MAT_ALIASES(4, 3)
 DEFINE_MAT_ALIASES(4, 4)
 
 template <typename T, int rows, int c1, int c2>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr mat<rows, c1+c2, T> cat_cols(const mat<rows, c1, T> &a, const mat<rows, c2, T> &b) {
   mat<rows, c1+c2, T> ret{};
 #if MAT_LAYOUT_ROW_MAJOR
@@ -456,7 +456,7 @@ constexpr mat<rows, c1+c2, T> cat_cols(const mat<rows, c1, T> &a, const mat<rows
 }
 
 template <typename T, int rows, int cols>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr mat<rows, cols+1> cat_cols(const mat<rows, cols, T> &a, const vec<rows, T> &v) {
   mat<rows, cols+1, T> ret{};
 #if MAT_LAYOUT_ROW_MAJOR
@@ -471,7 +471,7 @@ constexpr mat<rows, cols+1> cat_cols(const mat<rows, cols, T> &a, const vec<rows
 }
 
 template <typename T, int rows, int cols>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr mat<rows, cols+1> cat_cols(const vec<rows, T> &v, const mat<rows, cols, T> &a) {
   mat<rows, cols+1, T> ret{};
 #if MAT_LAYOUT_ROW_MAJOR
@@ -486,7 +486,7 @@ constexpr mat<rows, cols+1> cat_cols(const vec<rows, T> &v, const mat<rows, cols
 }
 
 template <typename T, int rows>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr mat<rows, 2> cat_cols(const vec<rows, T> &a, const vec<rows, T> &b) {
   mat<rows, 2, T> ret{};
 #if MAT_LAYOUT_ROW_MAJOR
@@ -500,7 +500,7 @@ constexpr mat<rows, 2> cat_cols(const vec<rows, T> &a, const vec<rows, T> &b) {
 }
 
 template <int r1, int r2, int cols, typename T>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 constexpr mat<r1+r2, cols, T> cat_rows(const mat<r1, cols, T> &a, const mat<r2, cols, T> &b) {
   mat<r1+r2, cols, T> ret{};
 #if MAT_LAYOUT_ROW_MAJOR
@@ -517,7 +517,7 @@ constexpr mat<r1+r2, cols, T> cat_rows(const mat<r1, cols, T> &a, const mat<r2, 
 
 
 template <int rows, int cols, typename T>
-std::ostream &operator<<(std::ostream &os, const nvimgcodec::mat<rows, cols, T> &m) {
+std::ostream &operator<<(std::ostream &os, const mtimgcodec::mat<rows, cols, T> &m) {
   constexpr size_t max_len = 32;
   char buf[rows][cols][max_len];  // NOLINT(runtime/arrays)
   int col_widths[cols];           // NOLINT(runtime/arrays)
@@ -551,7 +551,7 @@ std::ostream &operator<<(std::ostream &os, const nvimgcodec::mat<rows, cols, T> 
  * If B is an identity matrix it is transformed into the inverse of A.
  */
 template <int N, int M, typename T>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 inline void solve_gauss(mat<N, N, T> &A, mat<N, M, T> &B) {
   for (int v = 0; v < N; v++) {
     T max = std::abs(A(v, v));
@@ -564,7 +564,7 @@ inline void solve_gauss(mat<N, N, T> &A, mat<N, M, T> &B) {
       }
     }
     if (!max) {
-      #ifdef __CUDA_ARCH__
+      #ifdef __MUSA_ARCH__
         continue;
       #else
         throw std::range_error("Cannot solve the system with a singular matrix.");
@@ -585,7 +585,7 @@ inline void solve_gauss(mat<N, N, T> &A, mat<N, M, T> &B) {
     for (int i = 0; i < N; i++) {
        if (i == v)
         continue;
-#ifndef __CUDA_ARCH__
+#ifndef __MUSA_ARCH__
       using std::fma;
 #endif
       T c = -A(i, v);
@@ -599,7 +599,7 @@ inline void solve_gauss(mat<N, N, T> &A, mat<N, M, T> &B) {
 }
 
 template <int n, typename T, typename U = decltype(1.0f + T())>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 inline mat<n, n, U> inverse(mat<n, n, T> A) {
   mat<n, n, U> O = 1;
   if (std::is_floating_point<T>::value) {
@@ -612,11 +612,11 @@ inline mat<n, n, U> inverse(mat<n, n, T> A) {
 }
 
 template<typename T, typename U = decltype(1.0f + T())>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 inline mat<2, 2, U> inverse(mat<2, 2, T> A) {
   auto det = A(0, 0) * A(1, 1) - A(0, 1) * A(1, 0);
   if (!det) {
-    #ifdef __CUDA_ARCH__
+    #ifdef __MUSA_ARCH__
       return 1;
     #else
       throw std::range_error("Cannot calculate the inverse of a singular matrix.");
@@ -625,4 +625,4 @@ inline mat<2, 2, U> inverse(mat<2, 2, T> A) {
   return mat<2, 2, U>({{A(1, 1), -A(0, 1)}, {-A(1, 0), A(0, 0)}}) / det;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

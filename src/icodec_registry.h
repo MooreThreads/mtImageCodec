@@ -17,12 +17,12 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <map>
 #include <memory>
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class ICodec;
 class IImageParser;
@@ -33,9 +33,9 @@ class ICodecRegistry
     virtual ~ICodecRegistry() = default;
     virtual void registerCodec(std::unique_ptr<ICodec> codec) = 0;
     virtual std::unique_ptr<IImageParser> getParser(
-        nvimgcodecCodeStreamDesc_t* code_stream) const = 0;
+        mtimgcodecCodeStreamDesc_t* code_stream) const = 0;
     virtual ICodec* getCodecByName(const char* name) = 0;
     virtual size_t getCodecsCount() const = 0;
     virtual ICodec* getCodecByIndex(size_t i) = 0;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -21,7 +21,7 @@
 #include <vector>
 #include <memory>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
@@ -29,7 +29,7 @@
 
 #include "dlpack_utils.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -37,13 +37,13 @@ using namespace py::literals;
 class Image
 {
   public:
-    Image(nvimgcodecInstance_t instance, nvimgcodecImageInfo_t* image_info);
-    Image(nvimgcodecInstance_t instance, PyObject* o, intptr_t cuda_stream);
+    Image(mtimgcodecInstance_t instance, mtimgcodecImageInfo_t* image_info);
+    Image(mtimgcodecInstance_t instance, PyObject* o, intptr_t cuda_stream);
 
     int getWidth() const;
     int getHeight() const;
     int getNdim() const;
-    nvimgcodecImageBufferKind_t getBufferKind() const;
+    mtimgcodecImageBufferKind_t getBufferKind() const;
 
     py::dict array_interface() const;
     py::dict cuda_interface() const;
@@ -57,24 +57,24 @@ class Image
     const py::tuple getDlpackDevice() const;
 
     py::object cpu();
-    py::object cuda(bool synchronize);
+    py::object musa(bool synchronize);
 
-    nvimgcodecImage_t getNvImgCdcsImage() const;
+    mtimgcodecImage_t getMtImgCdcsImage() const;
     static void exportToPython(py::module& m);
 
   private:
-    void initImageInfoFromDLPack(nvimgcodecImageInfo_t* image_info, py::capsule cap);
-    void initImageInfoFromInterfaceDict(const py::dict& d, nvimgcodecImageInfo_t* image_info);
+    void initImageInfoFromDLPack(mtimgcodecImageInfo_t* image_info, py::capsule cap);
+    void initImageInfoFromInterfaceDict(const py::dict& d, mtimgcodecImageInfo_t* image_info);
     void initInterfaceDictFromImageInfo(py::dict* d) const;
 
-    void initBuffer(nvimgcodecImageInfo_t* image_info);
-    void initDeviceBuffer(nvimgcodecImageInfo_t* image_info);
-    void initHostBuffer(nvimgcodecImageInfo_t* image_info);
+    void initBuffer(mtimgcodecImageInfo_t* image_info);
+    void initDeviceBuffer(mtimgcodecImageInfo_t* image_info);
+    void initHostBuffer(mtimgcodecImageInfo_t* image_info);
 
-    nvimgcodecInstance_t instance_;
+    mtimgcodecInstance_t instance_;
     std::shared_ptr<unsigned char> img_buffer_;
-    std::shared_ptr<std::remove_pointer<nvimgcodecImage_t>::type> image_;
+    std::shared_ptr<std::remove_pointer<mtimgcodecImage_t>::type> image_;
     std::shared_ptr<DLPackTensor> dlpack_tensor_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

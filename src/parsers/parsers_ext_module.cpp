@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "imgproc/exception.h"
 #include "log_ext.h"
 #include "parsers/bmp.h"
@@ -26,12 +26,12 @@
 #include "parsers/tiff.h"
 #include "parsers/webp.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class ParsersExtension
 {
   public:
-    explicit ParsersExtension(const nvimgcodecFrameworkDesc_t* framework)
+    explicit ParsersExtension(const mtimgcodecFrameworkDesc_t* framework)
         : framework_(framework)
         , bmp_parser_plugin_(framework)
         , jpeg_parser_plugin_(framework)
@@ -41,13 +41,13 @@ class ParsersExtension
         , tiff_parser_plugin_(framework)
         , webp_parser_plugin_(framework)
     {
-        framework->registerParser(framework->instance, bmp_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
-        framework->registerParser(framework->instance, jpeg_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
-        framework->registerParser(framework->instance, jpeg2k_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
-        framework->registerParser(framework->instance, png_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
-        framework->registerParser(framework->instance, pnm_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
-        framework->registerParser(framework->instance, tiff_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
-        framework->registerParser(framework->instance, webp_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, bmp_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, jpeg_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, jpeg2k_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, png_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, pnm_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, tiff_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, webp_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
     }
     ~ParsersExtension() {
         framework_->unregisterParser(framework_->instance, bmp_parser_plugin_.getParserDesc());
@@ -59,34 +59,34 @@ class ParsersExtension
         framework_->unregisterParser(framework_->instance, webp_parser_plugin_.getParserDesc());
     }
 
-    static nvimgcodecStatus_t parsers_extension_create(void* instance, nvimgcodecExtension_t* extension, const nvimgcodecFrameworkDesc_t* framework)
+    static mtimgcodecStatus_t parsers_extension_create(void* instance, mtimgcodecExtension_t* extension, const mtimgcodecFrameworkDesc_t* framework)
     {
         try {
             CHECK_NULL(framework)
-            NVIMGCODEC_LOG_TRACE(framework, "nvimgcodec_builtin_parsers", "parsers_extension_create");
+            MTIMGCODEC_LOG_TRACE(framework, "mtimgcodec_builtin_parsers", "parsers_extension_create");
             CHECK_NULL(extension)
-            *extension = reinterpret_cast<nvimgcodecExtension_t>(new ParsersExtension(framework));
+            *extension = reinterpret_cast<mtimgcodecExtension_t>(new ParsersExtension(framework));
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
-    static nvimgcodecStatus_t parsers_extension_destroy(nvimgcodecExtension_t extension)
+    static mtimgcodecStatus_t parsers_extension_destroy(mtimgcodecExtension_t extension)
     {
         try {
             CHECK_NULL(extension)
-            auto ext_handle = reinterpret_cast<nvimgcodec::ParsersExtension*>(extension);
-            NVIMGCODEC_LOG_TRACE(ext_handle->framework_, "nvimgcodec_builtin_parsers", "parsers_extension_destroy");
+            auto ext_handle = reinterpret_cast<mtimgcodec::ParsersExtension*>(extension);
+            MTIMGCODEC_LOG_TRACE(ext_handle->framework_, "mtimgcodec_builtin_parsers", "parsers_extension_destroy");
             delete ext_handle;
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
   private:
-    const nvimgcodecFrameworkDesc_t* framework_;
+    const mtimgcodecFrameworkDesc_t* framework_;
     BMPParserPlugin bmp_parser_plugin_;
     JPEGParserPlugin jpeg_parser_plugin_;
     JPEG2KParserPlugin jpeg2k_parser_plugin_;
@@ -97,33 +97,33 @@ class ParsersExtension
 };
 
 // clang-format off
-nvimgcodecExtensionDesc_t parsers_extension = {
-    NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
-    sizeof(nvimgcodecExtensionDesc_t),
+mtimgcodecExtensionDesc_t parsers_extension = {
+    MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
+    sizeof(mtimgcodecExtensionDesc_t),
     NULL,
 
     NULL,
-    "nvimgcodec_builtin_parsers",
-    NVIMGCODEC_VER,
-    NVIMGCODEC_EXT_API_VER, 
+    "mtimgcodec_builtin_parsers",
+    MTIMGCODEC_VER,
+    MTIMGCODEC_EXT_API_VER, 
 
     ParsersExtension::parsers_extension_create,
     ParsersExtension::parsers_extension_destroy
 };
 // clang-format on
 
-nvimgcodecStatus_t get_parsers_extension_desc(nvimgcodecExtensionDesc_t* ext_desc)
+mtimgcodecStatus_t get_parsers_extension_desc(mtimgcodecExtensionDesc_t* ext_desc)
 {
     if (ext_desc == nullptr) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
-    if (ext_desc->struct_type != NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+    if (ext_desc->struct_type != MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
     *ext_desc = parsers_extension;
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

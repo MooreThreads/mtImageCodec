@@ -24,7 +24,7 @@
 #include "../src/processing_results.h"
 #include "../src/thread_pool.h"
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 TEST(FutureProcessingResultsTest, WaitNew)
 {
@@ -82,4 +82,4 @@ TEST(FutureProcessingResultsTest, Benchmark)
     std::cout << time.count() / num_iter << " us/iter" << std::endl;
 }
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

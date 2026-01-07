@@ -27,27 +27,27 @@
 #include "error_handling.h"
 #include "type_utils.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-Image::Image(nvimgcodecInstance_t instance, nvimgcodecImageInfo_t* image_info)
+Image::Image(mtimgcodecInstance_t instance, mtimgcodecImageInfo_t* image_info)
     : instance_(instance)
 {
     py::gil_scoped_release release;
     initBuffer(image_info);
 
-    nvimgcodecImage_t image;
-    CHECK_NVIMGCODEC(nvimgcodecImageCreate(instance, &image, image_info));
-    image_ = std::shared_ptr<std::remove_pointer<nvimgcodecImage_t>::type>(
-        image, [](nvimgcodecImage_t image) { nvimgcodecImageDestroy(image); });
+    mtimgcodecImage_t image;
+    CHECK_MTIMGCODEC(mtimgcodecImageCreate(instance, &image, image_info));
+    image_ = std::shared_ptr<std::remove_pointer<mtimgcodecImage_t>::type>(
+        image, [](mtimgcodecImage_t image) { mtimgcodecImageDestroy(image); });
     dlpack_tensor_ = std::make_shared<DLPackTensor>(*image_info, img_buffer_);
 }
 
-void Image::initBuffer(nvimgcodecImageInfo_t* image_info)
+void Image::initBuffer(mtimgcodecImageInfo_t* image_info)
 {
     if (image_info->buffer == nullptr) {
-        if (image_info->buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
+        if (image_info->buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
             initDeviceBuffer(image_info);
-        } else if (image_info->buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
+        } else if (image_info->buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
             initHostBuffer(image_info);
         } else {
             throw std::runtime_error("Unsupported buffer type.");
@@ -55,39 +55,39 @@ void Image::initBuffer(nvimgcodecImageInfo_t* image_info)
     }
 }
 
-void Image::initDeviceBuffer(nvimgcodecImageInfo_t* image_info)
+void Image::initDeviceBuffer(mtimgcodecImageInfo_t* image_info)
 {
     unsigned char* buffer;
     bool use_async_mem_ops = can_use_async_mem_ops(image_info->cuda_stream);
 
     if (use_async_mem_ops) {
-        CHECK_CUDA(cudaMallocAsync((void**)&buffer, image_info->buffer_size, image_info->cuda_stream));
+        CHECK_CUDA(musaMallocAsync((void**)&buffer, image_info->buffer_size, image_info->cuda_stream));
     } else {
         DeviceGuard device_guard(get_stream_device_id(image_info->cuda_stream));
-        CHECK_CUDA(cudaMalloc((void**)&buffer, image_info->buffer_size));
+        CHECK_CUDA(musaMalloc((void**)&buffer, image_info->buffer_size));
     }
 
     auto cuda_stream = image_info->cuda_stream;
     img_buffer_ = std::shared_ptr<unsigned char>(buffer, [cuda_stream, use_async_mem_ops](unsigned char* buffer) {
         if (use_async_mem_ops) {
-            cudaFreeAsync(buffer, cuda_stream);
+            musaFree(buffer);
         } else {
             DeviceGuard device_guard(get_stream_device_id(cuda_stream));
-            cudaFree(buffer);
+            musaFree(buffer);
         }
     });
     image_info->buffer = buffer;
 }
 
-void Image::initHostBuffer(nvimgcodecImageInfo_t* image_info)
+void Image::initHostBuffer(mtimgcodecImageInfo_t* image_info)
 {
     unsigned char* buffer;
-    CHECK_CUDA(cudaMallocHost((void**)&buffer, image_info->buffer_size));
-    img_buffer_ = std::shared_ptr<unsigned char>(buffer, [](unsigned char* buffer) { cudaFreeHost(buffer); });
+    CHECK_CUDA(musaMallocHost((void**)&buffer, image_info->buffer_size));
+    img_buffer_ = std::shared_ptr<unsigned char>(buffer, [](unsigned char* buffer) { musaFreeHost(buffer); });
     image_info->buffer = buffer;
 }
 
-void Image::initImageInfoFromDLPack(nvimgcodecImageInfo_t* image_info, py::capsule cap)
+void Image::initImageInfoFromDLPack(mtimgcodecImageInfo_t* image_info, py::capsule cap)
 {
     if (auto* tensor = static_cast<DLManagedTensor*>(cap.get_pointer())) {
         check_cuda_buffer(tensor->dl_tensor.data);
@@ -100,7 +100,7 @@ void Image::initImageInfoFromDLPack(nvimgcodecImageInfo_t* image_info, py::capsu
     }
 }
 
-void Image::initImageInfoFromInterfaceDict(const py::dict& iface, nvimgcodecImageInfo_t* image_info)
+void Image::initImageInfoFromInterfaceDict(const py::dict& iface, mtimgcodecImageInfo_t* image_info)
 {
     std::vector<long> vshape;
     py::tuple shape = iface["shape"].cast<py::tuple>();
@@ -149,9 +149,9 @@ void Image::initImageInfoFromInterfaceDict(const py::dict& iface, nvimgcodecImag
 
     int bytes_per_element = sample_type_to_bytes_per_element(sample_type);
 
-    image_info->color_spec = NVIMGCODEC_COLORSPEC_SRGB;
-    image_info->sample_format = is_interleaved ? NVIMGCODEC_SAMPLEFORMAT_I_RGB : NVIMGCODEC_SAMPLEFORMAT_P_RGB;
-    image_info->chroma_subsampling = NVIMGCODEC_SAMPLING_444;
+    image_info->color_spec = MTIMGCODEC_COLORSPEC_SRGB;
+    image_info->sample_format = is_interleaved ? MTIMGCODEC_SAMPLEFORMAT_I_RGB : MTIMGCODEC_SAMPLEFORMAT_P_RGB;
+    image_info->chroma_subsampling = MTIMGCODEC_SAMPLING_444;
 
     int pitch_in_bytes = vstrides.size() > 1 ? (is_interleaved ? vstrides[0] : vstrides[1])
                                              : image_info->plane_info[0].width * image_info->plane_info[0].num_channels * bytes_per_element;
@@ -170,15 +170,15 @@ void Image::initImageInfoFromInterfaceDict(const py::dict& iface, nvimgcodecImag
     image_info->buffer_size = buffer_size;
 }
 
-Image::Image(nvimgcodecInstance_t instance, PyObject* o, intptr_t cuda_stream)
+Image::Image(mtimgcodecInstance_t instance, PyObject* o, intptr_t cuda_stream)
     : instance_(instance)
 {
     if (!o) {
         throw std::runtime_error("Object cannot be None");
     }
     py::object tmp = py::reinterpret_borrow<py::object>(o);
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    image_info.cuda_stream = reinterpret_cast<cudaStream_t>(cuda_stream);
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    image_info.cuda_stream = reinterpret_cast<musaStream_t>(cuda_stream);
     if (py::isinstance<py::capsule>(tmp)) {
         py::capsule cap = tmp.cast<py::capsule>();
         initImageInfoFromDLPack(&image_info, cap);
@@ -201,11 +201,11 @@ Image::Image(nvimgcodecInstance_t instance, PyObject* o, intptr_t cuda_stream)
             if (*stream == 0) {
                 throw std::runtime_error("Invalid for stream to be 0");
             } else {
-                image_info.cuda_stream = reinterpret_cast<cudaStream_t>(*stream);
+                image_info.cuda_stream = reinterpret_cast<musaStream_t>(*stream);
             }
         }
         check_cuda_buffer(image_info.buffer);
-        image_info.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
+        image_info.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
         dlpack_tensor_ = std::make_shared<DLPackTensor>(image_info, img_buffer_);
     } else if (hasattr(tmp, "__array_interface__")) {
         py::dict iface = tmp.attr("__array_interface__").cast<py::dict>();
@@ -220,15 +220,15 @@ Image::Image(nvimgcodecInstance_t instance, PyObject* o, intptr_t cuda_stream)
         }
 
         initImageInfoFromInterfaceDict(iface, &image_info);
-        image_info.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
+        image_info.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
         dlpack_tensor_ = std::make_shared<DLPackTensor>(image_info, img_buffer_);
     } else if (hasattr(tmp, "__dlpack__")) {
         // Quickly check if we support the device
         if (hasattr(tmp, "__dlpack_device__")) {
             py::tuple dlpack_device = tmp.attr("__dlpack_device__")().cast<py::tuple>();
             auto dev_type = static_cast<DLDeviceType>(dlpack_device[0].cast<int>());
-            if (!is_cuda_accessible(dev_type)) {
-                throw std::runtime_error("Unsupported device in DLTensor. Only CUDA-accessible memory buffers can be wrapped");
+            if (!is_musa_accessible(dev_type)) {
+                throw std::runtime_error("Unsupported device in DLTensor. Only MUSA-accessible memory buffers can be wrapped");
             }
         }
         py::object py_cuda_stream = cuda_stream ? py::int_((intptr_t)(cuda_stream)) : py::int_(1);
@@ -239,18 +239,18 @@ Image::Image(nvimgcodecInstance_t instance, PyObject* o, intptr_t cuda_stream)
     }
 
     py::gil_scoped_release release;
-    nvimgcodecImage_t image;
-    CHECK_NVIMGCODEC(nvimgcodecImageCreate(instance, &image, &image_info));
-    image_ = std::shared_ptr<std::remove_pointer<nvimgcodecImage_t>::type>(
-        image, [](nvimgcodecImage_t image) { nvimgcodecImageDestroy(image); });
+    mtimgcodecImage_t image;
+    CHECK_MTIMGCODEC(mtimgcodecImageCreate(instance, &image, &image_info));
+    image_ = std::shared_ptr<std::remove_pointer<mtimgcodecImage_t>::type>(
+        image, [](mtimgcodecImage_t image) { mtimgcodecImageDestroy(image); });
 }
 
 void Image::initInterfaceDictFromImageInfo(py::dict* d) const
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
     std::string format = format_str_from_type(image_info.plane_info[0].sample_type);
     bool is_interleaved = is_sample_format_interleaved(image_info.sample_format) || image_info.num_planes == 1;
@@ -266,15 +266,15 @@ void Image::initInterfaceDictFromImageInfo(py::dict* d) const
 int Image::getWidth() const
 {
     py::gil_scoped_release release;
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     return image_info.plane_info[0].width;
 }
 int Image::getHeight() const
 {
     py::gil_scoped_release release;
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-    nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+    mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     return image_info.plane_info[0].height;
 }
 
@@ -300,10 +300,10 @@ py::dict Image::cuda_interface() const
     py::dict cuda_array_interface;
     try {
         initInterfaceDictFromImageInfo(&cuda_array_interface);
-        nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+        mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
         {
             py::gil_scoped_release release;
-            nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+            mtimgcodecImageGetImageInfo(image_.get(), &image_info);
         }
         py::object stream = image_info.cuda_stream ? py::int_((intptr_t)(image_info.cuda_stream)) : py::int_(1);
         cuda_array_interface["stream"] = stream;
@@ -315,10 +315,10 @@ py::dict Image::cuda_interface() const
 
 py::tuple Image::shape() const
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
     bool is_interleaved = is_sample_format_interleaved(image_info.sample_format) || image_info.num_planes == 1;
     py::tuple shape_tuple =
@@ -330,10 +330,10 @@ py::tuple Image::shape() const
 
 py::tuple Image::strides() const
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
     int bytes_per_element = sample_type_to_bytes_per_element(image_info.plane_info[0].sample_type);
     bool is_interleaved = is_sample_format_interleaved(image_info.sample_format) || image_info.num_planes == 1;
@@ -346,10 +346,10 @@ py::tuple Image::strides() const
 
 py::object Image::dtype() const
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
     std::string format = format_str_from_type(image_info.plane_info[0].sample_type);
     return py::dtype(format);
@@ -357,35 +357,35 @@ py::object Image::dtype() const
 
 int Image::precision() const
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
     return image_info.plane_info[0].precision;
 }
 
-nvimgcodecImageBufferKind_t Image::getBufferKind() const
+mtimgcodecImageBufferKind_t Image::getBufferKind() const
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
     return image_info.buffer_kind;
 }
 
-nvimgcodecImage_t Image::getNvImgCdcsImage() const
+mtimgcodecImage_t Image::getMtImgCdcsImage() const
 {
     return image_.get();
 }
 
 py::capsule Image::dlpack(py::object stream_obj) const
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
     std::optional<intptr_t> stream = stream_obj.cast<std::optional<intptr_t>>();
     intptr_t consumer_stream = stream.has_value() ? *stream : 0;
@@ -407,52 +407,52 @@ const py::tuple Image::getDlpackDevice() const
 
 py::object Image::cpu()
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
-    if (image_info.buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
-        nvimgcodecImageInfo_t cpu_image_info(image_info);
-        cpu_image_info.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
+    if (image_info.buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
+        mtimgcodecImageInfo_t cpu_image_info(image_info);
+        cpu_image_info.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
         cpu_image_info.buffer = nullptr;
 
         auto image = new Image(instance_, &cpu_image_info);
         {
             py::gil_scoped_release release;
-            CHECK_CUDA(cudaMemcpyAsync(
-                cpu_image_info.buffer, image_info.buffer, image_info.buffer_size, cudaMemcpyDeviceToHost, image_info.cuda_stream));
-            CHECK_CUDA(cudaStreamSynchronize(image_info.cuda_stream));
+            CHECK_CUDA(musaMemcpyAsync(
+                cpu_image_info.buffer, image_info.buffer, image_info.buffer_size, musaMemcpyDeviceToHost, image_info.cuda_stream));
+            CHECK_CUDA(musaStreamSynchronize(image_info.cuda_stream));
         }
         return py::cast(image,  py::return_value_policy::take_ownership);
-    } else if (image_info.buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
+    } else if (image_info.buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
         return py::cast(this);
     } else {
         return py::none();
     }
 }
 
-py::object Image::cuda(bool synchronize)
+py::object Image::musa(bool synchronize)
 {
-    nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+    mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
     {
         py::gil_scoped_release release;
-        nvimgcodecImageGetImageInfo(image_.get(), &image_info);
+        mtimgcodecImageGetImageInfo(image_.get(), &image_info);
     }
-    if (image_info.buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
-        nvimgcodecImageInfo_t cuda_image_info(image_info);
-        cuda_image_info.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
+    if (image_info.buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST) {
+        mtimgcodecImageInfo_t cuda_image_info(image_info);
+        cuda_image_info.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE;
         cuda_image_info.buffer = nullptr;
         auto image = new Image(instance_, &cuda_image_info);
         {
             py::gil_scoped_release release;
-            CHECK_CUDA(cudaMemcpyAsync(
-                cuda_image_info.buffer, image_info.buffer, image_info.buffer_size, cudaMemcpyHostToDevice, cuda_image_info.cuda_stream));
+            CHECK_CUDA(musaMemcpyAsync(
+                cuda_image_info.buffer, image_info.buffer, image_info.buffer_size, musaMemcpyHostToDevice, cuda_image_info.cuda_stream));
             if (synchronize)
-                CHECK_CUDA(cudaStreamSynchronize(cuda_image_info.cuda_stream));
+                CHECK_CUDA(musaStreamSynchronize(cuda_image_info.cuda_stream));
         }
         return py::cast(image,  py::return_value_policy::take_ownership);
-    } else if (image_info.buffer_kind == NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
+    } else if (image_info.buffer_kind == MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE) {
         return py::cast(this);
     } else {
         return py::none();
@@ -471,12 +471,12 @@ void Image::exportToPython(py::module& m)
         .def_property_readonly("__array_interface__", &Image::array_interface,
             R"pbdoc(
             The array interchange interface compatible with Numba v0.39.0 or later (see 
-            `CUDA Array Interface <https://numba.readthedocs.io/en/stable/cuda/cuda_array_interface.html>`_ for details)
+            `CUDA Array Interface <https://numba.readthedocs.io/en/stable/musa/cuda_array_interface.html>`_ for details)
             )pbdoc")
         .def_property_readonly("__cuda_array_interface__", &Image::cuda_interface,
             R"pbdoc(
             The CUDA array interchange interface compatible with Numba v0.39.0 or later (see 
-            `CUDA Array Interface <https://numba.readthedocs.io/en/stable/cuda/cuda_array_interface.html>`_ for details)
+            `CUDA Array Interface <https://numba.readthedocs.io/en/stable/musa/cuda_array_interface.html>`_ for details)
             )pbdoc")
         .def_property_readonly("shape", &Image::shape,
             R"pbdoc(
@@ -517,7 +517,7 @@ void Image::exportToPython(py::module& m)
             Export the image with zero-copy conversion to a DLPack tensor. 
             
             Args:
-                cuda_stream: An optional cudaStream_t represented as a Python integer, 
+                cuda_stream: An optional musaStream_t represented as a Python integer, 
                 upon which synchronization must take place in created Image.
 
             Returns:
@@ -532,7 +532,7 @@ void Image::exportToPython(py::module& m)
             Returns:
                 Image object with content in CPU memory or None if copy could not be done.
             )pbdoc")
-        .def("cuda", &Image::cuda,
+        .def("musa", &Image::musa,
             R"pbdoc(
             Returns a copy of this image in device memory. If this image is already in device memory, 
             than no copy is performed and the original object is returned.  
@@ -540,7 +540,7 @@ void Image::exportToPython(py::module& m)
             Args:
                 synchronize: If True (by default) it blocks and waits for copy from host to device to be finished, 
                              else no synchronization is executed and further synchronization needs to be done using
-                             cuda stream provided by e.g. \_\_cuda_array_interface\_\_. 
+                             musa stream provided by e.g. \_\_cuda_array_interface\_\_. 
 
             Returns:
                 Image object with content in device memory or None if copy could not be done.
@@ -550,4 +550,4 @@ void Image::exportToPython(py::module& m)
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

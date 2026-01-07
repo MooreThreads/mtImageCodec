@@ -20,21 +20,21 @@
 #include <gmock/gmock.h>
 #include "../src/ilogger.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class MockLogger : public ILogger
 {
   public:
     MOCK_METHOD(void, log,
-        (const nvimgcodecDebugMessageSeverity_t message_severity, const nvimgcodecDebugMessageCategory_t message_type,
+        (const mtimgcodecDebugMessageSeverity_t message_severity, const mtimgcodecDebugMessageCategory_t message_type,
             const std::string& message),
         (override));
     MOCK_METHOD(void, log,
-        (const nvimgcodecDebugMessageSeverity_t message_severity, const nvimgcodecDebugMessageCategory_t message_type,
-            const nvimgcodecDebugMessageData_t* data),
+        (const mtimgcodecDebugMessageSeverity_t message_severity, const mtimgcodecDebugMessageCategory_t message_type,
+            const mtimgcodecDebugMessageData_t* data),
         (override));
     MOCK_METHOD(void, registerDebugMessenger, (IDebugMessenger * messenger), (override));
     MOCK_METHOD(void, unregisterDebugMessenger, (IDebugMessenger * messenger), (override));
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

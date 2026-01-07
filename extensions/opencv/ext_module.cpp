@@ -15,10 +15,10 @@
  * limitations under the License.
  */
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "opencv_ext.h"
 
-nvimgcodecStatus_t nvimgcodecExtensionModuleEntry(nvimgcodecExtensionDesc_t* ext_desc)
+mtimgcodecStatus_t mtimgcodecExtensionModuleEntry(mtimgcodecExtensionDesc_t* ext_desc)
 {
     return get_opencv_extension_desc(ext_desc);
 }

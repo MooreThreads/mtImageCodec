@@ -21,9 +21,9 @@
 #include "image.h"
 #include "image_decoder.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-ImageDecoderFactory::ImageDecoderFactory(const nvimgcodecDecoderDesc_t* desc)
+ImageDecoderFactory::ImageDecoderFactory(const mtimgcodecDecoderDesc_t* desc)
     : decoder_desc_(desc)
 {
 }
@@ -38,15 +38,15 @@ std::string ImageDecoderFactory::getCodecName() const
     return decoder_desc_->codec;
 }
 
-nvimgcodecBackendKind_t ImageDecoderFactory::getBackendKind() const
+mtimgcodecBackendKind_t ImageDecoderFactory::getBackendKind() const
 {
     return decoder_desc_->backend_kind;
 }
 
 std::unique_ptr<IImageDecoder> ImageDecoderFactory::createDecoder(
-    const nvimgcodecExecutionParams_t* exec_params, const char* options) const
+    const mtimgcodecExecutionParams_t* exec_params, const char* options) const
 {
     return std::make_unique<ImageDecoder>(decoder_desc_, exec_params, options);
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -16,7 +16,7 @@
  */
 
 #include "parsers/jpeg2k.h"
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <string.h>
 #include <vector>
 
@@ -28,7 +28,7 @@
 
 // Reference: https://www.itu.int/rec/T-REC-T.800-200208-S
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace {
 
@@ -58,14 +58,14 @@ enum jpeg2k_marker_t : uint16_t
 
 const uint8_t DIFFERENT_BITDEPTH_PER_COMPONENT = 0xFF;
 
-bool ReadBoxHeader(block_type_t& block_type, uint32_t& block_size, nvimgcodecIoStreamDesc_t* io_stream)
+bool ReadBoxHeader(block_type_t& block_type, uint32_t& block_size, mtimgcodecIoStreamDesc_t* io_stream)
 {
     block_size = ReadValueBE<uint32_t>(io_stream);
     block_type = ReadValue<block_type_t>(io_stream);
     return true;
 }
 
-void SkipBox(nvimgcodecIoStreamDesc_t* io_stream, block_type_t expected_block, const char* box_description)
+void SkipBox(mtimgcodecIoStreamDesc_t* io_stream, block_type_t expected_block, const char* box_description)
 {
     auto block_size = ReadValueBE<uint32_t>(io_stream);
     auto block_type = ReadValue<block_type_t>(io_stream);
@@ -80,62 +80,62 @@ constexpr inline T DivUp(T x, V d)
     return (x + d - 1) / d;
 }
 
-nvimgcodecSampleDataType_t BitsPerComponentToType(uint8_t bits_per_component)
+mtimgcodecSampleDataType_t BitsPerComponentToType(uint8_t bits_per_component)
 {
     auto sign_component = bits_per_component >> 7;
     bits_per_component = bits_per_component & 0x7f;
     bits_per_component += 1;
-    auto sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
+    auto sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
     if (bits_per_component <= 16 && bits_per_component > 8) {
-        sample_type = sign_component ? NVIMGCODEC_SAMPLE_DATA_TYPE_INT16 : NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
+        sample_type = sign_component ? MTIMGCODEC_SAMPLE_DATA_TYPE_INT16 : MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
     } else if (bits_per_component <= 8) {
-        sample_type = sign_component ? NVIMGCODEC_SAMPLE_DATA_TYPE_INT8 : NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+        sample_type = sign_component ? MTIMGCODEC_SAMPLE_DATA_TYPE_INT8 : MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
     }
     return sample_type;
 }
 
-nvimgcodecChromaSubsampling_t XRSizYRSizToSubsampling(uint8_t CSiz, const uint8_t* XRSiz, const uint8_t* YRSiz)
+mtimgcodecChromaSubsampling_t XRSizYRSizToSubsampling(uint8_t CSiz, const uint8_t* XRSiz, const uint8_t* YRSiz)
 {
     if (CSiz == 3 || CSiz == 4) {
         if ((XRSiz[0] == 1) && (XRSiz[1] == 2) && (XRSiz[2] == 2) && (YRSiz[0] == 1) && (YRSiz[1] == 2) && (YRSiz[2] == 2)) {
-            return NVIMGCODEC_SAMPLING_420;
+            return MTIMGCODEC_SAMPLING_420;
         } else if ((XRSiz[0] == 1) && (XRSiz[1] == 2) && (XRSiz[2] == 2) && (YRSiz[0] == 1) && (YRSiz[1] == 1) && (YRSiz[2] == 1)) {
-            return NVIMGCODEC_SAMPLING_422;
+            return MTIMGCODEC_SAMPLING_422;
         } else if ((XRSiz[0] == 1) && (XRSiz[1] == 1) && (XRSiz[2] == 1) && (YRSiz[0] == 1) && (YRSiz[1] == 1) && (YRSiz[2] == 1)) {
-            return NVIMGCODEC_SAMPLING_444;
+            return MTIMGCODEC_SAMPLING_444;
         } else {
-            return NVIMGCODEC_SAMPLING_UNSUPPORTED;
+            return MTIMGCODEC_SAMPLING_UNSUPPORTED;
         }
     } else {
         for (uint8_t i = 0; i < CSiz; i++) {
             if ((XRSiz[0] != 1) || (XRSiz[1] != 1) || (XRSiz[2] != 1) || (YRSiz[0] != 1) || (YRSiz[1] != 1) || (YRSiz[2] != 1))
-                return NVIMGCODEC_SAMPLING_UNSUPPORTED;
+                return MTIMGCODEC_SAMPLING_UNSUPPORTED;
         }
-        return NVIMGCODEC_SAMPLING_NONE;
+        return MTIMGCODEC_SAMPLING_NONE;
     }
 }
 
 } // namespace
 
-JPEG2KParserPlugin::JPEG2KParserPlugin(const nvimgcodecFrameworkDesc_t* framework)
+JPEG2KParserPlugin::JPEG2KParserPlugin(const mtimgcodecFrameworkDesc_t* framework)
     : framework_(framework)
-    , parser_desc_{NVIMGCODEC_STRUCTURE_TYPE_PARSER_DESC, sizeof(nvimgcodecParserDesc_t), nullptr, this, plugin_id_, "jpeg2k", static_can_parse, static_create,
+    , parser_desc_{MTIMGCODEC_STRUCTURE_TYPE_PARSER_DESC, sizeof(mtimgcodecParserDesc_t), nullptr, this, plugin_id_, "jpeg2k", static_can_parse, static_create,
           Parser::static_destroy, Parser::static_get_image_info}
 {
 }
 
-nvimgcodecParserDesc_t* JPEG2KParserPlugin::getParserDesc()
+mtimgcodecParserDesc_t* JPEG2KParserPlugin::getParserDesc()
 {
     return &parser_desc_;
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::canParse(int* result, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t JPEG2KParserPlugin::canParse(int* result, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_can_parse");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_can_parse");
         CHECK_NULL(result);
         CHECK_NULL(code_stream);
-    nvimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
+    mtimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
     size_t bitstream_size = 0;
     io_stream->size(io_stream->instance, &bitstream_size);
     io_stream->seek(io_stream->instance, 0, SEEK_SET);
@@ -145,75 +145,75 @@ nvimgcodecStatus_t JPEG2KParserPlugin::canParse(int* result, nvimgcodecCodeStrea
     size_t read_nbytes = 0;
     io_stream->read(io_stream->instance, &read_nbytes, bitstream_start.data(), bitstream_start.size());
     if (read_nbytes < bitstream_start.size())
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
 
     if (!memcmp(bitstream_start.data(), JP2_SIGNATURE.data(), JP2_SIGNATURE.size()))
         *result = 1;
     else if (!memcmp(bitstream_start.data(), J2K_SIGNATURE.data(), J2K_SIGNATURE.size()))
         *result = 1;
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if code stream can be parsed - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if code stream can be parsed - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::static_can_parse(void* instance, int* result, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t JPEG2KParserPlugin::static_can_parse(void* instance, int* result, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
         CHECK_NULL(instance);
         auto handle = reinterpret_cast<JPEG2KParserPlugin*>(instance);
         return handle->canParse(result, code_stream);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
 }
 
-JPEG2KParserPlugin::Parser::Parser(const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework)
+JPEG2KParserPlugin::Parser::Parser(const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework)
     : plugin_id_(plugin_id)
     , framework_(framework)
 {
-    NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_destroy");
+    MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_destroy");
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::create(nvimgcodecParser_t* parser)
+mtimgcodecStatus_t JPEG2KParserPlugin::create(mtimgcodecParser_t* parser)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_create");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_create");
         CHECK_NULL(parser);
-        *parser = reinterpret_cast<nvimgcodecParser_t>(new JPEG2KParserPlugin::Parser(plugin_id_, framework_));
+        *parser = reinterpret_cast<mtimgcodecParser_t>(new JPEG2KParserPlugin::Parser(plugin_id_, framework_));
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create jpeg2k parser - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create jpeg2k parser - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::static_create(void* instance, nvimgcodecParser_t* parser)
+mtimgcodecStatus_t JPEG2KParserPlugin::static_create(void* instance, mtimgcodecParser_t* parser)
 {
     try {
         CHECK_NULL(instance);
         auto handle = reinterpret_cast<JPEG2KParserPlugin*>(instance);
         handle->create(parser);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::Parser::static_destroy(nvimgcodecParser_t parser)
+mtimgcodecStatus_t JPEG2KParserPlugin::Parser::static_destroy(mtimgcodecParser_t parser)
 {
     try {
         CHECK_NULL(parser);
         auto handle = reinterpret_cast<JPEG2KParserPlugin::Parser*>(parser);
         delete handle;
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::Parser::parseJP2(nvimgcodecIoStreamDesc_t* io_stream)
+mtimgcodecStatus_t JPEG2KParserPlugin::Parser::parseJP2(mtimgcodecIoStreamDesc_t* io_stream)
 {
     uint32_t block_size;
     block_type_t block_type;
@@ -226,23 +226,23 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::parseJP2(nvimgcodecIoStreamDesc_t
                 ReadBoxHeader(block_type, block_size, io_stream);
                 if (block_type == jp2_image_header) { // Ref. I.5.3.1 Image Header box
                     if (block_size != 22) {
-                        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid JPEG2K image header");
-                        return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+                        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid JPEG2K image header");
+                        return MTIMGCODEC_STATUS_BAD_CODESTREAM;
                     }
                     height = ReadValueBE<uint32_t>(io_stream);
                     width = ReadValueBE<uint32_t>(io_stream);
                     num_components = ReadValueBE<uint16_t>(io_stream);
 
-                    if (num_components > NVIMGCODEC_MAX_NUM_PLANES) {
-                        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Too many components " << num_components);
-                        return NVIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
+                    if (num_components > MTIMGCODEC_MAX_NUM_PLANES) {
+                        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Too many components " << num_components);
+                        return MTIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
                     }
 
                     bits_per_component = ReadValueBE<uint8_t>(io_stream);
                     io_stream->skip(io_stream->instance, sizeof(uint8_t)); // compression_type
                     io_stream->skip(io_stream->instance, sizeof(uint8_t)); // color_space_unknown
                     io_stream->skip(io_stream->instance, sizeof(uint8_t)); // IPR
-                } else if (block_type == jp2_colour_spec && color_spec == NVIMGCODEC_COLORSPEC_UNKNOWN) {
+                } else if (block_type == jp2_colour_spec && color_spec == MTIMGCODEC_COLORSPEC_UNKNOWN) {
                     auto method = ReadValueBE<uint8_t>(io_stream);
                     io_stream->skip(io_stream->instance, sizeof(int8_t)); // precedence
                     io_stream->skip(io_stream->instance, sizeof(int8_t)); // colourspace approximation
@@ -250,20 +250,20 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::parseJP2(nvimgcodecIoStreamDesc_t
                     if (method == 1) {
                         switch (enumCS) {
                         case 16: // sRGB
-                            color_spec = NVIMGCODEC_COLORSPEC_SRGB;
+                            color_spec = MTIMGCODEC_COLORSPEC_SRGB;
                             break;
                         case 17: // Greyscale
-                            color_spec = NVIMGCODEC_COLORSPEC_GRAY;
+                            color_spec = MTIMGCODEC_COLORSPEC_GRAY;
                             break;
                         case 18: // sYCC
-                            color_spec = NVIMGCODEC_COLORSPEC_SYCC;
+                            color_spec = MTIMGCODEC_COLORSPEC_SYCC;
                             break;
                         default:
-                            color_spec = NVIMGCODEC_COLORSPEC_UNSUPPORTED;
+                            color_spec = MTIMGCODEC_COLORSPEC_UNSUPPORTED;
                             break;
                         }
                     } else if (method == 2) {
-                        color_spec = NVIMGCODEC_COLORSPEC_UNSUPPORTED;
+                        color_spec = MTIMGCODEC_COLORSPEC_UNSUPPORTED;
                     }
                 } else {
                     io_stream->skip(io_stream->instance, block_size - sizeof(block_size) - sizeof(block_type));
@@ -274,27 +274,27 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::parseJP2(nvimgcodecIoStreamDesc_t
             return parseCodeStream(io_stream); // parsing ends here
         }
     }
-    return NVIMGCODEC_STATUS_BAD_CODESTREAM; //  didn't parse codestream
+    return MTIMGCODEC_STATUS_BAD_CODESTREAM; //  didn't parse codestream
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::Parser::parseCodeStream(nvimgcodecIoStreamDesc_t* io_stream)
+mtimgcodecStatus_t JPEG2KParserPlugin::Parser::parseCodeStream(mtimgcodecIoStreamDesc_t* io_stream)
 {
     auto marker = ReadValueBE<uint16_t>(io_stream);
     if (marker != SOC_marker) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "SOC marker not found");
-        return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "SOC marker not found");
+        return MTIMGCODEC_STATUS_BAD_CODESTREAM;
     }
     // SOC should be followed by SIZ. Figure A.3
     marker = ReadValueBE<uint16_t>(io_stream);
     if (marker != SIZ_marker) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "SIZ marker not found");
-        return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "SIZ marker not found");
+        return MTIMGCODEC_STATUS_BAD_CODESTREAM;
     }
 
     auto marker_size = ReadValueBE<uint16_t>(io_stream);
     if (marker_size < 41 || marker_size > 49190) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid SIZ marker size");
-        return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Invalid SIZ marker size");
+        return MTIMGCODEC_STATUS_BAD_CODESTREAM;
     }
 
     io_stream->skip(io_stream->instance, sizeof(uint16_t)); // RSiz
@@ -309,9 +309,9 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::parseCodeStream(nvimgcodecIoStrea
     CSiz = ReadValueBE<uint16_t>(io_stream);
 
     // CSiz in table A.9, minimum of 1 and Max of 16384
-    if (CSiz > NVIMGCODEC_MAX_NUM_PLANES) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Too many components " << num_components);
-        return NVIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
+    if (CSiz > MTIMGCODEC_MAX_NUM_PLANES) {
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Too many components " << num_components);
+        return MTIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
     }
 
     for (int i = 0; i < CSiz; i++) {
@@ -319,23 +319,23 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::parseCodeStream(nvimgcodecIoStrea
         XRSiz[i] = ReadValue<uint8_t>(io_stream);
         YRSiz[i] = ReadValue<uint8_t>(io_stream);
         if (bits_per_component != DIFFERENT_BITDEPTH_PER_COMPONENT && Ssiz[i] != bits_per_component) {
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "SSiz is expected to match BPC from image header box");
-            return NVIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "SSiz is expected to match BPC from image header box");
+            return MTIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
         }
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_t* image_info, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t JPEG2KParserPlugin::Parser::getImageInfo(mtimgcodecImageInfo_t* image_info, mtimgcodecCodeStreamDesc_t* code_stream)
 {
-    NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_get_image_info");
+    MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "jpeg2k_parser_get_image_info");
     try {
         CHECK_NULL(code_stream);
         CHECK_NULL(image_info);
         num_components = 0;
         height = 0xFFFFFFFF, width = 0xFFFFFFFF;
         bits_per_component = DIFFERENT_BITDEPTH_PER_COMPONENT;
-        color_spec = NVIMGCODEC_COLORSPEC_UNKNOWN;
+        color_spec = MTIMGCODEC_COLORSPEC_UNKNOWN;
         XSiz = 0;
         YSiz = 0;
         XOSiz = 0;
@@ -346,17 +346,17 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_
         YTOSiz = 0;
         CSiz = 0;
 
-        nvimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
+        mtimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
         size_t bitstream_size = 0;
         io_stream->size(io_stream->instance, &bitstream_size);
         if (bitstream_size < 12) {
-            return NVIMGCODEC_STATUS_SUCCESS;
+            return MTIMGCODEC_STATUS_SUCCESS;
         }
         io_stream->seek(io_stream->instance, 0, SEEK_SET);
 
-        if (image_info->struct_type != NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO) {
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected structure type");
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        if (image_info->struct_type != MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO) {
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected structure type");
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
         strcpy(image_info->codec_name, "jpeg2k");
         std::array<uint8_t, 12> bitstream_start;
@@ -364,25 +364,25 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_
         io_stream->read(io_stream->instance, &read_nbytes, bitstream_start.data(), bitstream_start.size());
         io_stream->seek(io_stream->instance, 0, SEEK_SET);
         if (read_nbytes < bitstream_start.size())
-            return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+            return MTIMGCODEC_STATUS_BAD_CODESTREAM;
 
-        nvimgcodecStatus_t status = NVIMGCODEC_STATUS_BAD_CODESTREAM;
+        mtimgcodecStatus_t status = MTIMGCODEC_STATUS_BAD_CODESTREAM;
         if (!memcmp(bitstream_start.data(), JP2_SIGNATURE.data(), JP2_SIGNATURE.size()))
             status = parseJP2(io_stream);
         else if (!memcmp(bitstream_start.data(), J2K_SIGNATURE.data(), J2K_SIGNATURE.size()))
             status = parseCodeStream(io_stream);
 
-        if (status != NVIMGCODEC_STATUS_SUCCESS)
+        if (status != MTIMGCODEC_STATUS_SUCCESS)
             return status;
 
         num_components = num_components > 0 ? num_components : CSiz;
         if (CSiz != num_components) {
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected number of components in main header versus image header box");
-            return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected number of components in main header versus image header box");
+            return MTIMGCODEC_STATUS_BAD_CODESTREAM;
         }
 
-        image_info->sample_format = num_components > 1 ? NVIMGCODEC_SAMPLEFORMAT_P_RGB : NVIMGCODEC_SAMPLEFORMAT_P_Y;
-        image_info->orientation = {NVIMGCODEC_STRUCTURE_TYPE_ORIENTATION, sizeof(nvimgcodecOrientation_t), nullptr, 0, false, false};
+        image_info->sample_format = num_components > 1 ? MTIMGCODEC_SAMPLEFORMAT_P_RGB : MTIMGCODEC_SAMPLEFORMAT_P_Y;
+        image_info->orientation = {MTIMGCODEC_STRUCTURE_TYPE_ORIENTATION, sizeof(mtimgcodecOrientation_t), nullptr, 0, false, false};
         image_info->chroma_subsampling = XRSizYRSizToSubsampling(CSiz, &XRSiz[0], &YRSiz[0]);
         image_info->color_spec = color_spec;
         image_info->num_planes = num_components;
@@ -394,106 +394,106 @@ nvimgcodecStatus_t JPEG2KParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_
             image_info->plane_info[p].precision = (Ssiz[p] & 0x7F) + 1;
         }
 
-        nvimgcodecTileGeometryInfo_t* tile_geometry_info = reinterpret_cast<nvimgcodecTileGeometryInfo_t*>(image_info->struct_next);
-        while (tile_geometry_info && tile_geometry_info->struct_type != NVIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO)
-            tile_geometry_info = reinterpret_cast<nvimgcodecTileGeometryInfo_t*>(tile_geometry_info->struct_next);
-        if (tile_geometry_info && tile_geometry_info->struct_type == NVIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO) {
+        mtimgcodecTileGeometryInfo_t* tile_geometry_info = reinterpret_cast<mtimgcodecTileGeometryInfo_t*>(image_info->struct_next);
+        while (tile_geometry_info && tile_geometry_info->struct_type != MTIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO)
+            tile_geometry_info = reinterpret_cast<mtimgcodecTileGeometryInfo_t*>(tile_geometry_info->struct_next);
+        if (tile_geometry_info && tile_geometry_info->struct_type == MTIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO) {
             tile_geometry_info->tile_height = DivUp(YTSiz - YTOSiz, YRSiz[0]);
             tile_geometry_info->tile_width = DivUp(XTSiz - XTOSiz, XRSiz[0]);
             tile_geometry_info->num_tiles_y = DivUp(image_info->plane_info[0].height, tile_geometry_info->tile_height);
             tile_geometry_info->num_tiles_x = DivUp(image_info->plane_info[0].width, tile_geometry_info->tile_width);
         }
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not retrieve image info from jpeg2k stream - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not retrieve image info from jpeg2k stream - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
     }
 
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t JPEG2KParserPlugin::Parser::static_get_image_info(
-    nvimgcodecParser_t parser, nvimgcodecImageInfo_t* image_info, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t JPEG2KParserPlugin::Parser::static_get_image_info(
+    mtimgcodecParser_t parser, mtimgcodecImageInfo_t* image_info, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
         CHECK_NULL(parser);
         auto handle = reinterpret_cast<JPEG2KParserPlugin::Parser*>(parser);
         return handle->getImageInfo(image_info, code_stream);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
 }
 
 class Jpeg2kParserExtension
 {
   public:
-    explicit Jpeg2kParserExtension(const nvimgcodecFrameworkDesc_t* framework)
+    explicit Jpeg2kParserExtension(const mtimgcodecFrameworkDesc_t* framework)
         : framework_(framework)
         , jpeg2k_parser_plugin_(framework)
     {
-        framework->registerParser(framework->instance, jpeg2k_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, jpeg2k_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
     }
     ~Jpeg2kParserExtension() { framework_->unregisterParser(framework_->instance, jpeg2k_parser_plugin_.getParserDesc()); }
 
-    static nvimgcodecStatus_t jpeg2k_parser_extension_create(
-        void* instance, nvimgcodecExtension_t* extension, const nvimgcodecFrameworkDesc_t* framework)
+    static mtimgcodecStatus_t jpeg2k_parser_extension_create(
+        void* instance, mtimgcodecExtension_t* extension, const mtimgcodecFrameworkDesc_t* framework)
 {
     try {
         CHECK_NULL(framework)
-            NVIMGCODEC_LOG_TRACE(framework, "jpeg2k_parser_ext", "jpeg2k_parser_extension_create");
+            MTIMGCODEC_LOG_TRACE(framework, "jpeg2k_parser_ext", "jpeg2k_parser_extension_create");
         CHECK_NULL(extension)
-        *extension = reinterpret_cast<nvimgcodecExtension_t>(new Jpeg2kParserExtension(framework));
+        *extension = reinterpret_cast<mtimgcodecExtension_t>(new Jpeg2kParserExtension(framework));
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-    static nvimgcodecStatus_t jpeg2k_parser_extension_destroy(nvimgcodecExtension_t extension)
+    static mtimgcodecStatus_t jpeg2k_parser_extension_destroy(mtimgcodecExtension_t extension)
 {
     try {
         CHECK_NULL(extension)
-        auto ext_handle = reinterpret_cast<nvimgcodec::Jpeg2kParserExtension*>(extension);
-            NVIMGCODEC_LOG_TRACE(ext_handle->framework_, "jpeg2k_parser_ext", "jpeg2k_parser_extension_destroy");
+        auto ext_handle = reinterpret_cast<mtimgcodec::Jpeg2kParserExtension*>(extension);
+            MTIMGCODEC_LOG_TRACE(ext_handle->framework_, "jpeg2k_parser_ext", "jpeg2k_parser_extension_destroy");
         delete ext_handle;
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
   private:
-    const nvimgcodecFrameworkDesc_t* framework_;
+    const mtimgcodecFrameworkDesc_t* framework_;
     JPEG2KParserPlugin jpeg2k_parser_plugin_;
 };
 
 // clang-format off
-nvimgcodecExtensionDesc_t jpeg2k_parser_extension = {
-    NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
-    sizeof(nvimgcodecExtensionDesc_t),
+mtimgcodecExtensionDesc_t jpeg2k_parser_extension = {
+    MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
+    sizeof(mtimgcodecExtensionDesc_t),
     NULL,
 
     NULL,
     "jpeg2k_parser_extension",
-    NVIMGCODEC_VER, 
-    NVIMGCODEC_EXT_API_VER,
+    MTIMGCODEC_VER, 
+    MTIMGCODEC_EXT_API_VER,
 
     Jpeg2kParserExtension::jpeg2k_parser_extension_create,
     Jpeg2kParserExtension::jpeg2k_parser_extension_destroy
 };
 // clang-format on
 
-nvimgcodecStatus_t get_jpeg2k_parser_extension_desc(nvimgcodecExtensionDesc_t* ext_desc)
+mtimgcodecStatus_t get_jpeg2k_parser_extension_desc(mtimgcodecExtensionDesc_t* ext_desc)
 {
     if (ext_desc == nullptr) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
-    if (ext_desc->struct_type != NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+    if (ext_desc->struct_type != MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
     *ext_desc = jpeg2k_parser_extension;
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

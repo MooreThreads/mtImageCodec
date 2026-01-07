@@ -17,30 +17,30 @@
 
 #pragma once
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-#if defined(__CUDACC__) && !(defined(__CUDA__) && defined(__clang__))
-#define NVIMGCODEC_NO_EXEC_CHECK #pragma nv_exec_check_disable
+#if defined(__MUSACC__) && !(defined(__MUSA__) && defined(__clang__))
+#define MTIMGCODEC_NO_EXEC_CHECK #pragma nv_exec_check_disable
 #else
-#define NVIMGCODEC_NO_EXEC_CHECK
+#define MTIMGCODEC_NO_EXEC_CHECK
 #endif
 
-#if defined(__CUDACC__)
-#define NVIMGCODEC_HOST_DEV __host__ __device__
+#if defined(__MUSACC__)
+#define MTIMGCODEC_HOST_DEV __host__ __device__
 #else
-#define NVIMGCODEC_HOST_DEV
+#define MTIMGCODEC_HOST_DEV
 #endif
 
-#if defined(__CUDACC__)
-#define NVIMGCODEC_HOST __host__
+#if defined(__MUSACC__)
+#define MTIMGCODEC_HOST __host__
 #else
-#define NVIMGCODEC_HOST
+#define MTIMGCODEC_HOST
 #endif
 
-#if defined(__CUDACC__)
-#define NVIMGCODEC_DEVICE __device__
+#if defined(__MUSACC__)
+#define MTIMGCODEC_DEVICE __device__
 #else
-#define NVIMGCODEC_DEVICE
+#define MTIMGCODEC_DEVICE
 #endif
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

@@ -23,7 +23,7 @@
 #include <iostream>
 #include <stdexcept>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 CodecRegistry::CodecRegistry(ILogger* logger)
     : logger_(logger)
@@ -45,9 +45,9 @@ void CodecRegistry::registerCodec(std::unique_ptr<ICodec> codec)
 }
 
 std::unique_ptr<IImageParser> CodecRegistry::getParser(
-    nvimgcodecCodeStreamDesc_t* code_stream) const
+    mtimgcodecCodeStreamDesc_t* code_stream) const
 {
-    NVIMGCODEC_LOG_TRACE(logger_, "CodecRegistry::getParser");
+    MTIMGCODEC_LOG_TRACE(logger_, "CodecRegistry::getParser");
     for (auto* codec : codec_ptrs_) {
         std::unique_ptr<IImageParser> parser = codec->createParser(code_stream);
         if (parser) {
@@ -77,4 +77,4 @@ ICodec* CodecRegistry::getCodecByIndex(size_t index)
     return codec_ptrs_[index];
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

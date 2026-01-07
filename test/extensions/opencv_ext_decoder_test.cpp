@@ -17,7 +17,7 @@
 
 #include <extensions/opencv/opencv_ext.h>
 #include <gtest/gtest.h>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <parsers/bmp.h>
 #include <parsers/jpeg.h>
 #include <parsers/jpeg2k.h>
@@ -33,12 +33,12 @@
 #include <string>
 #include <vector>
 #include "common_ext_decoder_test.h"
-#include "nvimgcodec_tests.h"
+#include "mtimgcodec_tests.h"
 
 using testing::Values;
 using testing::Combine;
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class OpenCVExtDecoderTest : public CommonExtDecoderTestWithPathAndFormat
 {
@@ -47,54 +47,54 @@ class OpenCVExtDecoderTest : public CommonExtDecoderTestWithPathAndFormat
     {
         CommonExtDecoderTestWithPathAndFormat::SetUp();
 
-        nvimgcodecExtensionDesc_t jpeg_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_jpeg_parser_extension_desc(&jpeg_parser_extension_desc));
+        mtimgcodecExtensionDesc_t jpeg_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_jpeg_parser_extension_desc(&jpeg_parser_extension_desc));
         extensions_.emplace_back();
-        nvimgcodecExtensionCreate(instance_, &extensions_.back(), &jpeg_parser_extension_desc);
+        mtimgcodecExtensionCreate(instance_, &extensions_.back(), &jpeg_parser_extension_desc);
 
-        nvimgcodecExtensionDesc_t jpeg2k_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_jpeg2k_parser_extension_desc(&jpeg2k_parser_extension_desc));
+        mtimgcodecExtensionDesc_t jpeg2k_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_jpeg2k_parser_extension_desc(&jpeg2k_parser_extension_desc));
         extensions_.emplace_back();
-        nvimgcodecExtensionCreate(instance_, &extensions_.back(), &jpeg2k_parser_extension_desc);
+        mtimgcodecExtensionCreate(instance_, &extensions_.back(), &jpeg2k_parser_extension_desc);
 
-        nvimgcodecExtensionDesc_t png_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_png_parser_extension_desc(&png_parser_extension_desc));
+        mtimgcodecExtensionDesc_t png_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_png_parser_extension_desc(&png_parser_extension_desc));
         extensions_.emplace_back();
-        nvimgcodecExtensionCreate(instance_, &extensions_.back(), &png_parser_extension_desc);
+        mtimgcodecExtensionCreate(instance_, &extensions_.back(), &png_parser_extension_desc);
 
-        nvimgcodecExtensionDesc_t bmp_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_bmp_parser_extension_desc(&bmp_parser_extension_desc));
+        mtimgcodecExtensionDesc_t bmp_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_bmp_parser_extension_desc(&bmp_parser_extension_desc));
         extensions_.emplace_back();
-        nvimgcodecExtensionCreate(instance_, &extensions_.back(), &bmp_parser_extension_desc);
+        mtimgcodecExtensionCreate(instance_, &extensions_.back(), &bmp_parser_extension_desc);
 
-        nvimgcodecExtensionDesc_t pnm_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_pnm_parser_extension_desc(&pnm_parser_extension_desc));
+        mtimgcodecExtensionDesc_t pnm_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_pnm_parser_extension_desc(&pnm_parser_extension_desc));
         extensions_.emplace_back();
-        nvimgcodecExtensionCreate(instance_, &extensions_.back(), &pnm_parser_extension_desc);
+        mtimgcodecExtensionCreate(instance_, &extensions_.back(), &pnm_parser_extension_desc);
 
-        nvimgcodecExtensionDesc_t tiff_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_tiff_parser_extension_desc(&tiff_parser_extension_desc));
+        mtimgcodecExtensionDesc_t tiff_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_tiff_parser_extension_desc(&tiff_parser_extension_desc));
         extensions_.emplace_back();
-        nvimgcodecExtensionCreate(instance_, &extensions_.back(), &tiff_parser_extension_desc);
+        mtimgcodecExtensionCreate(instance_, &extensions_.back(), &tiff_parser_extension_desc);
 
-        nvimgcodecExtensionDesc_t webp_parser_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_webp_parser_extension_desc(&webp_parser_extension_desc));
+        mtimgcodecExtensionDesc_t webp_parser_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_webp_parser_extension_desc(&webp_parser_extension_desc));
         extensions_.emplace_back();
-        nvimgcodecExtensionCreate(instance_, &extensions_.back(), &webp_parser_extension_desc);
+        mtimgcodecExtensionCreate(instance_, &extensions_.back(), &webp_parser_extension_desc);
 
-        nvimgcodecExtensionDesc_t opencv_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_opencv_extension_desc(&opencv_extension_desc));
+        mtimgcodecExtensionDesc_t opencv_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_opencv_extension_desc(&opencv_extension_desc));
         extensions_.emplace_back();
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecExtensionCreate(instance_, &extensions_.back(), &opencv_extension_desc));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecExtensionCreate(instance_, &extensions_.back(), &opencv_extension_desc));
 
-        image_info_ = {NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+        image_info_ = {MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
         images_.clear();
         streams_.clear();
 
-        nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
-        exec_params.device_id = NVIMGCODEC_DEVICE_CURRENT;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecDecoderCreate(instance_, &decoder_, &exec_params, nullptr));
-        params_ = {NVIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(nvimgcodecDecodeParams_t), 0};
+        mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
+        exec_params.device_id = MTIMGCODEC_DEVICE_CURRENT;
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecDecoderCreate(instance_, &decoder_, &exec_params, nullptr));
+        params_ = {MTIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(mtimgcodecDecodeParams_t), 0};
         params_.apply_exif_orientation= 1;
     }
 };
@@ -121,7 +121,7 @@ INSTANTIATE_TEST_SUITE_P(OPENCV_DECODE_JPEG_I_RGB,
             "jpeg/exif/padlock-406986_640_rotate_180.jpg",
             "jpeg/exif/padlock-406986_640_rotate_270.jpg"
         ), Values (
-            NVIMGCODEC_SAMPLEFORMAT_I_RGB
+            MTIMGCODEC_SAMPLEFORMAT_I_RGB
         )
     )
 );
@@ -141,9 +141,9 @@ INSTANTIATE_TEST_SUITE_P(OPENCV_DECODE_ALL_CODECS,
             "tiff/cat-300572_640_grayscale.tiff",
             "tiff/cat-300572_640_no_compression.tiff"
         ), Values (
-            NVIMGCODEC_SAMPLEFORMAT_I_RGB,
-            NVIMGCODEC_SAMPLEFORMAT_P_RGB,
-            NVIMGCODEC_SAMPLEFORMAT_P_Y
+            MTIMGCODEC_SAMPLEFORMAT_I_RGB,
+            MTIMGCODEC_SAMPLEFORMAT_P_RGB,
+            MTIMGCODEC_SAMPLEFORMAT_P_Y
         )
     )
 );
@@ -151,9 +151,9 @@ INSTANTIATE_TEST_SUITE_P(OPENCV_DECODE_ALL_CODECS,
 INSTANTIATE_TEST_SUITE_P(OPENCV_DECODE_JPEG_ALL_FORMATS,
     OpenCVExtDecoderTest,
     Values(
-        std::tuple{"jpeg/padlock-406986_640_420.jpg", NVIMGCODEC_SAMPLEFORMAT_I_RGB},
-        std::tuple{"jpeg/padlock-406986_640_420.jpg", NVIMGCODEC_SAMPLEFORMAT_I_RGB},
-        std::tuple{"jpeg/padlock-406986_640_gray.jpg", NVIMGCODEC_SAMPLEFORMAT_I_RGB}
+        std::tuple{"jpeg/padlock-406986_640_420.jpg", MTIMGCODEC_SAMPLEFORMAT_I_RGB},
+        std::tuple{"jpeg/padlock-406986_640_420.jpg", MTIMGCODEC_SAMPLEFORMAT_I_RGB},
+        std::tuple{"jpeg/padlock-406986_640_gray.jpg", MTIMGCODEC_SAMPLEFORMAT_I_RGB}
     )
 );
 
@@ -165,7 +165,7 @@ class OpenCVExtDecoderTestRegion : public OpenCVExtDecoderTest
 TEST_P(OpenCVExtDecoderTestRegion, ROIDecodingWholeImage)
 {
     // Whole image
-    nvimgcodecRegion_t region1{NVIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(nvimgcodecRegion_t), nullptr, 2};
+    mtimgcodecRegion_t region1{MTIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(mtimgcodecRegion_t), nullptr, 2};
     region1.start[0] = 0;
     region1.start[1] = 0;
     region1.end[0] = 426;
@@ -176,7 +176,7 @@ TEST_P(OpenCVExtDecoderTestRegion, ROIDecodingWholeImage)
 TEST_P(OpenCVExtDecoderTestRegion, ROIDecodingPortion)
 {
     // Actual ROI
-    nvimgcodecRegion_t region2{NVIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(nvimgcodecRegion_t), nullptr, 2};
+    mtimgcodecRegion_t region2{MTIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(mtimgcodecRegion_t), nullptr, 2};
     region2.start[0] = 10;
     region2.start[1] = 20;
     region2.end[0] = 10 + 100;
@@ -187,9 +187,9 @@ TEST_P(OpenCVExtDecoderTestRegion, ROIDecodingPortion)
 INSTANTIATE_TEST_SUITE_P(OPENCV_DECODE_JPEG_ROI,
     OpenCVExtDecoderTestRegion,
     Values(
-        std::tuple{"jpeg/padlock-406986_640_422.jpg", NVIMGCODEC_SAMPLEFORMAT_I_RGB}
+        std::tuple{"jpeg/padlock-406986_640_422.jpg", MTIMGCODEC_SAMPLEFORMAT_I_RGB}
     )
 );
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test
 

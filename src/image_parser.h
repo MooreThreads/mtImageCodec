@@ -17,23 +17,23 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include <string>
 #include "iimage_parser.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 class ImageParser : public IImageParser
 {
   public:
-    explicit ImageParser(const nvimgcodecParserDesc_t* desc);
+    explicit ImageParser(const mtimgcodecParserDesc_t* desc);
     ~ImageParser() override;
     std::string getParserId() const override;
     std::string getCodecName() const override;
-    nvimgcodecStatus_t getImageInfo(nvimgcodecCodeStreamDesc_t* code_stream, nvimgcodecImageInfo_t* image_info) override;
+    mtimgcodecStatus_t getImageInfo(mtimgcodecCodeStreamDesc_t* code_stream, mtimgcodecImageInfo_t* image_info) override;
   private:
-    const nvimgcodecParserDesc_t* parser_desc_;
-    nvimgcodecParser_t parser_;
+    const mtimgcodecParserDesc_t* parser_desc_;
+    mtimgcodecParser_t parser_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

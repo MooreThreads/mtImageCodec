@@ -65,8 +65,8 @@ def main():
     args = parser.parse_args()
 
     if os.name == 'nt':
-        if 'NVIMGCODEC_LIBCLANG_LIBRARY' in os.environ:
-            libclang_path = os.environ['NVIMGCODEC_LIBCLANG_LIBRARY']
+        if 'MTIMGCODEC_LIBCLANG_LIBRARY' in os.environ:
+            libclang_path = os.environ['MTIMGCODEC_LIBCLANG_LIBRARY']
         else:
             libclang_path = 'C:/Program Files/LLVM/bin/libclang.dll'
 

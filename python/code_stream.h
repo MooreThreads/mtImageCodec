@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 #include <pybind11/numpy.h>
@@ -27,19 +27,19 @@
 #include <sstream>
 #include <optional>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
 class CodeStream
 {
   public:
-    CodeStream(nvimgcodecInstance_t instance, const std::filesystem::path& filename);
-    CodeStream(nvimgcodecInstance_t instance, const unsigned char* data, size_t length);
-    CodeStream(nvimgcodecInstance_t instance, py::bytes);
-    CodeStream(nvimgcodecInstance_t instance, py::array_t<uint8_t>);
-    static void exportToPython(py::module& m, nvimgcodecInstance_t instance);
-    nvimgcodecCodeStream_t handle() const;
+    CodeStream(mtimgcodecInstance_t instance, const std::filesystem::path& filename);
+    CodeStream(mtimgcodecInstance_t instance, const unsigned char* data, size_t length);
+    CodeStream(mtimgcodecInstance_t instance, py::bytes);
+    CodeStream(mtimgcodecInstance_t instance, py::array_t<uint8_t>);
+    static void exportToPython(py::module& m, mtimgcodecInstance_t instance);
+    mtimgcodecCodeStream_t handle() const;
 
     int width() const;
     int height() const;
@@ -65,12 +65,12 @@ class CodeStream
     ~CodeStream();
 
   private:
-    const nvimgcodecImageInfo_t& ImageInfo() const;
-    mutable nvimgcodecTileGeometryInfo_t tile_geometry_info_{NVIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO, sizeof(nvimgcodecTileGeometryInfo_t), 0};
-    mutable nvimgcodecImageInfo_t info_{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), static_cast<void*>(&tile_geometry_info_)};
+    const mtimgcodecImageInfo_t& ImageInfo() const;
+    mutable mtimgcodecTileGeometryInfo_t tile_geometry_info_{MTIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO, sizeof(mtimgcodecTileGeometryInfo_t), 0};
+    mutable mtimgcodecImageInfo_t info_{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), static_cast<void*>(&tile_geometry_info_)};
     mutable bool info_read_ = false;
 
-    nvimgcodecCodeStream_t code_stream_;
+    mtimgcodecCodeStream_t code_stream_;
     // Using those to keep a reference to the argument data,
     // so that they are kept alive throughout the lifetime of the object
     py::bytes data_ref_bytes_;
@@ -79,4 +79,4 @@ class CodeStream
 
 std::ostream& operator<<(std::ostream& os, const CodeStream& cs);
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

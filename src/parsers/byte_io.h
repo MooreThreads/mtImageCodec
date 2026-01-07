@@ -18,12 +18,12 @@
 #pragma once
 
 #include <type_traits>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <cstring>
 #include <cassert>
 #include <stdexcept>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace detail {
 
@@ -59,7 +59,7 @@ void ReadValueImpl(float &value, const uint8_t* data) {
 }
 
 template <int nbytes, bool is_little_endian, typename T>
-void ReadValueImpl(T &value, nvimgcodecIoStreamDesc_t* io_stream) {
+void ReadValueImpl(T &value, mtimgcodecIoStreamDesc_t* io_stream) {
   uint8_t data[nbytes];  // NOLINT [runtime/arrays]
   size_t read_nbytes = 0;
   io_stream->read(io_stream->instance, &read_nbytes, data, nbytes);
@@ -96,7 +96,7 @@ T ReadValueBE(const uint8_t* data) {
  * @brief Reads value of size `nbytes` from an input stream (little-endian)
  */
 template <typename T, int nbytes = sizeof(T)>
-T ReadValueLE(nvimgcodecIoStreamDesc_t* stream) {
+T ReadValueLE(mtimgcodecIoStreamDesc_t* stream) {
   T ret;
   detail::ReadValueImpl<nbytes, true>(ret, stream);
   return ret;
@@ -106,19 +106,19 @@ T ReadValueLE(nvimgcodecIoStreamDesc_t* stream) {
  * @brief Reads value of size `nbytes` from an input stream (big-endian)
  */
 template <typename T, int nbytes = sizeof(T)>
-T ReadValueBE(nvimgcodecIoStreamDesc_t* stream) {
+T ReadValueBE(mtimgcodecIoStreamDesc_t* stream) {
   T ret;
   detail::ReadValueImpl<nbytes, false>(ret, stream);
   return ret;
 }
 
 template <typename T>
-T ReadValue(nvimgcodecIoStreamDesc_t* io_stream) {
+T ReadValue(mtimgcodecIoStreamDesc_t* io_stream) {
     size_t read_nbytes = 0;
     T data;
-    if (NVIMGCODEC_STATUS_SUCCESS != io_stream->read(io_stream->instance, &read_nbytes, &data, sizeof(T)) || read_nbytes != sizeof(T))
+    if (MTIMGCODEC_STATUS_SUCCESS != io_stream->read(io_stream->instance, &read_nbytes, &data, sizeof(T)) || read_nbytes != sizeof(T))
         throw std::runtime_error("Failed to read");
     return data;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

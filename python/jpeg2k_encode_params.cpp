@@ -21,10 +21,10 @@
 
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 Jpeg2kEncodeParams::Jpeg2kEncodeParams()
-    : nvimgcodec_jpeg2k_encode_params_{NVIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(nvimgcodecJpeg2kEncodeParams_t), nullptr, NVIMGCODEC_JPEG2K_STREAM_JP2, NVIMGCODEC_JPEG2K_PROG_ORDER_RPCL,
+    : mtimgcodec_jpeg2k_encode_params_{MTIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS, sizeof(mtimgcodecJpeg2kEncodeParams_t), nullptr, MTIMGCODEC_JPEG2K_STREAM_JP2, MTIMGCODEC_JPEG2K_PROG_ORDER_RPCL,
           6, 64, 64, true}
 {
 }
@@ -36,21 +36,21 @@ void Jpeg2kEncodeParams::exportToPython(py::module& m)
         .def(py::init([]() { return Jpeg2kEncodeParams{}; }), 
             "Default constructor that initializes the Jpeg2kEncodeParams object with default settings.")
         .def(py::init([](bool reversible, std::tuple<int, int> code_block_size, int num_resolutions,
-                          nvimgcodecJpeg2kBitstreamType_t bitstream_type, nvimgcodecJpeg2kProgOrder_t prog_order) {
+                          mtimgcodecJpeg2kBitstreamType_t bitstream_type, mtimgcodecJpeg2kProgOrder_t prog_order) {
             Jpeg2kEncodeParams p;
-            p.nvimgcodec_jpeg2k_encode_params_.irreversible = !reversible;
-            p.nvimgcodec_jpeg2k_encode_params_.code_block_w = std::get<0>(code_block_size);
-            p.nvimgcodec_jpeg2k_encode_params_.code_block_h = std::get<1>(code_block_size);
-            p.nvimgcodec_jpeg2k_encode_params_.num_resolutions = num_resolutions;
-            p.nvimgcodec_jpeg2k_encode_params_.stream_type = bitstream_type;
-            p.nvimgcodec_jpeg2k_encode_params_.prog_order = prog_order;
+            p.mtimgcodec_jpeg2k_encode_params_.irreversible = !reversible;
+            p.mtimgcodec_jpeg2k_encode_params_.code_block_w = std::get<0>(code_block_size);
+            p.mtimgcodec_jpeg2k_encode_params_.code_block_h = std::get<1>(code_block_size);
+            p.mtimgcodec_jpeg2k_encode_params_.num_resolutions = num_resolutions;
+            p.mtimgcodec_jpeg2k_encode_params_.stream_type = bitstream_type;
+            p.mtimgcodec_jpeg2k_encode_params_.prog_order = prog_order;
             return p;
         }),
             "reversible"_a = false,
             "code_block_size"_a = std::make_tuple<int, int>(64, 64), 
             "num_resolutions"_a = 6,
-            "bitstream_type"_a = NVIMGCODEC_JPEG2K_STREAM_JP2, 
-            "prog_order"_a = NVIMGCODEC_JPEG2K_PROG_ORDER_RPCL,
+            "bitstream_type"_a = MTIMGCODEC_JPEG2K_STREAM_JP2, 
+            "prog_order"_a = MTIMGCODEC_JPEG2K_PROG_ORDER_RPCL,
             R"pbdoc(
             Constructor with parameters to control the JPEG2000 encoding process.
 
@@ -100,4 +100,4 @@ void Jpeg2kEncodeParams::exportToPython(py::module& m)
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

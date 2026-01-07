@@ -20,7 +20,7 @@
 #include <gmock/gmock.h>
 #include "../src/ienvironment.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class MockEnvironment : public IEnvironment
 {
@@ -28,4 +28,4 @@ class MockEnvironment : public IEnvironment
     MOCK_METHOD(std::string, getVariable, (const std::string&), (override));
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

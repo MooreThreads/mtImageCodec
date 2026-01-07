@@ -48,66 +48,66 @@ if (WITH_DYNAMIC_CUDA)
         )
 endif()
 
-if(WITH_DYNAMIC_NVJPEG)
-    set(NVJPEG_GENERATED_STUB "${CMAKE_CURRENT_BINARY_DIR}/dynlink_nvjpeg_gen.cpp")
+if(WITH_DYNAMIC_MTJPEG)
+    set(MTJPEG_GENERATED_STUB "${CMAKE_CURRENT_BINARY_DIR}/dynlink_mtjpeg_gen.cpp")
     add_custom_command(
-        OUTPUT ${NVJPEG_GENERATED_STUB}
-        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py --unique_prefix=Nvjpeg --
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/nvjpeg.json" ${NVJPEG_GENERATED_STUB}
-        "${NVJPEG_INCLUDE}/nvjpeg.h" "-I${NVJPEG_INCLUDE}"
+        OUTPUT ${MTJPEG_GENERATED_STUB}
+        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py --unique_prefix=Mtjpeg --
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/mtjpeg.json" ${MTJPEG_GENERATED_STUB}
+        "${MTJPEG_INCLUDE}/mtjpeg.h" "-I${MTJPEG_INCLUDE}"
         # for some reason QNX fails with 'too many errors emitted' is this is not set
         "-ferror-limit=0"
         ${DEFAULT_COMPILER_INCLUDE}
         DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py
-        "${NVJPEG_INCLUDE}/nvjpeg.h"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/nvjpeg.json"
-        COMMENT "Running nvjpeg.h stub generator"
+        "${MTJPEG_INCLUDE}/mtjpeg.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/mtjpeg.json"
+        COMMENT "Running mtjpeg.h stub generator"
         VERBATIM)
 
-    set_source_files_properties(${NVJPEG_GENERATED_STUB} PROPERTIES GENERATED TRUE)
-    add_library(dynlink_nvjpeg STATIC dynlink_nvjpeg.cpp ${NVJPEG_GENERATED_STUB})
-    set_target_properties(dynlink_nvjpeg PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    set_source_files_properties(${MTJPEG_GENERATED_STUB} PROPERTIES GENERATED TRUE)
+    add_library(dynlink_mtjpeg STATIC dynlink_mtjpeg.cpp ${MTJPEG_GENERATED_STUB})
+    set_target_properties(dynlink_mtjpeg PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endif()
 
 
-if(WITH_DYNAMIC_NVJPEG2K)
-    set(NVJPEG2K_GENERATED_STUB "${CMAKE_CURRENT_BINARY_DIR}/dynlink_nvjpeg2k_gen.cpp")
+if(WITH_DYNAMIC_MTJPEG2K)
+    set(MTJPEG2K_GENERATED_STUB "${CMAKE_CURRENT_BINARY_DIR}/dynlink_mtjpeg2k_gen.cpp")
     add_custom_command(
-        OUTPUT ${NVJPEG2K_GENERATED_STUB}
-        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py --unique_prefix=Nvjpeg2k --
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/nvjpeg2k.json" ${NVJPEG2K_GENERATED_STUB}
-        "${NVJPEG2K_INCLUDE}/nvjpeg2k.h" "-I${NVJPEG2K_INCLUDE}" "-I${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}"
+        OUTPUT ${MTJPEG2K_GENERATED_STUB}
+        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py --unique_prefix=Mtjpeg2k --
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/mtjpeg2k.json" ${MTJPEG2K_GENERATED_STUB}
+        "${MTJPEG2K_INCLUDE}/mtjpeg2k.h" "-I${MTJPEG2K_INCLUDE}" "-I${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}"
         # for some reason QNX fails with 'too many errors emitted' is this is not set
         "-ferror-limit=0"
         ${DEFAULT_COMPILER_INCLUDE}
         DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py
-        "${NVJPEG2K_INCLUDE}/nvjpeg2k.h"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/nvjpeg2k.json"
-        COMMENT "Running nvjpeg2k.h stub generator"
+        "${MTJPEG2K_INCLUDE}/mtjpeg2k.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/mtjpeg2k.json"
+        COMMENT "Running mtjpeg2k.h stub generator"
         VERBATIM)
 
-    set_source_files_properties(${NVJPEG2K_GENERATED_STUB} PROPERTIES GENERATED TRUE)
-    add_library(dynlink_nvjpeg2k STATIC dynlink_nvjpeg2k.cpp ${NVJPEG2K_GENERATED_STUB})
-    set_target_properties(dynlink_nvjpeg2k PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    set_source_files_properties(${MTJPEG2K_GENERATED_STUB} PROPERTIES GENERATED TRUE)
+    add_library(dynlink_mtjpeg2k STATIC dynlink_mtjpeg2k.cpp ${MTJPEG2K_GENERATED_STUB})
+    set_target_properties(dynlink_mtjpeg2k PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endif()
 
-if(WITH_DYNAMIC_NVTIFF)
-    set(NVTIFF_GENERATED_STUB "${CMAKE_CURRENT_BINARY_DIR}/dynlink_nvtiff_gen.cpp")
+if(WITH_DYNAMIC_MTTIFF)
+    set(MTTIFF_GENERATED_STUB "${CMAKE_CURRENT_BINARY_DIR}/dynlink_mttiff_gen.cpp")
     add_custom_command(
-        OUTPUT ${NVTIFF_GENERATED_STUB}
-        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py --unique_prefix=Nvtiff --
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/nvtiff.json" ${NVTIFF_GENERATED_STUB}
-        "${NVTIFF_INCLUDE}/nvtiff.h" "-I${NVTIFF_INCLUDE}" "-I${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}"
+        OUTPUT ${MTTIFF_GENERATED_STUB}
+        COMMAND ${PYTHON_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py --unique_prefix=Mttiff --
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/mttiff.json" ${MTTIFF_GENERATED_STUB}
+        "${MTTIFF_INCLUDE}/mttiff.h" "-I${MTTIFF_INCLUDE}" "-I${CMAKE_CUDA_TOOLKIT_INCLUDE_DIRECTORIES}"
         # for some reason QNX fails with 'too many errors emitted' is this is not set
         "-ferror-limit=0"
         ${DEFAULT_COMPILER_INCLUDE}
         DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/stub_codegen.py
-        "${NVTIFF_INCLUDE}/nvtiff.h"
-        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/nvtiff.json"
-        COMMENT "Running nvtiff.h stub generator"
+        "${MTTIFF_INCLUDE}/mttiff.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/stub_generator/mttiff.json"
+        COMMENT "Running mttiff.h stub generator"
         VERBATIM)
 
-    set_source_files_properties(${NVTIFF_GENERATED_STUB} PROPERTIES GENERATED TRUE)
-    add_library(dynlink_nvtiff STATIC dynlink_nvtiff.cpp ${NVTIFF_GENERATED_STUB})
-    set_target_properties(dynlink_nvtiff PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    set_source_files_properties(${MTTIFF_GENERATED_STUB} PROPERTIES GENERATED TRUE)
+    add_library(dynlink_mttiff STATIC dynlink_mttiff.cpp ${MTTIFF_GENERATED_STUB})
+    set_target_properties(dynlink_mttiff PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endif()

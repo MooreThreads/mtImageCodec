@@ -145,7 +145,7 @@ std::unique_ptr<uint8_t[]> UncompressLow(const void* srcdata, FewerArgsForCompil
             ss << "The number of scans (" << progress.scans_exceeded
                << ") during progressive decoding of the image exceeded the currently supported value of " << progress.max_scans
                << ". If that's intentional, you can increase the limit of progressive scans by setting the environmental variable "
-                  "`NVIMGCODEC_MAX_JPEG_SCANS` to the desired limit.";
+                  "`MTIMGCODEC_MAX_JPEG_SCANS` to the desired limit.";
             throw std::runtime_error(ss.str());
         }
         return nullptr;
@@ -171,7 +171,7 @@ std::unique_ptr<uint8_t[]> UncompressLow(const void* srcdata, FewerArgsForCompil
         cinfo.out_color_space = JCS_GRAYSCALE;
         break;
     case 3:
-        cinfo.out_color_space = sample_format == NVIMGCODEC_SAMPLEFORMAT_I_BGR ? JCS_EXT_BGR : JCS_RGB;
+        cinfo.out_color_space = sample_format == MTIMGCODEC_SAMPLEFORMAT_I_BGR ? JCS_EXT_BGR : JCS_RGB;
         break;
     default: {
         std::stringstream ss{};
@@ -330,17 +330,17 @@ std::unique_ptr<uint8_t[]> UncompressLow(const void* srcdata, FewerArgsForCompil
                     }
 
                     switch (sample_format) {
-                    case NVIMGCODEC_SAMPLEFORMAT_I_RGB:
+                    case MTIMGCODEC_SAMPLEFORMAT_I_RGB:
                         output_line[3 * i + 0] = r;
                         output_line[3 * i + 1] = g;
                         output_line[3 * i + 2] = b;
                         break;
-                    case NVIMGCODEC_SAMPLEFORMAT_I_BGR:
+                    case MTIMGCODEC_SAMPLEFORMAT_I_BGR:
                         output_line[3 * i + 0] = b;
                         output_line[3 * i + 1] = g;
                         output_line[3 * i + 2] = r;
                         break;
-                    case NVIMGCODEC_SAMPLEFORMAT_P_Y:
+                    case MTIMGCODEC_SAMPLEFORMAT_P_Y:
                         output_line[i] = 0.299f * r + 0.587f * g + 0.114f * b;
                         break;
                     default: {

@@ -26,7 +26,7 @@
 #include <string>
 #include <nvtx3/nvtx3.hpp>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 StdFileIoStream::StdFileIoStream(const std::string& path, bool to_write)
     : FileIoStream(path), path_(path)
@@ -107,4 +107,4 @@ void* StdFileIoStream::map(size_t offset, size_t size) const {
     return (void*)(buffer_data_ + offset);
 }
 
-} //namespace nvimgcodec
+} //namespace mtimgcodec

@@ -20,11 +20,11 @@
 #include <string>
 #include <vector>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -35,16 +35,16 @@ class DecodeParams
     DecodeParams();
     bool getEnableOrientation() {return decode_params_.apply_exif_orientation;}
     void setEnableOrientation(bool enable){decode_params_.apply_exif_orientation = enable;};
-    nvimgcodecColorSpec_t getColorSpec() {return color_spec_;}
-    void setColorSpec(nvimgcodecColorSpec_t color_spec){color_spec_ = color_spec;};
+    mtimgcodecColorSpec_t getColorSpec() {return color_spec_;}
+    void setColorSpec(mtimgcodecColorSpec_t color_spec){color_spec_ = color_spec;};
     bool getAllowAnyDepth() {return allow_any_depth_;}
     void setAllowAnyDepth(bool allow_any_depth){allow_any_depth_ = allow_any_depth;};
 
     static void exportToPython(py::module& m);
 
-    nvimgcodecDecodeParams_t decode_params_;
-    nvimgcodecColorSpec_t color_spec_;
+    mtimgcodecDecodeParams_t decode_params_;
+    mtimgcodecColorSpec_t color_spec_;
     bool allow_any_depth_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -52,8 +52,8 @@ SpacesInSquareBrackets: false
 ReflowComments: false
 FixNamespaceComments: true
 # SpacesBeforeTrailingComments: true
-MacroBlockBegin: "^NVIMGCODECAPI_TRY"
-MacroBlockEnd: "^NVIMGCODECAPI_CATCH.*$"
+MacroBlockBegin: "^MTIMGCODECAPI_TRY"
+MacroBlockEnd: "^MTIMGCODECAPI_CATCH.*$"
 TypenameMacros: ['CHECK_NULL']
 ...
 

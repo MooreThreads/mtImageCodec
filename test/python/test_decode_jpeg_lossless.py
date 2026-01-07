@@ -15,15 +15,15 @@
 
 from __future__ import annotations
 import numpy as np
-from nvidia import nvimgcodec
+from nvidia import mtimgcodec
 import pytest as t
 import os
-from utils import is_nvjpeg_lossless_supported, img_dir_path
+from utils import is_mtjpeg_lossless_supported, img_dir_path
 
 def get_ref(path):
     return os.path.splitext(path)[0] + '.npy'
 
-@t.mark.skipif(not is_nvjpeg_lossless_supported(), reason="requires at least CUDA compute capability 6.0 (Linux) or 7.0 (Otherwise)")
+@t.mark.skipif(not is_mtjpeg_lossless_supported(), reason="requires at least CUDA compute capability 6.0 (Linux) or 7.0 (Otherwise)")
 @t.mark.parametrize("image_path,dtype,precision",
                     [
                         ("jpeg/lossless/cat-1245673_640_grayscale_16bit.jpg", np.uint16, 16),
@@ -35,8 +35,8 @@ def get_ref(path):
 def test_decode_jpeg_lossless(image_path, dtype, precision):
     input_img_path = os.path.join(img_dir_path, image_path)
     ref_path = get_ref(input_img_path)
-    decoder = nvimgcodec.Decoder()
-    params = nvimgcodec.DecodeParams(color_spec=nvimgcodec.ColorSpec.UNCHANGED, allow_any_depth=True)
+    decoder = mtimgcodec.Decoder()
+    params = mtimgcodec.DecodeParams(color_spec=mtimgcodec.ColorSpec.UNCHANGED, allow_any_depth=True)
     img = decoder.read(input_img_path, params=params)
     img_cpu = np.array(img.cpu())
     assert(img.dtype == dtype)
@@ -44,12 +44,12 @@ def test_decode_jpeg_lossless(image_path, dtype, precision):
     ref = np.load(ref_path)
     np.testing.assert_allclose(img_cpu, ref)
 
-@t.mark.skipif(not is_nvjpeg_lossless_supported(), reason="requires at least CUDA compute capability 6.0 (Linux) or 7.0 (Otherwise)")
+@t.mark.skipif(not is_mtjpeg_lossless_supported(), reason="requires at least CUDA compute capability 6.0 (Linux) or 7.0 (Otherwise)")
 def test_decode_jpeg_lossless_default_decode_error():
     '''
     Conversion to uint8 RGB is not supported for lossless JPEGs, decoding should not work
     '''
     input_img_path = os.path.join(img_dir_path, "jpeg/lossless/cat-1245673_640_grayscale_16bit.jpg")
-    decoder = nvimgcodec.Decoder()
+    decoder = mtimgcodec.Decoder()
     img = decoder.read(input_img_path)
     assert img is None

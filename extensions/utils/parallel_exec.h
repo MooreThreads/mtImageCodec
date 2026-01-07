@@ -19,7 +19,7 @@
 
 #include <vector>
 #include <future>
-#include "nvimgcodec.h"
+#include "mtimgcodec.h"
 
 
 struct BlockParallelCtx {
@@ -31,7 +31,7 @@ struct BlockParallelCtx {
 };
 
 static void BlockParallelExec(void* task_ctx, void (*task)(int thread_id, int sample_idx, void* task_context), int num_tasks,
-    const nvimgcodecExecutionParams_t* exec_params)
+    const mtimgcodecExecutionParams_t* exec_params)
 {
     auto executor = exec_params->executor;
     int num_threads = executor->getNumThreads(executor->instance);

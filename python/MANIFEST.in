@@ -1,12 +1,12 @@
 global-include LICENSE.txt
 global-include Acknowledgements.txt
-recursive-include nvidia/nvimgcodec/include *.h
-recursive-include nvidia/nvimgcodec/include *.hpp
-recursive-include nvidia/nvimgcodec/include *.cuh
-recursive-include nvidia/nvimgcodec/include *.inl
-#recursive-include nvidia/nvimgcodec *.bin
-recursive-include nvidia/nvimgcodec *.so*
-recursive-include nvidia/nvimgcodec/extensions *.so.*
-recursive-exclude nvidia/nvimgcodec/extensions *.so
-recursive-include nvidia/nvimgcodec *.dll
-recursive-include nvidia/nvimgcodec *.pyd
+recursive-include nvidia/mtimgcodec/include *.h
+recursive-include nvidia/mtimgcodec/include *.hpp
+recursive-include nvidia/mtimgcodec/include *.cuh
+recursive-include nvidia/mtimgcodec/include *.inl
+#recursive-include nvidia/mtimgcodec *.bin
+recursive-include nvidia/mtimgcodec *.so*
+recursive-include nvidia/mtimgcodec/extensions *.so.*
+recursive-exclude nvidia/mtimgcodec/extensions *.so
+recursive-include nvidia/mtimgcodec *.dll
+recursive-include nvidia/mtimgcodec *.pyd

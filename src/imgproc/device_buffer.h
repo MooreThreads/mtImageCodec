@@ -17,22 +17,22 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 struct DeviceBuffer
 {
-    explicit DeviceBuffer(const nvimgcodecExecutionParams_t* exec_params = nullptr);
-    void resize(size_t new_size, cudaStream_t new_stream);
-    void alloc_impl(size_t new_size, cudaStream_t new_stream);
-    nvimgcodecDeviceAllocator_t* allocator;
+    explicit DeviceBuffer(const mtimgcodecExecutionParams_t* exec_params = nullptr);
+    void resize(size_t new_size, musaStream_t new_stream);
+    void alloc_impl(size_t new_size, musaStream_t new_stream);
+    mtimgcodecDeviceAllocator_t* allocator;
     std::shared_ptr<void> d_ptr;
     void* data = nullptr;
     size_t size = 0;
     size_t capacity = 0;
-    cudaStream_t stream = 0;
+    musaStream_t stream = 0;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

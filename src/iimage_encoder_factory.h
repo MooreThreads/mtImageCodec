@@ -17,11 +17,11 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IImageEncoder;
 
@@ -31,8 +31,8 @@ class IImageEncoderFactory
     virtual ~IImageEncoderFactory() = default;
     virtual std::string getEncoderId() const = 0;
     virtual std::string getCodecName() const = 0;
-    virtual nvimgcodecBackendKind_t getBackendKind() const = 0;
+    virtual mtimgcodecBackendKind_t getBackendKind() const = 0;
     virtual std::unique_ptr<IImageEncoder> createEncoder(
-        const nvimgcodecExecutionParams_t* exec_params, const char* options) const = 0;
+        const mtimgcodecExecutionParams_t* exec_params, const char* options) const = 0;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

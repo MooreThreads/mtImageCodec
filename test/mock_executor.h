@@ -20,13 +20,13 @@
 #include <gmock/gmock.h>
 #include "../src/iexecutor.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 
 class MockExecutor : public IExecutor
 {
   public:
-    MOCK_METHOD(nvimgcodecExecutorDesc_t*, getExecutorDesc, (), (override));
+    MOCK_METHOD(mtimgcodecExecutorDesc_t*, getExecutorDesc, (), (override));
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

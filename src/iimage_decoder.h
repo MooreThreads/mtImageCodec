@@ -17,14 +17,14 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include <string>
 #include <vector>
 #include "processing_results.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 class IDecodeState;
 class IImage;
 class ICodeStream;
@@ -33,16 +33,16 @@ class IImageDecoder
 {
   public:
     virtual ~IImageDecoder() = default;
-    virtual nvimgcodecBackendKind_t getBackendKind() const = 0;
-    virtual bool canDecode(const nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream, const nvimgcodecDecodeParams_t* params,
-        nvimgcodecProcessingStatus_t* status, int thread_idx) const = 0;
-    virtual bool decode(nvimgcodecImageDesc_t* image, const nvimgcodecCodeStreamDesc_t* code_stream,
-        const nvimgcodecDecodeParams_t* params, int thread_idx) = 0;
-    virtual bool decodeBatch(const nvimgcodecImageDesc_t** images, const nvimgcodecCodeStreamDesc_t** code_streams,
-        const nvimgcodecDecodeParams_t* params, int batch_size, int thread_idx) = 0;
+    virtual mtimgcodecBackendKind_t getBackendKind() const = 0;
+    virtual bool canDecode(const mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream, const mtimgcodecDecodeParams_t* params,
+        mtimgcodecProcessingStatus_t* status, int thread_idx) const = 0;
+    virtual bool decode(mtimgcodecImageDesc_t* image, const mtimgcodecCodeStreamDesc_t* code_stream,
+        const mtimgcodecDecodeParams_t* params, int thread_idx) = 0;
+    virtual bool decodeBatch(const mtimgcodecImageDesc_t** images, const mtimgcodecCodeStreamDesc_t** code_streams,
+        const mtimgcodecDecodeParams_t* params, int batch_size, int thread_idx) = 0;
     virtual bool hasDecodeBatch() const = 0;
     virtual int getMiniBatchSize() const = 0;
     virtual const char* decoderId() const = 0;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

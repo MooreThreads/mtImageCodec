@@ -17,14 +17,14 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <map>
 #include <string>
 #include <vector>
 #include "idirectory_scaner.h"
 #include "ilibrary_loader.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class ICodecRegistry;
 class ICodec;
@@ -40,8 +40,8 @@ class PluginFramework
         std::unique_ptr<IDirectoryScaner> directory_scaner, std::unique_ptr<ILibraryLoader> library_loader,
         const std::string& extensions_path);
     ~PluginFramework();
-    nvimgcodecStatus_t registerExtension(nvimgcodecExtension_t* extension, const nvimgcodecExtensionDesc_t* extension_desc);
-    nvimgcodecStatus_t unregisterExtension(nvimgcodecExtension_t extension);
+    mtimgcodecStatus_t registerExtension(mtimgcodecExtension_t* extension, const mtimgcodecExtensionDesc_t* extension_desc);
+    mtimgcodecStatus_t unregisterExtension(mtimgcodecExtension_t extension);
     void unregisterAllExtensions();
 
     void discoverAndLoadExtModules();
@@ -52,49 +52,49 @@ class PluginFramework
     {
         std::string path_;
         ILibraryLoader::LibraryHandle lib_handle_;
-        nvimgcodecExtensionModuleEntryFunc_t extension_entry_;
+        mtimgcodecExtensionModuleEntryFunc_t extension_entry_;
     };
 
     struct Extension
     {
-        nvimgcodecExtension_t handle_;
-        nvimgcodecExtensionDesc_t desc_;
+        mtimgcodecExtension_t handle_;
+        mtimgcodecExtensionDesc_t desc_;
         Module module_;
     };
 
-    nvimgcodecStatus_t registerExtension(
-        nvimgcodecExtension_t* extension, const nvimgcodecExtensionDesc_t* extension_desc, const Module& module);
-    nvimgcodecStatus_t unregisterExtension(std::map<std::string, Extension>::const_iterator it);
+    mtimgcodecStatus_t registerExtension(
+        mtimgcodecExtension_t* extension, const mtimgcodecExtensionDesc_t* extension_desc, const Module& module);
+    mtimgcodecStatus_t unregisterExtension(std::map<std::string, Extension>::const_iterator it);
 
     ICodec* ensureExistsAndRetrieveCodec(const char* codec_name);
 
-    nvimgcodecStatus_t registerEncoder(const nvimgcodecEncoderDesc_t* desc, float priority);
-    nvimgcodecStatus_t unregisterEncoder(const nvimgcodecEncoderDesc_t* desc);
-    nvimgcodecStatus_t registerDecoder(const nvimgcodecDecoderDesc_t* desc, float priority);
-    nvimgcodecStatus_t unregisterDecoder(const nvimgcodecDecoderDesc_t* desc);
-    nvimgcodecStatus_t registerParser(const nvimgcodecParserDesc_t* desc, float priority);
-    nvimgcodecStatus_t unregisterParser(const nvimgcodecParserDesc_t* desc);
+    mtimgcodecStatus_t registerEncoder(const mtimgcodecEncoderDesc_t* desc, float priority);
+    mtimgcodecStatus_t unregisterEncoder(const mtimgcodecEncoderDesc_t* desc);
+    mtimgcodecStatus_t registerDecoder(const mtimgcodecDecoderDesc_t* desc, float priority);
+    mtimgcodecStatus_t unregisterDecoder(const mtimgcodecDecoderDesc_t* desc);
+    mtimgcodecStatus_t registerParser(const mtimgcodecParserDesc_t* desc, float priority);
+    mtimgcodecStatus_t unregisterParser(const mtimgcodecParserDesc_t* desc);
 
-    nvimgcodecStatus_t log(const nvimgcodecDebugMessageSeverity_t message_severity, const nvimgcodecDebugMessageCategory_t message_category,
-        const nvimgcodecDebugMessageData_t* callback_data);
+    mtimgcodecStatus_t log(const mtimgcodecDebugMessageSeverity_t message_severity, const mtimgcodecDebugMessageCategory_t message_category,
+        const mtimgcodecDebugMessageData_t* callback_data);
 
-    static nvimgcodecStatus_t static_register_encoder(void* instance, const nvimgcodecEncoderDesc_t* desc, float priority);
-    static nvimgcodecStatus_t static_unregister_encoder(void* instance, const nvimgcodecEncoderDesc_t* desc);
-    static nvimgcodecStatus_t static_register_decoder(void* instance, const nvimgcodecDecoderDesc_t* desc, float priority);
-    static nvimgcodecStatus_t static_unregister_decoder(void* instance, const nvimgcodecDecoderDesc_t* desc);
-    static nvimgcodecStatus_t static_register_parser(void* instance, const nvimgcodecParserDesc_t* desc, float priority);
-    static nvimgcodecStatus_t static_unregister_parser(void* instance, const nvimgcodecParserDesc_t* desc);
+    static mtimgcodecStatus_t static_register_encoder(void* instance, const mtimgcodecEncoderDesc_t* desc, float priority);
+    static mtimgcodecStatus_t static_unregister_encoder(void* instance, const mtimgcodecEncoderDesc_t* desc);
+    static mtimgcodecStatus_t static_register_decoder(void* instance, const mtimgcodecDecoderDesc_t* desc, float priority);
+    static mtimgcodecStatus_t static_unregister_decoder(void* instance, const mtimgcodecDecoderDesc_t* desc);
+    static mtimgcodecStatus_t static_register_parser(void* instance, const mtimgcodecParserDesc_t* desc, float priority);
+    static mtimgcodecStatus_t static_unregister_parser(void* instance, const mtimgcodecParserDesc_t* desc);
 
-    static nvimgcodecStatus_t static_log(void* instance, const nvimgcodecDebugMessageSeverity_t message_severity,
-        const nvimgcodecDebugMessageCategory_t message_category, const nvimgcodecDebugMessageData_t* callback_data);
+    static mtimgcodecStatus_t static_log(void* instance, const mtimgcodecDebugMessageSeverity_t message_severity,
+        const mtimgcodecDebugMessageCategory_t message_category, const mtimgcodecDebugMessageData_t* callback_data);
 
     ILogger* logger_;
     std::unique_ptr<IEnvironment> env_;
     std::unique_ptr<IDirectoryScaner> directory_scaner_;
     std::unique_ptr<ILibraryLoader> library_loader_;
     std::map<std::string, Extension> extensions_;
-    nvimgcodecFrameworkDesc_t framework_desc_;
+    mtimgcodecFrameworkDesc_t framework_desc_;
     ICodecRegistry* codec_registry_;
     std::vector<std::string> extension_paths_;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

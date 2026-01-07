@@ -22,14 +22,14 @@
 
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 EncodeParams::EncodeParams()
     : jpeg2k_encode_params_{}
     , jpeg_encode_params_{}
-    , encode_params_{NVIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(nvimgcodecEncodeParams_t), nullptr, 95, 50}
-    , chroma_subsampling_{NVIMGCODEC_SAMPLING_444}
-    , color_spec_{NVIMGCODEC_COLORSPEC_UNCHANGED}
+    , encode_params_{MTIMGCODEC_STRUCTURE_TYPE_ENCODE_PARAMS, sizeof(mtimgcodecEncodeParams_t), nullptr, 95, 50}
+    , chroma_subsampling_{MTIMGCODEC_SAMPLING_444}
+    , color_spec_{MTIMGCODEC_COLORSPEC_UNCHANGED}
 {
 }
 
@@ -38,7 +38,7 @@ void EncodeParams::exportToPython(py::module& m)
     // clang-format off
     py::class_<EncodeParams>(m, "EncodeParams", "Class to define parameters for image encoding operations.")
         .def(py::init([]() { return EncodeParams{}; }), "Default constructor that initializes the EncodeParams object with default settings.")
-        .def(py::init([](float quality, float target_psnr, nvimgcodecColorSpec_t color_spec, nvimgcodecChromaSubsampling_t chroma_subsampling,
+        .def(py::init([](float quality, float target_psnr, mtimgcodecColorSpec_t color_spec, mtimgcodecChromaSubsampling_t chroma_subsampling,
                           std::optional<JpegEncodeParams> jpeg_encode_params, std::optional<Jpeg2kEncodeParams> jpeg2k_encode_params) {
             EncodeParams p;
             p.encode_params_.quality = quality;
@@ -52,8 +52,8 @@ void EncodeParams::exportToPython(py::module& m)
         }),
              "quality"_a = 95, 
             "target_psnr"_a = 50, 
-            "color_spec"_a = NVIMGCODEC_COLORSPEC_UNCHANGED, 
-            "chroma_subsampling"_a = NVIMGCODEC_SAMPLING_444,
+            "color_spec"_a = MTIMGCODEC_COLORSPEC_UNCHANGED, 
+            "chroma_subsampling"_a = MTIMGCODEC_SAMPLING_444,
             "jpeg_encode_params"_a = py::none(),
             "jpeg2k_encode_params"_a = py::none(),
             R"pbdoc(
@@ -102,4 +102,4 @@ void EncodeParams::exportToPython(py::module& m)
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

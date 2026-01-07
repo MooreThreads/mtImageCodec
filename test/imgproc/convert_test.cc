@@ -20,7 +20,7 @@
 #include "imgproc/convert_test_static.h"
 #include "imgproc/math_util.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 TEST(ConvertSat, float2int) {
   for (int exp = -10; exp < 100; exp++) {
@@ -120,4 +120,4 @@ TEST(ConvertNorm, int8uint16) {
 }
 
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

@@ -17,26 +17,26 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "iimage_decoder.h"
 #include "iimage_decoder_factory.h"
 #include "image_generic_codec.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class ImageGenericDecoder : public ImageGenericCodec<ImageGenericDecoder, IImageDecoderFactory, IImageDecoder> {
   public:
     explicit ImageGenericDecoder(
-            ILogger* logger, ICodecRegistry* codec_registry, const nvimgcodecExecutionParams_t* exec_params, const char* options = nullptr)
+            ILogger* logger, ICodecRegistry* codec_registry, const mtimgcodecExecutionParams_t* exec_params, const char* options = nullptr)
                 : Base(logger, codec_registry, exec_params, options) {}
     
     ~ImageGenericDecoder() override = default;
 
     void canDecode(const std::vector<ICodeStream*>& code_streams, const std::vector<IImage*>& images,
-            const nvimgcodecDecodeParams_t* params, nvimgcodecProcessingStatus_t* processing_status, int force_format) noexcept;
+            const mtimgcodecDecodeParams_t* params, mtimgcodecProcessingStatus_t* processing_status, int force_format) noexcept;
 
     ProcessingResultsPromise::FutureImpl decode(
-        const std::vector<ICodeStream*>& code_streams, const std::vector<IImage*>& images, const nvimgcodecDecodeParams_t* params) noexcept;
+        const std::vector<ICodeStream*>& code_streams, const std::vector<IImage*>& images, const mtimgcodecDecodeParams_t* params) noexcept;
 
     using Base = ImageGenericCodec<ImageGenericDecoder, IImageDecoderFactory, IImageDecoder>;
     using Factory = IImageDecoderFactory;
@@ -62,7 +62,7 @@ class ImageGenericDecoder : public ImageGenericCodec<ImageGenericDecoder, IImage
     }
 
     static std::unique_ptr<IImageDecoder> createInstance(
-        const Factory* factory, const nvimgcodecExecutionParams_t* exec_params, const char* options)
+        const Factory* factory, const mtimgcodecExecutionParams_t* exec_params, const char* options)
     {
         return factory->createDecoder(exec_params, options);
     }
@@ -80,17 +80,17 @@ class ImageGenericDecoder : public ImageGenericCodec<ImageGenericDecoder, IImage
     }
 
     void sortSamples();
-    nvimgcodecProcessingStatus_t canProcessImpl(Entry& sample, ProcessorEntry* processor, int tid) noexcept;
+    mtimgcodecProcessingStatus_t canProcessImpl(Entry& sample, ProcessorEntry* processor, int tid) noexcept;
     bool processImpl(Entry& sample, int tid) noexcept;
     bool processBatchImpl(ProcessorEntry& processor) noexcept;
     bool allocateTempBuffers(Entry& sample);
-    void copyToOutputBuffer(const nvimgcodecImageInfo_t& output_info, const nvimgcodecImageInfo_t& info);
+    void copyToOutputBuffer(const mtimgcodecImageInfo_t& output_info, const mtimgcodecImageInfo_t& info);
 
-    const nvimgcodecDecodeParams_t* curr_params_;
+    const mtimgcodecDecodeParams_t* curr_params_;
 
     // to sort
     std::vector<uint8_t> subsampling_score_;
     std::vector<uint64_t> area_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

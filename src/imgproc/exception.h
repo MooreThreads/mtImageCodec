@@ -20,9 +20,9 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <cuda_runtime.h>
+#include <musa_runtime.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 enum Status
 {
@@ -79,20 +79,20 @@ class Exception : public std::exception
 
 #define CHECK_CUDA(call)                                       \
     {                                                          \
-        cudaError_t _e = (call);                               \
-        if (_e != cudaSuccess) {                               \
+        musaError_t _e = (call);                               \
+        if (_e != musaSuccess) {                               \
             std::stringstream _error;                          \
             _error << "CUDA Runtime failure: '#" << std::to_string(_e) << "'"; \
             FatalError(CUDA_CALL_ERROR, _error.str());         \
         }                                                      \
     }
 
-#define CHECK_NVIMGCODEC(call)                                   \
+#define CHECK_MTIMGCODEC(call)                                   \
     {                                                           \
-        nvimgcodecStatus_t _e = (call);                          \
-        if (_e != NVIMGCODEC_STATUS_SUCCESS) {                   \
+        mtimgcodecStatus_t _e = (call);                          \
+        if (_e != MTIMGCODEC_STATUS_SUCCESS) {                   \
             std::stringstream _error;                           \
-            _error << "nvImageCodec failure: '#" << std::to_string(_e) << "'"; \
+            _error << "mtImageCodec failure: '#" << std::to_string(_e) << "'"; \
             throw std::runtime_error(_error.str());             \
         }                                                       \
     }
@@ -100,8 +100,8 @@ class Exception : public std::exception
 
 #define LOG_CUDA_ERROR(call)                                            \
     {                                                                   \
-        cudaError_t _e = (call);                                        \
-        if (_e != cudaSuccess) {                                        \
+        musaError_t _e = (call);                                        \
+        if (_e != musaSuccess) {                                        \
             std::stringstream _error;                                   \
             std::cerr << "CUDA Runtime failure: '#" << std::to_string(_e) << std::endl; \
         }                                                               \
@@ -109,12 +109,12 @@ class Exception : public std::exception
 
  #define CHECK_CU(call)                                                                             \
      {                                                                                              \
-         CUresult _e = (call);                                                                      \
-         if (_e != CUDA_SUCCESS) {                                                                  \
+         MUresult _e = (call);                                                                      \
+         if (_e != MUSA_SUCCESS) {                                                                  \
              std::stringstream _error;                                                              \
              _error << "CUDA Driver API failure: '#" << std::to_string(_e) << "'";                  \
              FatalError(CUDA_CALL_ERROR, _error.str());                                             \
          }                                                                                          \
      }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

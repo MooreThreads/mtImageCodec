@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <memory>
 #include <vector>
@@ -29,20 +29,20 @@
 #include "../src/icode_stream.h"
 #include "../src/iimage.h"
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class MockImageDecoder : public IImageDecoder
 {
   public:
-    MOCK_METHOD(nvimgcodecBackendKind_t, getBackendKind, (), (const, override));
+    MOCK_METHOD(mtimgcodecBackendKind_t, getBackendKind, (), (const, override));
     MOCK_METHOD(void, canDecode,
-        (const std::vector<ICodeStream*>&, const std::vector<IImage*>&, const nvimgcodecDecodeParams_t*, std::vector<bool>*,
-            std::vector<nvimgcodecProcessingStatus_t>*),
+        (const std::vector<ICodeStream*>&, const std::vector<IImage*>&, const mtimgcodecDecodeParams_t*, std::vector<bool>*,
+            std::vector<mtimgcodecProcessingStatus_t>*),
         (const, override));
     MOCK_METHOD(ProcessingResultsPromise::FutureImpl, decode,
-        (IDecodeState*, const std::vector<ICodeStream*>&, const std::vector<IImage*>&, const nvimgcodecDecodeParams_t*), (override));
+        (IDecodeState*, const std::vector<ICodeStream*>&, const std::vector<IImage*>&, const mtimgcodecDecodeParams_t*), (override));
     MOCK_METHOD(const char*, decoderId, (), (const, override));
 };
 
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

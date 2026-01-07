@@ -18,7 +18,7 @@
 #include <extensions/libtiff/libtiff_ext.h>
 #include "common_ext_decoder_test.h"
 #include <gtest/gtest.h>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <parsers/tiff.h>
 #include <parsers/parser_test_utils.h>
 #include <test_utils.h>
@@ -27,12 +27,12 @@
 #include <string>
 #include <vector>
 #include <filesystem>
-#include "nvimgcodec_tests.h"
+#include "mtimgcodec_tests.h"
 
 using ::testing::Combine;
 using ::testing::Values;
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class LibtiffExtDecoderTest : public CommonExtDecoderTestWithPathAndFormat
 {
@@ -41,16 +41,16 @@ class LibtiffExtDecoderTest : public CommonExtDecoderTestWithPathAndFormat
     {
         CommonExtDecoderTestWithPathAndFormat::SetUp();
 
-        nvimgcodecExtensionDesc_t tiff_parser_extension_desc{
-            NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_tiff_parser_extension_desc(&tiff_parser_extension_desc));
+        mtimgcodecExtensionDesc_t tiff_parser_extension_desc{
+            MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_tiff_parser_extension_desc(&tiff_parser_extension_desc));
         extensions_.emplace_back();
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecExtensionCreate(instance_, &extensions_.back(), &tiff_parser_extension_desc));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecExtensionCreate(instance_, &extensions_.back(), &tiff_parser_extension_desc));
 
-        nvimgcodecExtensionDesc_t libtiff_extension_desc{NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), 0};
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, get_libtiff_extension_desc(&libtiff_extension_desc));
+        mtimgcodecExtensionDesc_t libtiff_extension_desc{MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, get_libtiff_extension_desc(&libtiff_extension_desc));
         extensions_.emplace_back();
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecExtensionCreate(instance_, &extensions_.back(), &libtiff_extension_desc));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecExtensionCreate(instance_, &extensions_.back(), &libtiff_extension_desc));
 
         CommonExtDecoderTestWithPathAndFormat::CreateDecoder();
     }
@@ -71,15 +71,15 @@ INSTANTIATE_TEST_SUITE_P(LIBTIFF_DECODE,
             "tiff/cat-300572_640_grayscale.tiff",
             "tiff/cat-300572_640_no_compression.tiff"
         ), Values (
-            NVIMGCODEC_SAMPLEFORMAT_I_RGB,
-            NVIMGCODEC_SAMPLEFORMAT_I_BGR,
-            NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED,
-            NVIMGCODEC_SAMPLEFORMAT_P_RGB,
-            NVIMGCODEC_SAMPLEFORMAT_P_BGR,
-            NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED,
-            NVIMGCODEC_SAMPLEFORMAT_P_Y
+            MTIMGCODEC_SAMPLEFORMAT_I_RGB,
+            MTIMGCODEC_SAMPLEFORMAT_I_BGR,
+            MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED,
+            MTIMGCODEC_SAMPLEFORMAT_P_RGB,
+            MTIMGCODEC_SAMPLEFORMAT_P_BGR,
+            MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED,
+            MTIMGCODEC_SAMPLEFORMAT_P_Y
         )
     )
 );
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

@@ -2,7 +2,7 @@
 SETLOCAL
 
 REM This script expects:
-REM  * nvImageCodec python wheel to be in the same folder
+REM  * mtImageCodec python wheel to be in the same folder
 
 REM Usage: test.bat <cuda-version-major > <path-to-python>
 REM Example: test.bat 11 ..\Python3.9\
@@ -34,14 +34,14 @@ echo Installing python requirements
 python.exe -m pip install --upgrade pip setuptools wheel
 pip install --ignore-requires-python -r requirements_win_cu%CUDA_VERSION_MAJOR%.txt
 
-set PATH=%cd%\.venv\Lib\site-packages\nvidia\nvjpeg\bin;%PATH%
-set PATH=%cd%\.venv\Lib\site-packages\nvidia\nvjpeg2k\bin;%PATH%
-set PATH=%cd%\.venv\Lib\site-packages\nvidia\nvtiff\bin;%PATH%
+set PATH=%cd%\.venv\Lib\site-packages\nvidia\mtjpeg\bin;%PATH%
+set PATH=%cd%\.venv\Lib\site-packages\nvidia\mtjpeg2k\bin;%PATH%
+set PATH=%cd%\.venv\Lib\site-packages\nvidia\mttiff\bin;%PATH%
 set PATH=%cd%\.venv\Lib\site-packages\nvidia\nvcomp;%PATH%
 
-set NVIMGCODEC_EXTENSIONS_PATH=%cd%\..\extensions
+set MTIMGCODEC_EXTENSIONS_PATH=%cd%\..\extensions
 
-echo Installing nvImageCodec python wheel(s) from current folder
+echo Installing mtImageCodec python wheel(s) from current folder
 for %%G in (".\*.whl") do (
     echo Found and installing: %%G
     pip install -I %%G
@@ -57,7 +57,7 @@ pytest -v .\python
 if %errorlevel% neq 0 set TEST_RETURN_CODE=%errorlevel%
 
 echo Runing unit tests
-nvimgcodec_tests.exe --resources_dir ..\resources
+mtimgcodec_tests.exe --resources_dir ..\resources
 if %errorlevel% neq 0 set TEST_RETURN_CODE=%errorlevel%
 
 if %TEST_RETURN_CODE% neq 0 echo "tests failed" & exit /b %TEST_RETURN_CODE%

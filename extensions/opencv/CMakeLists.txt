@@ -26,8 +26,8 @@ add_library(${EXT_LIBRARY_NAME}_obj OBJECT ${EXT_SRCS})
 add_library(${EXT_LIBRARY_NAME} SHARED $<TARGET_OBJECTS:${EXT_LIBRARY_NAME}_obj> ext_module.cpp)
 add_library(${EXT_LIBRARY_NAME}_static STATIC $<TARGET_OBJECTS:${EXT_LIBRARY_NAME}_obj>)
 
-target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC nvimgcodec)
-target_link_libraries(${EXT_LIBRARY_NAME}_static PUBLIC nvimgcodec)
+target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC mtimgcodec)
+target_link_libraries(${EXT_LIBRARY_NAME}_static PUBLIC mtimgcodec)
 
 target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC ${OpenCV_LIBRARIES})
 target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC ${JPEG_LIBRARY})
@@ -36,8 +36,8 @@ target_link_libraries(${EXT_LIBRARY_NAME} PUBLIC ${TIFF_LIBRARY_DEPS})
 
 if(UNIX)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -Wall -fPIC -fvisibility=hidden -Wl,--exclude-libs,ALL")
-  target_link_libraries(${EXT_LIBRARY_NAME} PRIVATE "${NVIMGCODEC_COMMON_DEPENDENCIES}")
-  target_link_libraries(${EXT_LIBRARY_NAME}_static PRIVATE "${NVIMGCODEC_COMMON_DEPENDENCIES}")
+  target_link_libraries(${EXT_LIBRARY_NAME} PRIVATE "${MTIMGCODEC_COMMON_DEPENDENCIES}")
+  target_link_libraries(${EXT_LIBRARY_NAME}_static PRIVATE "${MTIMGCODEC_COMMON_DEPENDENCIES}")
 
   set_target_properties(${EXT_LIBRARY_NAME} ${EXT_LIBRARY_NAME}_static PROPERTIES
     POSITION_INDEPENDENT_CODE ON

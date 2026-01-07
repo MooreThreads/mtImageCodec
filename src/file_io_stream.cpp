@@ -22,7 +22,7 @@
 
 #include <cassert>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 std::unique_ptr<FileIoStream> FileIoStream::open(
     const std::string& uri, bool read_ahead, bool use_mmap, bool to_write)
@@ -45,4 +45,4 @@ std::unique_ptr<FileIoStream> FileIoStream::open(
     return std::unique_ptr<FileIoStream>(new StdFileIoStream(processed_uri, to_write));
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

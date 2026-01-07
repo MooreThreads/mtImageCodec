@@ -17,17 +17,17 @@
 
 #pragma once
 
-#include <cuda.h>
-#include <cuda_runtime.h>
+#include <musa.h>
+#include <musa_runtime.h>
 #include <iostream>
 #include <stdexcept>
 
-namespace nvimgcodec { namespace {
+namespace mtimgcodec { namespace {
 
 bool cuInitChecked()
 {
-    static CUresult res = cuInit(0);
-    return res == CUDA_SUCCESS;
+    static MUresult res = muInit(0);
+    return res == MUSA_SUCCESS;
 }
 
 // /**
@@ -48,7 +48,7 @@ class DeviceGuard
                 "Check your library paths and if the driver is installed correctly.");
         }
 
-        if (cuCtxGetCurrent(&old_context_) != CUDA_SUCCESS) {
+        if (muCtxGetCurrent(&old_context_) != MUSA_SUCCESS) {
             throw std::runtime_error("Unable to get current CUDA context");
         }
     }
@@ -65,10 +65,10 @@ class DeviceGuard
                     "Failed to load libcuda.so. "
                     "Check your library paths and if the driver is installed correctly.");
             }
-            if (cuCtxGetCurrent(&old_context_) != CUDA_SUCCESS) {
+            if (muCtxGetCurrent(&old_context_) != MUSA_SUCCESS) {
                 throw std::runtime_error("Unable to get current CUDA context");
             }
-            if (cudaSetDevice(new_device) != cudaSuccess) {
+            if (musaSetDevice(new_device) != musaSuccess) {
                 throw std::runtime_error("Unable to set device");
             }
         }
@@ -77,15 +77,15 @@ class DeviceGuard
     ~DeviceGuard()
     {
         if (old_context_ != NULL) {
-            CUresult err = cuCtxSetCurrent(old_context_);
-            if (err != CUDA_SUCCESS) {
+            MUresult err = muCtxSetCurrent(old_context_);
+            if (err != MUSA_SUCCESS) {
                 std::cerr << "Failed to recover from DeviceGuard: " << err << std::endl;
             }
         }
     }
 
   private:
-    CUcontext old_context_;
+    MUcontext old_context_;
 };
 
-} } // namespace nvimgcodec
+} } // namespace mtimgcodec

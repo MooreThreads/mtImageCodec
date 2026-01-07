@@ -17,11 +17,11 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -35,12 +35,12 @@ class BackendParams
     void setLoadHint(float load_hint) { backend_params_.load_hint = load_hint; };
 
     bool getLoadHintPolicy() { return backend_params_.load_hint_policy; }
-    void setLoadHintPolicy(nvimgcodecLoadHintPolicy_t load_hint_policy) { backend_params_.load_hint_policy = load_hint_policy; };
+    void setLoadHintPolicy(mtimgcodecLoadHintPolicy_t load_hint_policy) { backend_params_.load_hint_policy = load_hint_policy; };
 
 
     static void exportToPython(py::module& m);
 
-    nvimgcodecBackendParams_t backend_params_;
+    mtimgcodecBackendParams_t backend_params_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

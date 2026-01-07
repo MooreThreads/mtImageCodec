@@ -20,17 +20,17 @@
 #include "imgproc/exception.h"
 #include "log.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 DefaultExecutor::DefaultExecutor(ILogger* logger, int num_threads)
     : logger_(logger)
-    , desc_{NVIMGCODEC_STRUCTURE_TYPE_EXECUTOR_DESC, sizeof(nvimgcodecExecutorDesc_t), nullptr, this, &static_schedule, &static_run,
+    , desc_{MTIMGCODEC_STRUCTURE_TYPE_EXECUTOR_DESC, sizeof(mtimgcodecExecutorDesc_t), nullptr, this, &static_schedule, &static_run,
           &static_wait, &static_get_num_threads}
     , num_threads_(num_threads)
 {
     const int cpu_cores_count = std::thread::hardware_concurrency();
     if (cpu_cores_count > 0 && num_threads_ > cpu_cores_count - 1) { // -1 because we also use the main thread.
-        NVIMGCODEC_LOG_WARNING(logger_, "Requested " << num_threads_ << " threads but there are only " << cpu_cores_count
+        MTIMGCODEC_LOG_WARNING(logger_, "Requested " << num_threads_ << " threads but there are only " << cpu_cores_count
                                                      << " CPU cores available. Will limit to " << cpu_cores_count - 1
                                                      << " threads to maximize performance");
         num_threads_ = cpu_cores_count - 1;
@@ -39,7 +39,7 @@ DefaultExecutor::DefaultExecutor(ILogger* logger, int num_threads)
         // Only setting a higher number when explicitly requested.
         num_threads_ = std::max(1, cpu_cores_count - 1);
     }
-    NVIMGCODEC_LOG_INFO(logger_,
+    MTIMGCODEC_LOG_INFO(logger_,
         "Requested num_threads=" << num_threads << ", cpu_cores_count=" << cpu_cores_count << ", selected num_threads=" << num_threads_);
 }
 
@@ -47,12 +47,12 @@ DefaultExecutor::~DefaultExecutor()
 {
 }
 
-nvimgcodecExecutorDesc_t* DefaultExecutor::getExecutorDesc()
+mtimgcodecExecutorDesc_t* DefaultExecutor::getExecutorDesc()
 {
     return &desc_;
 }
 
-nvimgcodecStatus_t DefaultExecutor::schedule_impl(int device_id, int sample_idx, void* task_context, bool start_immediately,
+mtimgcodecStatus_t DefaultExecutor::schedule_impl(int device_id, int sample_idx, void* task_context, bool start_immediately,
     void (*task)(int thread_id, int sample_idx, void* task_context))
 {
     try {
@@ -66,31 +66,31 @@ nvimgcodecStatus_t DefaultExecutor::schedule_impl(int device_id, int sample_idx,
         if (start_immediately)
             thread_pool.run();
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(logger_, e.what());
-        return NVIMGCODEC_STATUS_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(logger_, e.what());
+        return MTIMGCODEC_STATUS_INTERNAL_ERROR;
     }
 
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t DefaultExecutor::run(int device_id)
+mtimgcodecStatus_t DefaultExecutor::run(int device_id)
 {
     auto it = device_id2thread_pool_.find(device_id);
     if (it == device_id2thread_pool_.end()) {
-        return NVIMGCODEC_STATUS_INTERNAL_ERROR;
+        return MTIMGCODEC_STATUS_INTERNAL_ERROR;
     }
     it->second.run();
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t DefaultExecutor::wait(int device_id)
+mtimgcodecStatus_t DefaultExecutor::wait(int device_id)
 {
     auto it = device_id2thread_pool_.find(device_id);
     if (it == device_id2thread_pool_.end()) {
-        return NVIMGCODEC_STATUS_INTERNAL_ERROR;
+        return MTIMGCODEC_STATUS_INTERNAL_ERROR;
     }
     it->second.wait();
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
 int DefaultExecutor::get_num_threads() const
@@ -98,7 +98,7 @@ int DefaultExecutor::get_num_threads() const
     return num_threads_;
 }
 
-nvimgcodecStatus_t DefaultExecutor::static_schedule(
+mtimgcodecStatus_t DefaultExecutor::static_schedule(
     void* instance, int device_id, int sample_idx, void* task_context, void (*task)(int thread_id, int sample_idx, void* task_context))
 {
     try {
@@ -106,29 +106,29 @@ nvimgcodecStatus_t DefaultExecutor::static_schedule(
         DefaultExecutor* handle = reinterpret_cast<DefaultExecutor*>(instance);
         return handle->schedule_impl(device_id, sample_idx, task_context, false, task);
     } catch (std::exception& e) {
-        return NVIMGCODEC_STATUS_EXECUTION_FAILED;
+        return MTIMGCODEC_STATUS_EXECUTION_FAILED;
     }
 }
 
-nvimgcodecStatus_t DefaultExecutor::static_run(void* instance, int device_id)
+mtimgcodecStatus_t DefaultExecutor::static_run(void* instance, int device_id)
 {
     try {
         CHECK_NULL(instance);
         DefaultExecutor* handle = reinterpret_cast<DefaultExecutor*>(instance);
         return handle->run(device_id);
     } catch (std::exception& e) {
-        return NVIMGCODEC_STATUS_EXECUTION_FAILED;
+        return MTIMGCODEC_STATUS_EXECUTION_FAILED;
     }
 }
 
-nvimgcodecStatus_t DefaultExecutor::static_wait(void* instance, int device_id)
+mtimgcodecStatus_t DefaultExecutor::static_wait(void* instance, int device_id)
 {
     try {
         CHECK_NULL(instance);
         DefaultExecutor* handle = reinterpret_cast<DefaultExecutor*>(instance);
         return handle->wait(device_id);
     } catch (std::exception& e) {
-        return NVIMGCODEC_STATUS_EXECUTION_FAILED;
+        return MTIMGCODEC_STATUS_EXECUTION_FAILED;
     }
 }
 
@@ -139,8 +139,8 @@ int DefaultExecutor::static_get_num_threads(void* instance)
         DefaultExecutor* handle = reinterpret_cast<DefaultExecutor*>(instance);
         return handle->get_num_threads();
     } catch (std::exception& e) {
-        return NVIMGCODEC_STATUS_EXECUTION_FAILED;
+        return MTIMGCODEC_STATUS_EXECUTION_FAILED;
     }
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

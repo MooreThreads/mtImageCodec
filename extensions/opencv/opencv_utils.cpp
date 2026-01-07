@@ -28,9 +28,9 @@ void colorConvert(cv::Mat& img, cv::ColorConversionCodes conversion)
 }
 
 template <typename DestType, typename SrcType>
-nvimgcodecStatus_t convertPlanarFromCvMat(DestType* destinationBuffer, uint32_t plane_stride, uint32_t row_stride_bytes, const cv::Mat& source_image)
+mtimgcodecStatus_t convertPlanarFromCvMat(DestType* destinationBuffer, uint32_t plane_stride, uint32_t row_stride_bytes, const cv::Mat& source_image)
 {
-    using nvimgcodec::ConvertSatNorm;
+    using mtimgcodec::ConvertSatNorm;
     std::vector<cv::Mat> planes;
     cv::split(source_image, planes);
     size_t height = source_image.size[0];
@@ -47,13 +47,13 @@ nvimgcodecStatus_t convertPlanarFromCvMat(DestType* destinationBuffer, uint32_t 
             }
         }
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
 template <typename DestType, typename SrcType>
-nvimgcodecStatus_t convertInterleavedFromCvMat(DestType* destinationBuffer, uint32_t row_stride_bytes, const cv::Mat& source_image)
+mtimgcodecStatus_t convertInterleavedFromCvMat(DestType* destinationBuffer, uint32_t row_stride_bytes, const cv::Mat& source_image)
 {
-    using nvimgcodec::ConvertSatNorm;
+    using mtimgcodec::ConvertSatNorm;
     size_t height = source_image.size[0];
     size_t width = source_image.size[1];
     size_t channels = source_image.channels();
@@ -66,10 +66,10 @@ nvimgcodecStatus_t convertInterleavedFromCvMat(DestType* destinationBuffer, uint
             }
         }
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t convertPlanarFromCvMat(const nvimgcodecImageInfo_t& destination, const cv::Mat& source)
+mtimgcodecStatus_t convertPlanarFromCvMat(const mtimgcodecImageInfo_t& destination, const cv::Mat& source)
 {
 
 #define CaseConvertPlanar(OUT_SAMPLE_TYPE, OutType)                                                  \
@@ -88,23 +88,23 @@ nvimgcodecStatus_t convertPlanarFromCvMat(const nvimgcodecImageInfo_t& destinati
                 destination.plane_info[0].row_stride,                                                \
                 source);                                                                             \
         default:                                                                                     \
-            return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                                     \
+            return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                                     \
         }                                                                                            \
         break;
 
     switch (destination.plane_info[0].sample_type) {
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
     default:
-        return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
+        return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
     }
 #undef CaseConvertPlanar
 }
 
-nvimgcodecStatus_t convertInterleavedFromCvMat(const nvimgcodecImageInfo_t& destination, const cv::Mat& source)
+mtimgcodecStatus_t convertInterleavedFromCvMat(const mtimgcodecImageInfo_t& destination, const cv::Mat& source)
 {
 
 #define CaseConvertInterleaved(OUT_SAMPLE_TYPE, OutType)                                                       \
@@ -117,27 +117,27 @@ nvimgcodecStatus_t convertInterleavedFromCvMat(const nvimgcodecImageInfo_t& dest
             return convertInterleavedFromCvMat<OutType, uint16_t>(                                             \
                 reinterpret_cast<OutType*>(destination.buffer), destination.plane_info[0].row_stride, source); \
         default:                                                                                               \
-            return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                                               \
+            return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                                               \
         }                                                                                                      \
         break;
 
     switch (destination.plane_info[0].sample_type) {
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
     default:
-        return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
+        return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
     }
 
 #undef CaseConvertInterleaved
 }
 
-nvimgcodecStatus_t convertFromCvMat(nvimgcodecImageInfo_t& destination, const cv::Mat& source)
+mtimgcodecStatus_t convertFromCvMat(mtimgcodecImageInfo_t& destination, const cv::Mat& source)
 {
-    if (destination.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_RGB || destination.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_BGR ||
-        destination.sample_format == NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED) {
+    if (destination.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_RGB || destination.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_BGR ||
+        destination.sample_format == MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED) {
         return convertPlanarFromCvMat(destination, source);
     } else {
         return convertInterleavedFromCvMat(destination, source);
@@ -145,13 +145,13 @@ nvimgcodecStatus_t convertFromCvMat(nvimgcodecImageInfo_t& destination, const cv
 }
 
 template <typename SrcType, typename DstType>
-nvimgcodecStatus_t convertPlanarToCvMat(const nvimgcodecImageInfo_t& source, cv::Mat& destination_image)
+mtimgcodecStatus_t convertPlanarToCvMat(const mtimgcodecImageInfo_t& source, cv::Mat& destination_image)
 {
     SrcType* sourceBuffer = static_cast<SrcType*>(source.buffer);
     uint32_t plane_stride = source.plane_info[0].row_stride * source.plane_info[0].height;
     uint32_t row_stride_bytes = source.plane_info[0].row_stride;
 
-    using nvimgcodec::ConvertSatNorm;
+    using mtimgcodec::ConvertSatNorm;
     size_t height = destination_image.size[0];
     size_t width = destination_image.size[1];
     size_t channels = destination_image.channels();
@@ -165,10 +165,10 @@ nvimgcodecStatus_t convertPlanarToCvMat(const nvimgcodecImageInfo_t& source, cv:
             }
         }
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t convertPlanarToCvMat(const nvimgcodecImageInfo_t& source, cv::Mat& destination)
+mtimgcodecStatus_t convertPlanarToCvMat(const mtimgcodecImageInfo_t& source, cv::Mat& destination)
 {
 
 #define CaseConvertPlanar(OUT_SAMPLE_TYPE, OutType)                                                     \
@@ -181,30 +181,30 @@ nvimgcodecStatus_t convertPlanarToCvMat(const nvimgcodecImageInfo_t& source, cv:
         case CV_32F:                                                                                    \
             return convertPlanarToCvMat<float, OutType>(source, destination);                           \
         default:                                                                                        \
-            return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                                        \
+            return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                                        \
         }                                                                                               \
         break;
 
     switch (source.plane_info[0].sample_type) {
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
-        CaseConvertPlanar(NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
+        CaseConvertPlanar(MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
     default:
-        return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
+        return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
     }
 
 #undef CaseConvertInterleaved
 }
 
 template <typename SrcType, typename DstType>
-nvimgcodecStatus_t convertKeepInterleaved(const nvimgcodecImageInfo_t& source, cv::Mat& destination_image)
+mtimgcodecStatus_t convertKeepInterleaved(const mtimgcodecImageInfo_t& source, cv::Mat& destination_image)
 {
     SrcType* sourceBuffer = static_cast<SrcType*>(source.buffer);
     uint32_t row_stride_bytes = source.plane_info[0].row_stride;
 
-    using nvimgcodec::ConvertSatNorm;
+    using mtimgcodec::ConvertSatNorm;
     size_t height = destination_image.size[0];
     size_t width = destination_image.size[1];
     size_t channels = destination_image.channels();
@@ -215,10 +215,10 @@ nvimgcodecStatus_t convertKeepInterleaved(const nvimgcodecImageInfo_t& source, c
             destRow[j] = ConvertSatNorm<DstType>(srcRow[j]);
         }
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t convertInterleavedToCvMat(const nvimgcodecImageInfo_t& source, cv::Mat& destination)
+mtimgcodecStatus_t convertInterleavedToCvMat(const mtimgcodecImageInfo_t& source, cv::Mat& destination)
 {
 
 #define CaseConvertInterleaved(OUT_SAMPLE_TYPE, OutType)                               \
@@ -231,36 +231,36 @@ nvimgcodecStatus_t convertInterleavedToCvMat(const nvimgcodecImageInfo_t& source
         case CV_32F:                                                                   \
             return convertKeepInterleaved<OutType, float>(source, destination);        \
         default:                                                                       \
-            return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                       \
+            return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;                       \
         }                                                                              \
         break;
 
     switch (source.plane_info[0].sample_type) {
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
-        CaseConvertInterleaved(NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8, uint8_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_INT8, int8_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16, uint16_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_INT16, int16_t);
+        CaseConvertInterleaved(MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32, float);
     default:
-        return NVIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
+        return MTIMGCODEC_STATUS_IMPLEMENTATION_UNSUPPORTED;
     }
 
 #undef CaseConvertInterleaved
 }
 
-nvimgcodecStatus_t convertToCvMat(const nvimgcodecImageInfo_t& source, cv::Mat& destination)
+mtimgcodecStatus_t convertToCvMat(const mtimgcodecImageInfo_t& source, cv::Mat& destination)
 {
-    if (nvimgcodec::IsPlanar(source.sample_format)) {
+    if (mtimgcodec::IsPlanar(source.sample_format)) {
         return convertPlanarToCvMat(source, destination);
     } else {
         return convertInterleavedToCvMat(source, destination);
     }
 }
 
-nvimgcodecStatus_t getOpencvDataType(int *type, nvimgcodecImageInfo_t info) {
+mtimgcodecStatus_t getOpencvDataType(int *type, mtimgcodecImageInfo_t info) {
 
-#define CaseBitSize(type_opencv, bits_opencv, type_nvimgcodec, bits_nvimgcodec) \
-    case NVIMGCODEC_SAMPLE_DATA_TYPE_##type_nvimgcodec##bits_nvimgcodec:        \
+#define CaseBitSize(type_opencv, bits_opencv, type_mtimgcodec, bits_mtimgcodec) \
+    case MTIMGCODEC_SAMPLE_DATA_TYPE_##type_mtimgcodec##bits_mtimgcodec:        \
         switch(num_channels) {                                                  \
             case 1:                                                             \
                 *type = CV_##bits_opencv##type_opencv##C1;                      \
@@ -275,7 +275,7 @@ nvimgcodecStatus_t getOpencvDataType(int *type, nvimgcodecImageInfo_t info) {
                 *type = CV_##bits_opencv##type_opencv##C4;                      \
                 break;                                                          \
             default:                                                            \
-                return NVIMGCODEC_STATUS_INVALID_PARAMETER;                     \
+                return MTIMGCODEC_STATUS_INVALID_PARAMETER;                     \
         }                                                                       \
         break;
 
@@ -290,17 +290,17 @@ nvimgcodecStatus_t getOpencvDataType(int *type, nvimgcodecImageInfo_t info) {
         CaseBitSize(F, 32, FLOAT, 32)
         CaseBitSize(F, 64, FLOAT, 64)
     default:
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-const nvimgcodecJpegEncodeParams_t *getJpegEncodeParams(const nvimgcodecEncodeParams_t *encode_params) {
+const mtimgcodecJpegEncodeParams_t *getJpegEncodeParams(const mtimgcodecEncodeParams_t *encode_params) {
     for(
-            const nvimgcodecJpegEncodeParams_t *jpeg_encode_params = reinterpret_cast<const nvimgcodecJpegEncodeParams_t*>(encode_params) ;
+            const mtimgcodecJpegEncodeParams_t *jpeg_encode_params = reinterpret_cast<const mtimgcodecJpegEncodeParams_t*>(encode_params) ;
             jpeg_encode_params ;
-            jpeg_encode_params=reinterpret_cast<nvimgcodecJpegEncodeParams_t*>(jpeg_encode_params->struct_next)) {
-        if(jpeg_encode_params->struct_type == NVIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS) {
+            jpeg_encode_params=reinterpret_cast<mtimgcodecJpegEncodeParams_t*>(jpeg_encode_params->struct_next)) {
+        if(jpeg_encode_params->struct_type == MTIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS) {
             return jpeg_encode_params;
         }
     }
@@ -308,12 +308,12 @@ const nvimgcodecJpegEncodeParams_t *getJpegEncodeParams(const nvimgcodecEncodePa
     return nullptr;
 }
 
-const nvimgcodecJpeg2kEncodeParams_t *getJpeg2kEncodeParams(const nvimgcodecEncodeParams_t *encode_params) {
+const mtimgcodecJpeg2kEncodeParams_t *getJpeg2kEncodeParams(const mtimgcodecEncodeParams_t *encode_params) {
     for(
-            const nvimgcodecJpeg2kEncodeParams_t *jpeg2k_encode_params = reinterpret_cast<const nvimgcodecJpeg2kEncodeParams_t*>(encode_params) ;
+            const mtimgcodecJpeg2kEncodeParams_t *jpeg2k_encode_params = reinterpret_cast<const mtimgcodecJpeg2kEncodeParams_t*>(encode_params) ;
             jpeg2k_encode_params ;
-            jpeg2k_encode_params=reinterpret_cast<nvimgcodecJpeg2kEncodeParams_t*>(jpeg2k_encode_params->struct_next)) {
-        if(jpeg2k_encode_params->struct_type == NVIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS) {
+            jpeg2k_encode_params=reinterpret_cast<mtimgcodecJpeg2kEncodeParams_t*>(jpeg2k_encode_params->struct_next)) {
+        if(jpeg2k_encode_params->struct_type == MTIMGCODEC_STRUCTURE_TYPE_JPEG2K_ENCODE_PARAMS) {
             return jpeg2k_encode_params;
         }
     }

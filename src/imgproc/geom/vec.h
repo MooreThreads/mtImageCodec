@@ -17,8 +17,8 @@
 
 #pragma once
 
-#ifdef __CUDACC__
-#include <cuda_runtime.h>
+#ifdef __MUSACC__
+#include <musa_runtime.h>
 #endif
 #include <cmath>
 #include <iosfwd>
@@ -31,7 +31,7 @@
 #include "imgproc/math_util.h"
 #include "imgproc/force_inline.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 template <int rows, int cols, typename T = float>
 struct mat;
@@ -149,7 +149,7 @@ struct vec_base {
   constexpr vec_base() = default;
 
   /// @brief Distributes the scalar value to all components
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T scalar) {  // NOLINT
     for (int i = 0; i < N; i++)
       v[i] = scalar;
@@ -157,7 +157,7 @@ struct vec_base {
 
   template <typename... Components,
             typename = std::enable_if_t<sizeof...(Components) == N>>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(Components... components) : v{T(components)... } {}  // NOLINT
   T v[N];
 };
@@ -170,7 +170,7 @@ struct vec_base<1, T> {
   };
 
   constexpr vec_base() = default;
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T x) : v{x} {}  // NOLINT
 };
 
@@ -183,9 +183,9 @@ struct vec_base<2, T> {
 
   constexpr vec_base() = default;
   /// @brief Distributes the scalar value to all components
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T scalar) : v{scalar, scalar} {}  // NOLINT
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T x, T y) : v{x, y} {}
 };
 
@@ -198,9 +198,9 @@ struct vec_base<3, T> {
 
   constexpr vec_base() = default;
   /// @brief Distributes the scalar value to all components
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T scalar) : v{scalar, scalar, scalar} {}  // NOLINT
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T x, T y, T z) : v{x, y, z} {}
 };
 
@@ -213,9 +213,9 @@ struct vec_base<4, T> {
 
   constexpr vec_base() = default;
   /// @brief Distributes the scalar value to all components
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T scalar) : v{scalar, scalar, scalar, scalar} {}  // NOLINT
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec_base(T x, T y, T z, T w) : v{x, y, z, w} {}
 };
 
@@ -226,34 +226,34 @@ struct vec : vec_base<N, T> {
   using element_t = T;
   constexpr vec() = default;
   /// @brief Distributes the scalar value to all components
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec(T scalar) : vec_base<N, T>(scalar) {}  // NOLINT
 
   template <typename... Components,
             typename = std::enable_if_t<sizeof...(Components) == N>>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec(Components... components) : vec_base<N, T>(components...) {}  // NOLINT
 
   using vec_base<N, T>::v;
 
   template <typename U>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   explicit constexpr vec(const mat<N, 1, U> &m) : vec(m.col(0).template cast<T>()) {}
 
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   constexpr vec(const mat<N, 1, T> &m) : vec(m.col(0).template cast<T>()) {}  // NOLINT
 
   template <typename U>
-  NVIMGCODEC_HOST_DEV
+  MTIMGCODEC_HOST_DEV
   explicit constexpr vec(const vec<N, U> &v) : vec(v.template cast<T>()) {}
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr T &operator[](int i) { return v[i]; }
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr const T &operator[](int i) const { return v[i]; }
 
   template <typename U>
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
   constexpr vec<N, U> cast() const {
     vec<N, U> ret = {};
     for (int i = 0; i < N; i++) {
@@ -262,17 +262,17 @@ struct vec : vec_base<N, T> {
     return ret;
   }
 
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE constexpr int size() const { return N; }
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE constexpr int size() const { return N; }
 
-  NVIMGCODEC_HOST_DEV constexpr T *begin() { return &v[0]; }
-  NVIMGCODEC_HOST_DEV constexpr const T *cbegin() const { return &v[0]; }
-  NVIMGCODEC_HOST_DEV constexpr const T *begin() const { return &v[0]; }
-  NVIMGCODEC_HOST_DEV constexpr T *end() { return &v[N]; }
-  NVIMGCODEC_HOST_DEV constexpr const T *cend() const { return &v[N]; }
-  NVIMGCODEC_HOST_DEV constexpr const T *end() const { return &v[N]; }
+  MTIMGCODEC_HOST_DEV constexpr T *begin() { return &v[0]; }
+  MTIMGCODEC_HOST_DEV constexpr const T *cbegin() const { return &v[0]; }
+  MTIMGCODEC_HOST_DEV constexpr const T *begin() const { return &v[0]; }
+  MTIMGCODEC_HOST_DEV constexpr T *end() { return &v[N]; }
+  MTIMGCODEC_HOST_DEV constexpr const T *cend() const { return &v[N]; }
+  MTIMGCODEC_HOST_DEV constexpr const T *end() const { return &v[N]; }
 
   /// @brief Calculates the sum of squares of components.
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE constexpr auto length_square() const {
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE constexpr auto length_square() const {
     decltype(v[0]*v[0] + v[0]*v[0]) ret = v[0]*v[0];
     for (int i = 1; i < N; i++)
       ret += v[i]*v[i];
@@ -280,32 +280,32 @@ struct vec : vec_base<N, T> {
   }
 
   /// @brief Calculates Euclidean length of the vector.
-  NVIMGCODEC_HOST_DEV inline auto length() const {
-#ifdef __CUDA_ARCH__
+  MTIMGCODEC_HOST_DEV inline auto length() const {
+#ifdef __MUSA_ARCH__
     return sqrtf(length_square());
 #else
     return std::sqrt(length_square());
 #endif
   }
-  NVIMGCODEC_HOST_DEV inline vec normalized() const {
+  MTIMGCODEC_HOST_DEV inline vec normalized() const {
     auto lsq = length_square();
     return *this * rsqrt(lsq);
   }
 
   /// @brief Returns a copy. Doesn't promote type to int.
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE constexpr vec operator+() const { return *this; }
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE constexpr vec operator+() const { return *this; }
 
   /// @brief Negates all components. Doesn't promote type to int.
-  NVIMGCODEC_HOST_DEV
-  NVIMGCODEC_FORCEINLINE constexpr vec operator-() const {
+  MTIMGCODEC_HOST_DEV
+  MTIMGCODEC_FORCEINLINE constexpr vec operator-() const {
     vec<N, T> ret{};
     for (int i = 0; i < N; i++) {
       ret.v[i] = -v[i];
     }
     return ret;
   }
-  NVIMGCODEC_HOST_DEV
-  NVIMGCODEC_FORCEINLINE constexpr vec operator~() const {
+  MTIMGCODEC_HOST_DEV
+  MTIMGCODEC_FORCEINLINE constexpr vec operator~() const {
     vec<N, T> ret{};
     for (int i = 0; i < N; i++) {
       ret.v[i] = ~v[i];
@@ -315,12 +315,12 @@ struct vec : vec_base<N, T> {
 
 #define DEFINE_ASSIGN_VEC_OP(op)                                            \
   template <typename U>                                                     \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE vec &operator op(const vec<N, U> &rhs) {   \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE vec &operator op(const vec<N, U> &rhs) {   \
     for (int i = 0; i < N; i++) v[i] op rhs[i];                             \
     return *this;                                                           \
   }                                                                         \
   template <typename U>                                                     \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                                            \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                                            \
   std::enable_if_t<is_scalar<U>::value, vec &> operator op(const U &rhs) {  \
     for (int i = 0; i < N; i++) v[i] op rhs;                                \
     return *this;                                                           \
@@ -342,8 +342,8 @@ struct vec : vec_base<N, T> {
 
 
 template <int N, typename T, typename U>
-NVIMGCODEC_HOST_DEV
-NVIMGCODEC_FORCEINLINE constexpr auto dot(const vec<N, T> &a, const vec<N, U> &b) {
+MTIMGCODEC_HOST_DEV
+MTIMGCODEC_FORCEINLINE constexpr auto dot(const vec<N, T> &a, const vec<N, U> &b) {
   decltype(a[0]*b[0] + a[0]*b[0]) ret = a[0]*b[0];
   for (int i = 1; i < N; i++)
     ret += a[i]*b[i];
@@ -351,8 +351,8 @@ NVIMGCODEC_FORCEINLINE constexpr auto dot(const vec<N, T> &a, const vec<N, U> &b
 }
 
 template <typename T, typename U>
-NVIMGCODEC_HOST_DEV
-NVIMGCODEC_FORCEINLINE constexpr auto cross(const vec<3, T> &a, const vec<3, U> &b) {
+MTIMGCODEC_HOST_DEV
+MTIMGCODEC_FORCEINLINE constexpr auto cross(const vec<3, T> &a, const vec<3, U> &b) {
   using R = decltype(a[0]*b[0] + a[0]*b[0]);
   return vec<3, R>{
     a.y * b.z - b.y * a.z,
@@ -363,21 +363,21 @@ NVIMGCODEC_FORCEINLINE constexpr auto cross(const vec<3, T> &a, const vec<3, U> 
 
 /// @brief Calculates `z` coordinate of a cross product of two 2D vectors
 template <typename T, typename U>
-NVIMGCODEC_HOST_DEV
-NVIMGCODEC_FORCEINLINE constexpr auto cross(const vec<2, T> &a, const vec<2, U> &b) {
+MTIMGCODEC_HOST_DEV
+MTIMGCODEC_FORCEINLINE constexpr auto cross(const vec<2, T> &a, const vec<2, U> &b) {
   return a.x * b.y - b.x * a.y;
 }
 
 #define DEFINE_ELEMENTIWSE_VEC_BIN_OP(op)                                            \
   template <int N, typename T, typename U>                                           \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                                                     \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                                                     \
   constexpr auto operator op(const vec<N, T> &a, const vec<N, U> &b) {               \
     vec<N, promote_vec_t<T, U>> ret{};                                               \
     for (int i = 0; i < N; i++) ret[i] = a[i] op b[i];                               \
     return ret;                                                                      \
   }                                                                                  \
   template <int N, typename T, typename U, typename R = promote_vec_scalar_t<T, U>>  \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                                                     \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                                                     \
   constexpr std::enable_if_t<is_scalar<U>::value, vec<N, R>> operator op(            \
       const vec<N, T> &a, const U &b) {                                              \
     vec<N, R> ret{};                                                                 \
@@ -385,7 +385,7 @@ NVIMGCODEC_FORCEINLINE constexpr auto cross(const vec<2, T> &a, const vec<2, U> 
     return ret;                                                                      \
   }                                                                                  \
   template <int N, typename T, typename U, typename R = promote_vec_scalar_t<U, T>>  \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                                                     \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                                                     \
   constexpr std::enable_if_t<is_scalar<T>::value, vec<N, R>> operator op(            \
       const T &a, const vec<N, U> &b) {                                              \
     vec<N, R> ret{};                                                                 \
@@ -408,14 +408,14 @@ DEFINE_ELEMENTIWSE_VEC_BIN_OP(>=)
 
 #define DEFINE_SHIFT_VEC_BIN_OP(op)                            \
   template <int N, typename T, typename U>                     \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE constexpr vec<N, T> operator  \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE constexpr vec<N, T> operator  \
   op(const vec<N, T> &a, const vec<N, U> &b) {                 \
     vec<N, T> ret{};                                           \
     for (int i = 0; i < N; i++) ret[i] = a[i] op b[i];         \
     return ret;                                                \
   }                                                            \
   template <int N, typename T, typename U>                     \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                               \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                               \
   constexpr std::enable_if_t<is_scalar<U>::value, vec<N, T>>   \
   operator op(const vec<N, T> &a, const U &b) {                \
     vec<N, T> ret{};                                           \
@@ -423,7 +423,7 @@ DEFINE_ELEMENTIWSE_VEC_BIN_OP(>=)
     return ret;                                                \
   }                                                            \
   template <int N, typename T, typename U>                     \
-  NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE                               \
+  MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE                               \
   constexpr std::enable_if_t<is_scalar<T>::value, vec<N, T>>   \
   operator op(const T &a, const vec<N, U> &b) {                \
     vec<N, T> ret{};                                           \
@@ -436,13 +436,13 @@ DEFINE_SHIFT_VEC_BIN_OP(>>)
 
 struct is_true {
   template <typename T>
-  NVIMGCODEC_HOST_DEV constexpr bool operator()(const T &x) {
+  MTIMGCODEC_HOST_DEV constexpr bool operator()(const T &x) {
     return static_cast<bool>(x);
   }
 };
 
 template <int N, typename T, typename Pred = is_true>
-NVIMGCODEC_HOST_DEV constexpr bool all_coords(const vec<N, T> &a, Pred P = {}) {
+MTIMGCODEC_HOST_DEV constexpr bool all_coords(const vec<N, T> &a, Pred P = {}) {
   for (int i = 0; i < N; i++)
     if (!P(a[i]))
       return false;
@@ -450,7 +450,7 @@ NVIMGCODEC_HOST_DEV constexpr bool all_coords(const vec<N, T> &a, Pred P = {}) {
 }
 
 template <int N, typename T, typename Pred = is_true>
-NVIMGCODEC_HOST_DEV constexpr bool any_coord(const vec<N, T> &a, Pred P = {}) {
+MTIMGCODEC_HOST_DEV constexpr bool any_coord(const vec<N, T> &a, Pred P = {}) {
   for (int i = 0; i < N; i++)
     if (P(a[i]))
       return true;
@@ -458,7 +458,7 @@ NVIMGCODEC_HOST_DEV constexpr bool any_coord(const vec<N, T> &a, Pred P = {}) {
 }
 
 template <int N, typename T, typename U>
-NVIMGCODEC_HOST_DEV constexpr bool operator==(const vec<N, T> &a, const vec<N, U> &b) {
+MTIMGCODEC_HOST_DEV constexpr bool operator==(const vec<N, T> &a, const vec<N, U> &b) {
   for (int i = 0; i < N; i++)
     if (a[i] != b[i])
       return false;
@@ -466,7 +466,7 @@ NVIMGCODEC_HOST_DEV constexpr bool operator==(const vec<N, T> &a, const vec<N, U
 }
 
 template <int N, typename T, typename U>
-NVIMGCODEC_HOST_DEV constexpr bool operator!=(const vec<N, T> &a, const vec<N, U> &b) {
+MTIMGCODEC_HOST_DEV constexpr bool operator!=(const vec<N, T> &a, const vec<N, U> &b) {
   for (int i = 0; i < N; i++)
     if (a[i] != b[i])
       return true;
@@ -486,80 +486,80 @@ NVIMGCODEC_HOST_DEV constexpr bool operator!=(const vec<N, T> &a, const vec<N, U
   return result;
 
 template <typename To, int N, typename From>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE constexpr vec<N, To> cast(const vec<N, From> &v) {
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE constexpr vec<N, To> cast(const vec<N, From> &v) {
   return v.template cast<To>();
 }
 
 template <int N, typename T>
-NVIMGCODEC_HOST_DEV constexpr vec<N, T>
+MTIMGCODEC_HOST_DEV constexpr vec<N, T>
 clamp(const vec<N, T> &in, const vec<N, T> &lo, const vec<N, T> &hi) {
   IMPL_VEC_ELEMENTWISE(clamp(in[i], lo[i], hi[i]));
 }
 
-#if (defined(__NVCC__) && defined(__CUDA_ARCH__)) || (defined(__clang__) && defined(__CUDA__))
+#if (defined(__MTCC__) && defined(__MUSA_ARCH__)) || (defined(__clang__) && defined(__MUSA__))
 template <int N>
-constexpr NVIMGCODEC_DEVICE vec<N> floor(const vec<N> &a) {
+constexpr MTIMGCODEC_DEVICE vec<N> floor(const vec<N> &a) {
   IMPL_VEC_ELEMENTWISE(floorf(a[i]));
 }
 
 template <int N>
-constexpr NVIMGCODEC_DEVICE vec<N> ceil(const vec<N> &a) {
+constexpr MTIMGCODEC_DEVICE vec<N> ceil(const vec<N> &a) {
   IMPL_VEC_ELEMENTWISE(ceilf(a[i]));
 }
 
 template <int N, typename T>
-constexpr NVIMGCODEC_DEVICE vec<N, T> min(const vec<N, T> &a, const vec<N, T> &b) {
+constexpr MTIMGCODEC_DEVICE vec<N, T> min(const vec<N, T> &a, const vec<N, T> &b) {
   IMPL_VEC_ELEMENTWISE(::min(a[i], b[i]));
 }
 
 template <int N, typename T>
-constexpr NVIMGCODEC_DEVICE vec<N, T> max(const vec<N, T> &a, const vec<N, T> &b) {
+constexpr MTIMGCODEC_DEVICE vec<N, T> max(const vec<N, T> &a, const vec<N, T> &b) {
   IMPL_VEC_ELEMENTWISE(::max(a[i], b[i]));
 }
 
 #endif
 
-#if !defined(__CUDA_ARCH__) || (defined(__clang__) && defined(__CUDA__))
+#if !defined(__MUSA_ARCH__) || (defined(__clang__) && defined(__MUSA__))
 
 template <int N, typename T>
-constexpr NVIMGCODEC_HOST vec<N, T> floor(const vec<N, T> &a) {
+constexpr MTIMGCODEC_HOST vec<N, T> floor(const vec<N, T> &a) {
   IMPL_VEC_ELEMENTWISE(std::floor(a[i]));
 }
 
 template <int N, typename T>
-constexpr NVIMGCODEC_HOST vec<N, T> ceil(const vec<N, T> &a) {
+constexpr MTIMGCODEC_HOST vec<N, T> ceil(const vec<N, T> &a) {
   IMPL_VEC_ELEMENTWISE(std::ceil(a[i]));
 }
 
 template <int N, typename T>
-constexpr NVIMGCODEC_HOST vec<N, T> min(const vec<N, T> &a, const vec<N, T> &b) {
+constexpr MTIMGCODEC_HOST vec<N, T> min(const vec<N, T> &a, const vec<N, T> &b) {
   IMPL_VEC_ELEMENTWISE(std::min(a[i], b[i]));
 }
 
 template <int N, typename T>
-constexpr NVIMGCODEC_HOST vec<N, T> max(const vec<N, T> &a, const vec<N, T> &b) {
+constexpr MTIMGCODEC_HOST vec<N, T> max(const vec<N, T> &a, const vec<N, T> &b) {
   IMPL_VEC_ELEMENTWISE(std::max(a[i], b[i]));
 }
 
 #endif
 
 template <int N>
-NVIMGCODEC_HOST_DEV ivec<N> round_int(const vec<N> &a) {
+MTIMGCODEC_HOST_DEV ivec<N> round_int(const vec<N> &a) {
   IMPL_VEC_ELEMENTWISE(round_int(a[i]));
 }
 
 template <int N>
-NVIMGCODEC_HOST_DEV ivec<N> floor_int(const vec<N> &a) {
+MTIMGCODEC_HOST_DEV ivec<N> floor_int(const vec<N> &a) {
   IMPL_VEC_ELEMENTWISE(floor_int(a[i]));
 }
 
 template <int N>
-NVIMGCODEC_HOST_DEV ivec<N> ceil_int(const vec<N> &a) {
+MTIMGCODEC_HOST_DEV ivec<N> ceil_int(const vec<N> &a) {
   IMPL_VEC_ELEMENTWISE(ceil_int(a[i]));
 }
 
 template <int N, typename T, typename U>
-NVIMGCODEC_HOST_DEV constexpr
+MTIMGCODEC_HOST_DEV constexpr
 std::enable_if_t<std::is_integral<T>::value && std::is_integral<U>::value,
                  vec<N, decltype(div_ceil(T{}, U{}))>>
 div_ceil(const vec<N, T> &a, const vec<N, U> &b) {
@@ -567,7 +567,7 @@ div_ceil(const vec<N, T> &a, const vec<N, U> &b) {
 }
 
 template <typename T, int size0, int size1>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr auto cat(const vec<size0, T> &v0, const vec<size1, T> &v1) {
   vec<size0 + size1, T> ret = {};
   for (int i = 0; i < size0; i ++) {
@@ -580,7 +580,7 @@ constexpr auto cat(const vec<size0, T> &v0, const vec<size1, T> &v1) {
 }
 
 template <typename T, int size0>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr auto cat(const vec<size0, T> &v0, T v1) {
   vec<size0 + 1, T> ret = {};
   for (int i = 0; i < size0; i ++) {
@@ -591,7 +591,7 @@ constexpr auto cat(const vec<size0, T> &v0, T v1) {
 }
 
 template <typename T, int size1>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr auto cat(T v0, const vec<size1, T> &v1) {
   vec<size1 + 1, T> ret = {};
   ret[0] = v0;
@@ -602,13 +602,13 @@ constexpr auto cat(T v0, const vec<size1, T> &v1) {
 }
 
 template <typename T, int size0, int... sizes>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr auto cat(const vec<size0, T> &v0, const vec<sizes, T> &...tail) {
   return cat(v0, cat(tail...));
 }
 
 template <int sub_n, int n, typename T>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr auto sub(const vec<n, T> &orig, int start = 0) {
   static_assert(sub_n <= n, "Cannot extend a vector using `sub` function.");
   vec<sub_n, T> ret = {};
@@ -618,7 +618,7 @@ constexpr auto sub(const vec<n, T> &orig, int start = 0) {
 }
 
 template <int... indices, int N, typename T>
-NVIMGCODEC_HOST_DEV NVIMGCODEC_FORCEINLINE
+MTIMGCODEC_HOST_DEV MTIMGCODEC_FORCEINLINE
 constexpr vec<sizeof...(indices), T> shuffle(const vec<N, T> &v) {
   static_assert(all_of<(indices < N)...>::value, "Vector component index out of range");
   return { v[indices]... };
@@ -636,19 +636,19 @@ static_assert(is_pod<vec<4>>::value, "vec<4, T> must be a POD type");
 static_assert(is_pod<vec<5>>::value, "vec<N, T> must be a POD type");
 
 template <int N, typename T>
-std::ostream &operator<<(std::ostream& os, const nvimgcodec::vec<N, T> &v) {
+std::ostream &operator<<(std::ostream& os, const mtimgcodec::vec<N, T> &v) {
   for (int i = 0; i < N; i++)
     os << (i ? ", " : "{") << v[i];
   os << "}";
   return os;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec
 
-#ifdef __CUDACC__
+#ifdef __MUSACC__
 template <typename T, int N>
-__device__ NVIMGCODEC_FORCEINLINE nvimgcodec::vec<N, T> __ldg(const nvimgcodec::vec<N, T>* ptr) {
-  using nvimgcodec::vec;
+__device__ MTIMGCODEC_FORCEINLINE mtimgcodec::vec<N, T> __ldg(const mtimgcodec::vec<N, T>* ptr) {
+  using mtimgcodec::vec;
   IMPL_VEC_ELEMENTWISE(__ldg(&ptr->v[i]));
 }
 #endif

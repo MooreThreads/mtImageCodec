@@ -19,7 +19,7 @@
 
 #include "imgproc/convert.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 // fp to int
 static_assert(needs_clamp<float, int8_t>::value, "Float range exceeds all ints up to 64b");
@@ -138,4 +138,4 @@ static_assert(clamp<int64_t>(-1.0e+200) == -0x7fffffffffffffffLL-1, "Unexpected 
 static_assert(clamp<uint64_t>(1.0e+200) == 0xffffffffffffffffULL, "Unexpected clamp result");
 static_assert(clamp<uint64_t>(-1.0e+200) == 0, "Unexpected clamp result");
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

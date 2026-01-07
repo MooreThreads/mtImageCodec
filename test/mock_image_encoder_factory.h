@@ -17,14 +17,14 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include "../src/iimage_encoder.h"
 #include "../src/iimage_encoder_factory.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 namespace test {
 
 class MockImageEncoderFactory : public IImageEncoderFactory
@@ -32,9 +32,9 @@ class MockImageEncoderFactory : public IImageEncoderFactory
   public:
     MOCK_METHOD(std::string, getEncoderId, (), (const, override));
     MOCK_METHOD(std::string, getCodecName, (), (const, override));
-    MOCK_METHOD(nvimgcodecBackendKind_t, getBackendKind, (), (const, override));
+    MOCK_METHOD(mtimgcodecBackendKind_t, getBackendKind, (), (const, override));
     MOCK_METHOD(std::unique_ptr<IImageEncoder>, createEncoder,
-        (const nvimgcodecExecutionParams_t*, const char*), (const, override));
+        (const mtimgcodecExecutionParams_t*, const char*), (const, override));
 };
 
 }}

@@ -108,7 +108,7 @@ def imtrans_test(tmp_path, input_img_file, codec, output_img_file, params, check
 def test_imtrans_common(tmp_path, input_img_file, codec, output_img_file, params, check_sum):
     imtrans_test(tmp_path, input_img_file, codec, output_img_file, params, check_sum)
 
-# Encoding with nvjpeg images with unaligned height did not correctly before CTK 12 
+# Encoding with mtjpeg images with unaligned height did not correctly before CTK 12
 @t.mark.skipif(int(os.getenv(("CUDA_VERSION_MAJOR"), 12)) < 12,  reason="requires CUDA >= 12")
 @t.mark.parametrize(
     "input_img_file,codec,output_img_file,params,check_sum",

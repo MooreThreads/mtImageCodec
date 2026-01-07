@@ -20,7 +20,7 @@
 #include "imgproc/host_dev.h"
 #include "imgproc/geom/vec.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 template<int ndims, typename CoordinateType>
 struct Box {
@@ -46,22 +46,22 @@ struct Box {
    * Assumes, that `lo <= hi`, i.e. every coordinate of `lo` will be lower or equal to
    * corresponding coordinate of `hi`.
    */
-  constexpr NVIMGCODEC_HOST_DEV Box(const corner_t &lo, const corner_t &hi) :
+  constexpr MTIMGCODEC_HOST_DEV Box(const corner_t &lo, const corner_t &hi) :
           lo(lo), hi(hi) {}
 
 
-  constexpr NVIMGCODEC_HOST_DEV corner_t extent() const {
+  constexpr MTIMGCODEC_HOST_DEV corner_t extent() const {
     return hi - lo;
   }
 
-  constexpr NVIMGCODEC_HOST_DEV corner_t centroid() const {
+  constexpr MTIMGCODEC_HOST_DEV corner_t centroid() const {
     return 0.5 * (hi + lo);
   }
 
   /**
    * @return true, if this box contains given point
    */
-  constexpr NVIMGCODEC_HOST_DEV bool contains(const corner_t &point) const {
+  constexpr MTIMGCODEC_HOST_DEV bool contains(const corner_t &point) const {
     for (int i = 0; i < ndims; i++) {
       if (!(point[i] >= lo[i] && point[i] < hi[i]))
         return false;
@@ -73,7 +73,7 @@ struct Box {
   /**
    * @return true, if this box contains given box
    */
-  constexpr NVIMGCODEC_HOST_DEV bool contains(const Box &other) const {
+  constexpr MTIMGCODEC_HOST_DEV bool contains(const Box &other) const {
     for (int i = 0; i < ndims; i++) {
       if (!(other.lo[i] >= lo[i] && other.hi[i] <= hi[i]))
         return false;
@@ -85,7 +85,7 @@ struct Box {
   /**
    * @return true, if this box overlaps another box
    */
-  constexpr NVIMGCODEC_HOST_DEV bool overlaps(const Box &other) const {
+  constexpr MTIMGCODEC_HOST_DEV bool overlaps(const Box &other) const {
     for (int i = 0; i < ndims; i++) {
       if (!(this->lo[i] < other.hi[i] && this->hi[i] > other.lo[i]))
         return false;
@@ -97,7 +97,7 @@ struct Box {
   /**
    * @return true, if this box is empty (its volume is 0)
    */
-  constexpr NVIMGCODEC_HOST_DEV bool empty() const {
+  constexpr MTIMGCODEC_HOST_DEV bool empty() const {
     return any_coord(hi <= lo);
   }
 };
@@ -107,22 +107,22 @@ struct Box {
  * @return volume of a given box
  */
 template<int ndims, typename CoordinateType>
-constexpr NVIMGCODEC_HOST_DEV CoordinateType volume(const Box<ndims, CoordinateType> &box) {
-  return nvimgcodec::volume(box.extent());
+constexpr MTIMGCODEC_HOST_DEV CoordinateType volume(const Box<ndims, CoordinateType> &box) {
+  return mtimgcodec::volume(box.extent());
 }
 
 /**
  * @return Intersection of two boxes or a default one when the arguments are disjoint.
  */
 template <int ndims, typename CoordinateType>
-constexpr NVIMGCODEC_HOST_DEV Box<ndims, CoordinateType> intersection(
+constexpr MTIMGCODEC_HOST_DEV Box<ndims, CoordinateType> intersection(
     const Box<ndims, CoordinateType> &lhs, const Box<ndims, CoordinateType> &rhs) {
   Box<ndims, CoordinateType> tmp = {max(lhs.lo, rhs.lo), min(lhs.hi, rhs.hi)};
   return !all_coords(tmp.hi > tmp.lo) ? Box<ndims, CoordinateType>() : tmp;
 }
 
 template <int ndims, typename CoordinateType>
-constexpr NVIMGCODEC_HOST_DEV CoordinateType intersection_over_union(
+constexpr MTIMGCODEC_HOST_DEV CoordinateType intersection_over_union(
     const Box<ndims, CoordinateType> &lhs, const Box<ndims, CoordinateType> &rhs) {
   auto intersection_vol = volume(intersection(lhs, rhs));
   if (intersection_vol == 0)
@@ -133,7 +133,7 @@ constexpr NVIMGCODEC_HOST_DEV CoordinateType intersection_over_union(
 }
 
 template<int ndims, typename CoordinateType>
-constexpr NVIMGCODEC_HOST_DEV bool
+constexpr MTIMGCODEC_HOST_DEV bool
 overlaps(const Box<ndims, CoordinateType> &lhs, const Box<ndims, CoordinateType> &rhs) {
   return lhs.overlaps(rhs);
 }
@@ -142,7 +142,7 @@ overlaps(const Box<ndims, CoordinateType> &lhs, const Box<ndims, CoordinateType>
  * Two boxes are equal when their corners are identical
  */
 template<int ndims, typename CoordinateType>
-constexpr NVIMGCODEC_HOST_DEV bool
+constexpr MTIMGCODEC_HOST_DEV bool
 operator==(const Box<ndims, CoordinateType> &lhs, const Box<ndims, CoordinateType> &rhs) {
   return lhs.lo == rhs.lo && lhs.hi == rhs.hi;
 }
@@ -152,7 +152,7 @@ operator==(const Box<ndims, CoordinateType> &lhs, const Box<ndims, CoordinateTyp
  * Two boxes are equal when their corners are identical
  */
 template<int ndims, typename CoordinateType>
-constexpr NVIMGCODEC_HOST_DEV bool
+constexpr MTIMGCODEC_HOST_DEV bool
 operator!=(const Box<ndims, CoordinateType> &lhs, const Box<ndims, CoordinateType> &rhs) {
   return lhs.lo != rhs.lo || lhs.hi != rhs.hi;
 }
@@ -173,4 +173,4 @@ std::ostream &operator<<(std::ostream &os, const Box<ndims, CoordinateType> &box
   return os;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

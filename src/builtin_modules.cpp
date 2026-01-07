@@ -20,17 +20,17 @@
 #include "imgproc/exception.h"
 #include <vector>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-const std::vector<nvimgcodecExtensionDesc_t>& get_builtin_modules() {
-    static std::vector<nvimgcodecExtensionDesc_t> builtin_modules_vec;
+const std::vector<mtimgcodecExtensionDesc_t>& get_builtin_modules() {
+    static std::vector<mtimgcodecExtensionDesc_t> builtin_modules_vec;
     if (builtin_modules_vec.empty()) {
-        builtin_modules_vec.push_back({NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(nvimgcodecExtensionDesc_t), nullptr});
-        nvimgcodecStatus_t ret = get_parsers_extension_desc(&builtin_modules_vec.back());
-        if (ret != NVIMGCODEC_STATUS_SUCCESS)
+        builtin_modules_vec.push_back({MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC, sizeof(mtimgcodecExtensionDesc_t), nullptr});
+        mtimgcodecStatus_t ret = get_parsers_extension_desc(&builtin_modules_vec.back());
+        if (ret != MTIMGCODEC_STATUS_SUCCESS)
             throw Exception(INTERNAL_ERROR, "Failed to load parsers extension");
     }
     return builtin_modules_vec;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

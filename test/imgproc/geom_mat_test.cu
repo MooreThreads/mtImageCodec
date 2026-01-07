@@ -20,7 +20,7 @@
 #include "imgproc/device_test.h"
 #include "imgproc/geom/mat.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 TEST(MatTest, Constructor) {
   mat3x4 m = {{ { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 } }};
@@ -232,14 +232,14 @@ TEST(MatTest, CompoundAssignScalar) {
 }
 
 struct cuda_rng {
-  NVIMGCODEC_HOST_DEV int operator()() {
+  MTIMGCODEC_HOST_DEV int operator()() {
     return seed = (seed * 1103515245 + 12345) & 0x7fffffff;
   }
   unsigned seed;
 };
 
 template <int rows, int cols, typename T, typename RNG>
-NVIMGCODEC_HOST_DEV
+MTIMGCODEC_HOST_DEV
 void RandomFill(mat<rows, cols, T> &m, RNG &rng, int lo, int hi) {
   for (int i = 0; i < rows; i++)
     for (int j = 0; j < cols; j++)
@@ -559,4 +559,4 @@ TEST(MatTest, Print) {
 "|   0  1e+30    1 |");
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

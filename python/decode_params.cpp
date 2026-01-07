@@ -21,11 +21,11 @@
 
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 DecodeParams::DecodeParams()
-    : decode_params_{NVIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(nvimgcodecDecodeParams_t), nullptr, true, false}
-    , color_spec_{NVIMGCODEC_COLORSPEC_SRGB}
+    : decode_params_{MTIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(mtimgcodecDecodeParams_t), nullptr, true, false}
+    , color_spec_{MTIMGCODEC_COLORSPEC_SRGB}
     , allow_any_depth_{false}
 {
 }
@@ -36,14 +36,14 @@ void DecodeParams::exportToPython(py::module& m)
     py::class_<DecodeParams>(m, "DecodeParams", "Class to define parameters for image decoding operations.")
         .def(py::init([]() { return DecodeParams{}; }), 
             "Default constructor that initializes the DecodeParams object with default settings.")
-        .def(py::init([](bool apply_exif_orientation, nvimgcodecColorSpec_t color_spec, bool allow_any_depth) {
+        .def(py::init([](bool apply_exif_orientation, mtimgcodecColorSpec_t color_spec, bool allow_any_depth) {
             DecodeParams p;
             p.decode_params_.apply_exif_orientation = apply_exif_orientation;
             p.color_spec_ = color_spec;
             p.allow_any_depth_ = allow_any_depth;
             return p;
         }),
-            "apply_exif_orientation"_a = true, "color_spec"_a = NVIMGCODEC_COLORSPEC_SRGB, 
+            "apply_exif_orientation"_a = true, "color_spec"_a = MTIMGCODEC_COLORSPEC_SRGB, 
             "allow_any_depth"_a = false,
             R"pbdoc(
             Constructor with parameters to control the decoding process.
@@ -81,4 +81,4 @@ void DecodeParams::exportToPython(py::module& m)
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

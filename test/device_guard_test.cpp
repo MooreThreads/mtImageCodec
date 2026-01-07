@@ -16,11 +16,11 @@
  */
 
 #include <gtest/gtest.h>
-#include <cuda_runtime.h>
+#include <musa_runtime.h>
 #include "../src/imgproc/device_guard.h"
 #include "../src/imgproc/exception.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 namespace test {
 
 TEST(DeviceGuard, ConstructorWithDevice) {
@@ -30,20 +30,20 @@ TEST(DeviceGuard, ConstructorWithDevice) {
   int count = 1;
 
   ASSERT_TRUE(cuInitChecked());
-  CHECK_CUDA(cudaGetDeviceCount(&count));
+  CHECK_CUDA(musaGetDeviceCount(&count));
   if (count > 1) {
     guard_device = 1;
   }
 
-  CHECK_CUDA(cudaSetDevice(test_device));
-  CHECK_CUDA(cudaGetDevice(&current_device));
+  CHECK_CUDA(musaSetDevice(test_device));
+  CHECK_CUDA(musaGetDevice(&current_device));
   EXPECT_EQ(current_device, test_device);
   {
     DeviceGuard g(guard_device);
-    CHECK_CUDA(cudaGetDevice(&current_device));
+    CHECK_CUDA(musaGetDevice(&current_device));
     EXPECT_EQ(current_device, guard_device);
   }
-  CHECK_CUDA(cudaGetDevice(&current_device));
+  CHECK_CUDA(musaGetDevice(&current_device));
   EXPECT_EQ(current_device, test_device);
 }
 
@@ -54,113 +54,113 @@ TEST(DeviceGuard, ConstructorNoArgs) {
   int count = 1;
 
   ASSERT_TRUE(cuInitChecked());
-  CHECK_CUDA(cudaGetDeviceCount(&count));
+  CHECK_CUDA(musaGetDeviceCount(&count));
   if (count > 1) {
     guard_device = 1;
   }
 
-  CHECK_CUDA(cudaSetDevice(test_device));
-  CHECK_CUDA(cudaGetDevice(&current_device));
+  CHECK_CUDA(musaSetDevice(test_device));
+  CHECK_CUDA(musaGetDevice(&current_device));
   EXPECT_EQ(current_device, test_device);
   {
     DeviceGuard g;
-    CHECK_CUDA(cudaSetDevice(guard_device));
-    CHECK_CUDA(cudaGetDevice(&current_device));
+    CHECK_CUDA(musaSetDevice(guard_device));
+    CHECK_CUDA(musaGetDevice(&current_device));
     EXPECT_EQ(current_device, guard_device);
   }
-  CHECK_CUDA(cudaGetDevice(&current_device));
+  CHECK_CUDA(musaGetDevice(&current_device));
   EXPECT_EQ(current_device, test_device);
 }
 
 namespace {
 struct CUDAContext  {
-  CUDAContext(CUcontext handle):handle_(handle){}
+  CUDAContext(MUcontext handle):handle_(handle){}
   inline ~CUDAContext() { DestroyHandle(handle_); }
 
-  static CUDAContext Create(int flags, CUdevice dev) {
-    CUcontext ctx;
-    CHECK_CU(cuCtxCreate(&ctx, 0, dev));
+  static CUDAContext Create(int flags, MUdevice dev) {
+    MUcontext ctx;
+    CHECK_CU(muCtxCreate(&ctx, 0, dev));
     return CUDAContext(ctx);
   }
 
-  static void DestroyHandle(CUcontext ctx) {
-    CHECK_CU(cuCtxDestroy(ctx));
+  static void DestroyHandle(MUcontext ctx) {
+    CHECK_CU(muCtxDestroy(ctx));
   }
-  CUcontext handle_;
+  MUcontext handle_;
 };
 
 }  // namespace
 
 TEST(DeviceGuard, Checkcontext) {
   int test_device = 0;
-  CUdevice cu_test_device = 0;
+  MUdevice cu_test_device = 0;
   int guard_device = 0;
   int current_device;
-  CUdevice cu_current_device = 0;
-  CUcontext cu_current_ctx = nullptr;
+  MUdevice cu_current_device = 0;
+  MUcontext cu_current_ctx = nullptr;
   int count = 1;
 
   ASSERT_TRUE(cuInitChecked());
-  CHECK_CUDA(cudaGetDeviceCount(&count));
+  CHECK_CUDA(musaGetDeviceCount(&count));
   if (count > 1) {
     guard_device = 1;
   }
 
-  CHECK_CU(cuDeviceGet(&cu_test_device, test_device));
+  CHECK_CU(muDeviceGet(&cu_test_device, test_device));
   auto cu_test_ctx = CUDAContext::Create(0, cu_test_device);
-  CHECK_CU(cuCtxSetCurrent(cu_test_ctx.handle_));
-  CHECK_CU(cuCtxGetCurrent(&cu_current_ctx));
-  CHECK_CU(cuCtxGetDevice(&cu_current_device));
+  CHECK_CU(muCtxSetCurrent(cu_test_ctx.handle_));
+  CHECK_CU(muCtxGetCurrent(&cu_current_ctx));
+  CHECK_CU(muCtxGetDevice(&cu_current_device));
   EXPECT_EQ(cu_current_ctx, cu_test_ctx.handle_);
   EXPECT_EQ(cu_current_device, cu_test_device);
   {
     DeviceGuard g(guard_device);
-    CHECK_CUDA(cudaGetDevice(&current_device));
+    CHECK_CUDA(musaGetDevice(&current_device));
     EXPECT_EQ(current_device, guard_device);
-    CHECK_CU(cuCtxGetCurrent(&cu_current_ctx));
+    CHECK_CU(muCtxGetCurrent(&cu_current_ctx));
     EXPECT_NE(cu_current_ctx, cu_test_ctx.handle_);
   }
-  CHECK_CU(cuCtxGetCurrent(&cu_current_ctx));
-  CHECK_CU(cuCtxGetDevice(&cu_current_device));
+  CHECK_CU(muCtxGetCurrent(&cu_current_ctx));
+  CHECK_CU(muCtxGetDevice(&cu_current_device));
   EXPECT_EQ(cu_current_ctx, cu_test_ctx.handle_);
   EXPECT_EQ(cu_current_device, cu_test_device);
 }
 
 TEST(DeviceGuard, CheckcontextNoArgs) {
   int test_device = 0;
-  CUdevice cu_test_device = 0;
-  CUcontext cu_current_ctx = nullptr;
+  MUdevice cu_test_device = 0;
+  MUcontext cu_current_ctx = nullptr;
   int guard_device = 0;
   int current_device;
-  CUdevice cu_current_device = 0;
+  MUdevice cu_current_device = 0;
   int count = 1;
 
   ASSERT_TRUE(cuInitChecked());
-  EXPECT_EQ(cudaGetDeviceCount(&count), cudaSuccess);
+  EXPECT_EQ(musaGetDeviceCount(&count), musaSuccess);
   if (count > 1) {
     guard_device = 1;
   }
 
-  CHECK_CU(cuDeviceGet(&cu_test_device, test_device));
+  CHECK_CU(muDeviceGet(&cu_test_device, test_device));
   auto cu_test_ctx = CUDAContext::Create(0, cu_test_device);
 
-  CHECK_CU(cuCtxSetCurrent(cu_test_ctx.handle_));
-  CHECK_CU(cuCtxGetCurrent(&cu_current_ctx));
-  CHECK_CU(cuCtxGetDevice(&cu_current_device));
+  CHECK_CU(muCtxSetCurrent(cu_test_ctx.handle_));
+  CHECK_CU(muCtxGetCurrent(&cu_current_ctx));
+  CHECK_CU(muCtxGetDevice(&cu_current_device));
   EXPECT_EQ(cu_current_ctx, cu_test_ctx.handle_);
   EXPECT_EQ(cu_current_device, cu_test_device);
   {
     DeviceGuard g;
-    CHECK_CUDA(cudaSetDevice(guard_device));
-    CHECK_CUDA(cudaGetDevice(&current_device));
-    CHECK_CU(cuCtxGetCurrent(&cu_current_ctx));
+    CHECK_CUDA(musaSetDevice(guard_device));
+    CHECK_CUDA(musaGetDevice(&current_device));
+    CHECK_CU(muCtxGetCurrent(&cu_current_ctx));
     EXPECT_NE(cu_current_ctx, cu_test_ctx.handle_);
   }
-  CHECK_CU(cuCtxGetCurrent(&cu_current_ctx));
-  CHECK_CU(cuCtxGetDevice(&cu_current_device));
+  CHECK_CU(muCtxGetCurrent(&cu_current_ctx));
+  CHECK_CU(muCtxGetDevice(&cu_current_device));
   EXPECT_EQ(cu_current_ctx, cu_test_ctx.handle_);
   EXPECT_EQ(cu_current_device, cu_test_device);
 }
 
 } //namespace test
-} // namespace nvimgcodec
+} // namespace mtimgcodec

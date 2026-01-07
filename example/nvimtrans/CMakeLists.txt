@@ -13,19 +13,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-set(NVIMGCODEC_EXAMPLE_NAME nvimtrans)  
+set(MTIMGCODEC_EXAMPLE_NAME nvimtrans)  
 
-set(NVIMGCODEC_EXAMPLE_SRC
+set(MTIMGCODEC_EXAMPLE_SRC
       main.cpp
 )
 
-add_executable(${NVIMGCODEC_EXAMPLE_NAME} ${NVIMGCODEC_EXAMPLE_SRC})
+add_executable(${MTIMGCODEC_EXAMPLE_NAME} ${MTIMGCODEC_EXAMPLE_SRC})
 
-set_property(TARGET ${NVIMGCODEC_EXAMPLE_NAME} PROPERTY CUDA_SEPARABLE_COMPILATION ON)
-target_link_libraries(${NVIMGCODEC_EXAMPLE_NAME} PUBLIC nvimgcodec CUDA::cudart)
+target_link_libraries(${MTIMGCODEC_EXAMPLE_NAME} PUBLIC mtimgcodec musart)
 
-#target_link_libraries(${NVIMGCODEC_EXAMPLE_NAME} PUBLIC nvpnm_ext_static)
+#target_link_libraries(${MTIMGCODEC_EXAMPLE_NAME} PUBLIC mtpnm_ext_static)
 
-install(TARGETS ${NVIMGCODEC_EXAMPLE_NAME}
+install(TARGETS ${MTIMGCODEC_EXAMPLE_NAME}
     DESTINATION bin COMPONENT lib
 )

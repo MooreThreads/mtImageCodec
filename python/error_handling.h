@@ -19,8 +19,8 @@
 
 #define CHECK_CUDA(call)                                                                                       \
     {                                                                                                          \
-        cudaError_t _e = (call);                                                                               \
-        if (_e != cudaSuccess) {                                                                               \
+        musaError_t _e = (call);                                                                               \
+        if (_e != musaSuccess) {                                                                               \
             std::stringstream _error;                                                                          \
             _error << "CUDA Runtime failure: '#" << std::to_string(_e) << "' at " << __FILE__ << ":" << __LINE__; \
             throw std::runtime_error(_error.str());                                                            \
@@ -29,20 +29,20 @@
 
 #define CHECK_CU(call)                                                            \
     {                                                                             \
-        CUresult _e = (call);                                                     \
-        if (_e != CUDA_SUCCESS) {                                                 \
+        MUresult _e = (call);                                                     \
+        if (_e != MUSA_SUCCESS) {                                                 \
             std::stringstream _error;                                             \
             _error << "CUDA Driver API failure: '#" << std::to_string(_e) << "'"; \
             std::runtime_error(_error.str());                                     \
         }                                                                         \
     }
 
-#define CHECK_NVIMGCODEC(call)                                   \
+#define CHECK_MTIMGCODEC(call)                                   \
     {                                                           \
-        nvimgcodecStatus_t _e = (call);                          \
-        if (_e != NVIMGCODEC_STATUS_SUCCESS) {                   \
+        mtimgcodecStatus_t _e = (call);                          \
+        if (_e != MTIMGCODEC_STATUS_SUCCESS) {                   \
             std::stringstream _error;                           \
-            _error << "nvImageCodec failure: '#" << std::to_string(_e) << "'"; \
+            _error << "mtImageCodec failure: '#" << std::to_string(_e) << "'"; \
             throw std::runtime_error(_error.str());             \
         }                                                       \
     }

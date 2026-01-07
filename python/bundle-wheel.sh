@@ -101,7 +101,7 @@ make_wheel_record() {
     FSIZE=$(ls -nl $FPATH | awk '{print $5}')
     result="$FPATH,sha256=$HASH,$FSIZE"
     fi
-    flock $TMPDIR/nvimgcodec_rec.lock echo $result>>$RECORD_FILE
+    flock $TMPDIR/mtimgcodec_rec.lock echo $result>>$RECORD_FILE
 }
 
 DEPS_LIST=(
@@ -209,8 +209,8 @@ echo "Fixed hashed names"
 patch_rpath() {
     local FILE=$1
     UPDIRS=$(dirname $(echo "$FILE" | sed "s|$PKGNAME_PATH||") | sed 's/[^\/][^\/]*/../g')
-    echo "Setting rpath of $FILE to '\$ORIGIN:\$ORIGIN$UPDIRS:\$ORIGIN$UPDIRS/.libs:\$ORIGIN/../../nvjpeg/lib:\$ORIGIN/../../nvjpeg2k/lib:\$ORIGIN/../../nvtiff/lib:\$ORIGIN/../../nvcomp:/usr/local/cuda/lib64'"
-    patchelf --set-rpath "\$ORIGIN:\$ORIGIN$UPDIRS:\$ORIGIN$UPDIRS/.libs:\$ORIGIN/../../nvjpeg/lib:\$ORIGIN/../../nvjpeg2k/lib:\$ORIGIN/../../nvtiff/lib:\$ORIGIN/../../nvcomp:/usr/local/cuda/lib64" $FILE
+    echo "Setting rpath of $FILE to '\$ORIGIN:\$ORIGIN$UPDIRS:\$ORIGIN$UPDIRS/.libs:\$ORIGIN/../../mtjpeg/lib:\$ORIGIN/../../mtjpeg2k/lib:\$ORIGIN/../../mttiff/lib:\$ORIGIN/../../nvcomp:/usr/local/cuda/lib64'"
+    patchelf --set-rpath "\$ORIGIN:\$ORIGIN$UPDIRS:\$ORIGIN$UPDIRS/.libs:\$ORIGIN/../../mtjpeg/lib:\$ORIGIN/../../mtjpeg2k/lib:\$ORIGIN/../../mttiff/lib:\$ORIGIN/../../nvcomp:/usr/local/cuda/lib64" $FILE
     patchelf --print-rpath $FILE
 }
 echo "Fixing rpath of main files..."
@@ -262,8 +262,8 @@ done
 wait
 
 # remove the temp lock file from the wheel
-echo "Deleting nvimgcodec_rec.lock..."
-rm -f $TMPDIR/nvimgcodec_rec.lock
+echo "Deleting mtimgcodec_rec.lock..."
+rm -f $TMPDIR/mtimgcodec_rec.lock
 
 echo "$RECORD_FILE,," >> $RECORD_FILE
 echo "Finished generating new record file $RECORD_FILE"

@@ -22,7 +22,7 @@
 
 #include <pybind11/stl.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 template <typename Container>
 Region CreateRegion(Container&& start, Container&& end) {
@@ -30,7 +30,7 @@ Region CreateRegion(Container&& start, Container&& end) {
     int ndim = ret.impl_.ndim = start.size();
     if (start.size() != end.size() && (!start.empty() && !end.empty())) {
         throw std::runtime_error("Dimension mismatch");
-    } else if (ndim > NVIMGCODEC_MAX_NUM_DIM) {
+    } else if (ndim > MTIMGCODEC_MAX_NUM_DIM) {
         throw std::runtime_error("Too many dimensions: " + std::to_string(ndim));
     }
     for (int i = 0; i < ndim; i++) {
@@ -157,4 +157,4 @@ std::ostream& operator<<(std::ostream& os, const Region& r)
     return os;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

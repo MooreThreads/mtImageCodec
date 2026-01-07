@@ -17,6 +17,6 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
-nvimgcodecStatus_t get_libjpeg_turbo_extension_desc(nvimgcodecExtensionDesc_t* ext_desc);
+mtimgcodecStatus_t get_libjpeg_turbo_extension_desc(mtimgcodecExtensionDesc_t* ext_desc);

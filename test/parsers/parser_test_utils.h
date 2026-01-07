@@ -21,7 +21,7 @@
 #include <string>
 #include <vector>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 namespace test {
 
 inline std::vector<uint8_t> read_file(const std::string &filename) {
@@ -46,7 +46,7 @@ inline std::vector<uint8_t> replace(const std::vector<uint8_t>& data, const std:
     return result;
 }
 
-inline void expect_eq(nvimgcodecImageInfo_t expected, nvimgcodecImageInfo_t actual) {
+inline void expect_eq(mtimgcodecImageInfo_t expected, mtimgcodecImageInfo_t actual) {
     EXPECT_EQ(expected.struct_type, actual.struct_type);
     EXPECT_EQ(expected.struct_size, actual.struct_size);
     EXPECT_EQ(expected.struct_next, actual.struct_next);
@@ -66,23 +66,23 @@ inline void expect_eq(nvimgcodecImageInfo_t expected, nvimgcodecImageInfo_t actu
     }
 }
 
-inline void LoadImageFromFilename(nvimgcodecInstance_t instance, nvimgcodecCodeStream_t& stream_handle, const std::string& filename)
+inline void LoadImageFromFilename(mtimgcodecInstance_t instance, mtimgcodecCodeStream_t& stream_handle, const std::string& filename)
 {
     if (stream_handle) {
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamDestroy(stream_handle));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamDestroy(stream_handle));
         stream_handle = nullptr;
     }
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamCreateFromFile(instance, &stream_handle, filename.c_str()));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamCreateFromFile(instance, &stream_handle, filename.c_str()));
 }
 
-inline void LoadImageFromHostMemory(nvimgcodecInstance_t instance, nvimgcodecCodeStream_t& stream_handle, const uint8_t* data, size_t data_size)
+inline void LoadImageFromHostMemory(mtimgcodecInstance_t instance, mtimgcodecCodeStream_t& stream_handle, const uint8_t* data, size_t data_size)
 {
     if (stream_handle) {
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamDestroy(stream_handle));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamDestroy(stream_handle));
         stream_handle = nullptr;
     }
-    ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamCreateFromHostMem(instance, &stream_handle, data, data_size));
+    ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamCreateFromHostMem(instance, &stream_handle, data, data_size));
 }
 
 }  // namespace test
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

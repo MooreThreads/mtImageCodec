@@ -21,11 +21,11 @@
 
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 JpegEncodeParams::JpegEncodeParams()
-    : nvimgcodec_jpeg_encode_params_{NVIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(nvimgcodecJpegEncodeParams_t), nullptr, false}
-    , nvimgcodec_jpeg_image_info_{NVIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(nvimgcodecJpegImageInfo_t), nullptr, NVIMGCODEC_JPEG_ENCODING_BASELINE_DCT}
+    : mtimgcodec_jpeg_encode_params_{MTIMGCODEC_STRUCTURE_TYPE_JPEG_ENCODE_PARAMS, sizeof(mtimgcodecJpegEncodeParams_t), nullptr, false}
+    , mtimgcodec_jpeg_image_info_{MTIMGCODEC_STRUCTURE_TYPE_JPEG_IMAGE_INFO, sizeof(mtimgcodecJpegImageInfo_t), nullptr, MTIMGCODEC_JPEG_ENCODING_BASELINE_DCT}
 {
 }
 
@@ -38,9 +38,9 @@ void JpegEncodeParams::exportToPython(py::module& m)
             "Default constructor that initializes the JpegEncodeParams object with default settings.")
         .def(py::init([](bool jpeg_progressive, bool jpeg_optimized_huffman) {
             JpegEncodeParams p;
-            p.nvimgcodec_jpeg_encode_params_.optimized_huffman = jpeg_optimized_huffman;
-            p.nvimgcodec_jpeg_image_info_.encoding =
-                jpeg_progressive ? NVIMGCODEC_JPEG_ENCODING_PROGRESSIVE_DCT_HUFFMAN : NVIMGCODEC_JPEG_ENCODING_BASELINE_DCT;
+            p.mtimgcodec_jpeg_encode_params_.optimized_huffman = jpeg_optimized_huffman;
+            p.mtimgcodec_jpeg_image_info_.encoding =
+                jpeg_progressive ? MTIMGCODEC_JPEG_ENCODING_PROGRESSIVE_DCT_HUFFMAN : MTIMGCODEC_JPEG_ENCODING_BASELINE_DCT;
             return p;
         }),
             "progressive"_a = false,
@@ -69,4 +69,4 @@ void JpegEncodeParams::exportToPython(py::module& m)
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

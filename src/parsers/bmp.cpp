@@ -16,7 +16,7 @@
  */
 
 #include "parsers/bmp.h"
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <string.h>
 #include <vector>
 
@@ -26,7 +26,7 @@
 #include "parsers/byte_io.h"
 #include "parsers/exif.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace {
 
@@ -56,7 +56,7 @@ struct BitmapInfoHeader
 };
 static_assert(sizeof(BitmapInfoHeader) == 40);
 
-static bool is_color_palette(nvimgcodecIoStreamDesc_t* io_stream, size_t ncolors, int palette_entry_size)
+static bool is_color_palette(mtimgcodecIoStreamDesc_t* io_stream, size_t ncolors, int palette_entry_size)
 {
     std::vector<uint8_t> entry;
     entry.resize(palette_entry_size);
@@ -72,7 +72,7 @@ static bool is_color_palette(nvimgcodecIoStreamDesc_t* io_stream, size_t ncolors
 }
 
 static int number_of_channels(
-    nvimgcodecIoStreamDesc_t* io_stream, int bpp, int compression_type, size_t ncolors = 0, int palette_entry_size = 0)
+    mtimgcodecIoStreamDesc_t* io_stream, int bpp, int compression_type, size_t ncolors = 0, int palette_entry_size = 0)
 {
     if (compression_type == BMP_COMPRESSION_RGB || compression_type == BMP_COMPRESSION_RLE8) {
         if (bpp <= 8 && ncolors <= static_cast<unsigned int>(1u << bpp)) {
@@ -94,31 +94,31 @@ static int number_of_channels(
 
 } // namespace
 
-BMPParserPlugin::BMPParserPlugin(const nvimgcodecFrameworkDesc_t* framework)
+BMPParserPlugin::BMPParserPlugin(const mtimgcodecFrameworkDesc_t* framework)
     : framework_(framework)
-    , parser_desc_{NVIMGCODEC_STRUCTURE_TYPE_PARSER_DESC, sizeof(nvimgcodecParserDesc_t), nullptr, this, plugin_id_, "bmp", static_can_parse, static_create,
+    , parser_desc_{MTIMGCODEC_STRUCTURE_TYPE_PARSER_DESC, sizeof(mtimgcodecParserDesc_t), nullptr, this, plugin_id_, "bmp", static_can_parse, static_create,
           Parser::static_destroy, Parser::static_get_image_info}
 {
 }
 
-nvimgcodecParserDesc_t* BMPParserPlugin::getParserDesc()
+mtimgcodecParserDesc_t* BMPParserPlugin::getParserDesc()
 {
     return &parser_desc_;
 }
 
-nvimgcodecStatus_t BMPParserPlugin::canParse(int* result, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t BMPParserPlugin::canParse(int* result, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_can_parse");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_can_parse");
         CHECK_NULL(result);
         CHECK_NULL(code_stream);
     constexpr size_t min_bmp_stream_size = 18u;
-    nvimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
+    mtimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
     size_t length;
     io_stream->size(io_stream->instance, &length);
     if (length < min_bmp_stream_size) {
         *result = 0;
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
     std::array<uint8_t, 2> signature;
@@ -127,90 +127,90 @@ nvimgcodecStatus_t BMPParserPlugin::canParse(int* result, nvimgcodecCodeStreamDe
     io_stream->read(io_stream->instance, &output_size, signature.data(), signature.size());
     if (output_size != signature.size()) {
         *result = 0;
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
     *result = signature[0] == 'B' && signature[1] == 'M';
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if code stream can be parsed - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if code stream can be parsed - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
     }
 
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t BMPParserPlugin::static_can_parse(void* instance, int* result, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t BMPParserPlugin::static_can_parse(void* instance, int* result, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
         CHECK_NULL(instance);
         auto handle = reinterpret_cast<BMPParserPlugin*>(instance);
         return handle->canParse(result, code_stream);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
 }
 
-BMPParserPlugin::Parser::Parser(const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework)
+BMPParserPlugin::Parser::Parser(const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework)
     : plugin_id_(plugin_id)
     , framework_(framework)
 {
-    NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_destroy");
+    MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_destroy");
 }
 
-nvimgcodecStatus_t BMPParserPlugin::create(nvimgcodecParser_t* parser)
+mtimgcodecStatus_t BMPParserPlugin::create(mtimgcodecParser_t* parser)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_create");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_create");
         CHECK_NULL(parser);
-        *parser = reinterpret_cast<nvimgcodecParser_t>(new BMPParserPlugin::Parser(plugin_id_, framework_));
+        *parser = reinterpret_cast<mtimgcodecParser_t>(new BMPParserPlugin::Parser(plugin_id_, framework_));
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create bmp parser - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create bmp parser - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t BMPParserPlugin::static_create(void* instance, nvimgcodecParser_t* parser)
+mtimgcodecStatus_t BMPParserPlugin::static_create(void* instance, mtimgcodecParser_t* parser)
 {
     try {
         CHECK_NULL(instance);
         auto handle = reinterpret_cast<BMPParserPlugin*>(instance);
         handle->create(parser);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t BMPParserPlugin::Parser::static_destroy(nvimgcodecParser_t parser)
+mtimgcodecStatus_t BMPParserPlugin::Parser::static_destroy(mtimgcodecParser_t parser)
 {
     try {
         CHECK_NULL(parser);
         auto handle = reinterpret_cast<BMPParserPlugin::Parser*>(parser);
         delete handle;
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t BMPParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_t* image_info, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t BMPParserPlugin::Parser::getImageInfo(mtimgcodecImageInfo_t* image_info, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     // https://en.wikipedia.org/wiki/BMP_file_format#DIB_header_(bitmap_information_header)
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_get_image_info");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "bmp_parser_get_image_info");
         CHECK_NULL(code_stream);
         CHECK_NULL(image_info);
-        nvimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
+        mtimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
         size_t length;
         io_stream->size(io_stream->instance, &length);
         if (length < 18u) {
-            return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+            return MTIMGCODEC_STATUS_BAD_CODESTREAM;
         }
 
-        if (image_info->struct_type != NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO) {
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected structure type");
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        if (image_info->struct_type != MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO) {
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected structure type");
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
         strcpy(image_info->codec_name, "bmp");
         constexpr size_t header_start = 14;
@@ -249,8 +249,8 @@ nvimgcodecStatus_t BMPParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_t* 
                 ncolors = ncolors == 0 ? 1u << bpp : ncolors;
             }
         } else {
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected length of a BMP header");
-            return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Unexpected length of a BMP header");
+            return MTIMGCODEC_STATUS_BAD_CODESTREAM;
         }
 
         // sanity check
@@ -263,111 +263,111 @@ nvimgcodecStatus_t BMPParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_t* 
             image_info->plane_info[p].height = image_info->plane_info[0].height;
             image_info->plane_info[p].width = image_info->plane_info[0].width;
             image_info->plane_info[p].num_channels = 1;
-            image_info->plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8; // TODO(janton) always?
+            image_info->plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8; // TODO(janton) always?
             image_info->plane_info[p].precision = 8;
         }
         if (image_info->num_planes == 1) {
-            image_info->sample_format = NVIMGCODEC_SAMPLEFORMAT_P_Y;
-            image_info->color_spec = NVIMGCODEC_COLORSPEC_GRAY;
+            image_info->sample_format = MTIMGCODEC_SAMPLEFORMAT_P_Y;
+            image_info->color_spec = MTIMGCODEC_COLORSPEC_GRAY;
         } else {
-            image_info->sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
-            image_info->color_spec = NVIMGCODEC_COLORSPEC_SRGB;
+            image_info->sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
+            image_info->color_spec = MTIMGCODEC_COLORSPEC_SRGB;
         }
-        image_info->orientation = {NVIMGCODEC_STRUCTURE_TYPE_ORIENTATION, sizeof(nvimgcodecOrientation_t), nullptr, 0, false, false};
-        image_info->chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
+        image_info->orientation = {MTIMGCODEC_STRUCTURE_TYPE_ORIENTATION, sizeof(mtimgcodecOrientation_t), nullptr, 0, false, false};
+        image_info->chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
 
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not retrieve image info from bmp stream - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not retrieve image info from bmp stream - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
     }
 
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t BMPParserPlugin::Parser::static_get_image_info(
-    nvimgcodecParser_t parser, nvimgcodecImageInfo_t* image_info, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t BMPParserPlugin::Parser::static_get_image_info(
+    mtimgcodecParser_t parser, mtimgcodecImageInfo_t* image_info, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
         CHECK_NULL(parser);
         auto handle = reinterpret_cast<BMPParserPlugin::Parser*>(parser);
         return handle->getImageInfo(image_info, code_stream);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER; 
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER; 
     }
 }
 
 class BmpParserExtension
 {
   public:
-    explicit BmpParserExtension(const nvimgcodecFrameworkDesc_t* framework)
+    explicit BmpParserExtension(const mtimgcodecFrameworkDesc_t* framework)
         : framework_(framework)
         , bmp_parser_plugin_(framework)
     {
-        framework->registerParser(framework->instance, bmp_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, bmp_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
     }
     ~BmpParserExtension() { framework_->unregisterParser(framework_->instance, bmp_parser_plugin_.getParserDesc()); }
 
-    static nvimgcodecStatus_t bmp_parser_extension_create(
-        void* instance, nvimgcodecExtension_t* extension, const nvimgcodecFrameworkDesc_t* framework)
+    static mtimgcodecStatus_t bmp_parser_extension_create(
+        void* instance, mtimgcodecExtension_t* extension, const mtimgcodecFrameworkDesc_t* framework)
 {
     try {
         CHECK_NULL(framework)
-            NVIMGCODEC_LOG_TRACE(framework, "bmp_parser_ext", "bmp_parser_extension_create");
+            MTIMGCODEC_LOG_TRACE(framework, "bmp_parser_ext", "bmp_parser_extension_create");
         CHECK_NULL(extension)
-        *extension = reinterpret_cast<nvimgcodecExtension_t>(new BmpParserExtension(framework));
+        *extension = reinterpret_cast<mtimgcodecExtension_t>(new BmpParserExtension(framework));
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-    static nvimgcodecStatus_t bmp_parser_extension_destroy(nvimgcodecExtension_t extension)
+    static mtimgcodecStatus_t bmp_parser_extension_destroy(mtimgcodecExtension_t extension)
 {
     try {
         CHECK_NULL(extension)
-        auto ext_handle = reinterpret_cast<nvimgcodec::BmpParserExtension*>(extension);
-            NVIMGCODEC_LOG_TRACE(ext_handle->framework_, "bmp_parser_ext", "bmp_parser_extension_destroy");
+        auto ext_handle = reinterpret_cast<mtimgcodec::BmpParserExtension*>(extension);
+            MTIMGCODEC_LOG_TRACE(ext_handle->framework_, "bmp_parser_ext", "bmp_parser_extension_destroy");
         delete ext_handle;
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
   private:
-    const nvimgcodecFrameworkDesc_t* framework_;
+    const mtimgcodecFrameworkDesc_t* framework_;
     BMPParserPlugin bmp_parser_plugin_;
 };
 
 // clang-format off
-nvimgcodecExtensionDesc_t bmp_parser_extension = {
-    NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
-    sizeof(nvimgcodecExtensionDesc_t),
+mtimgcodecExtensionDesc_t bmp_parser_extension = {
+    MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
+    sizeof(mtimgcodecExtensionDesc_t),
     NULL,
 
     NULL,
     "bmp_parser_extension",
-    NVIMGCODEC_VER,
-    NVIMGCODEC_EXT_API_VER,
+    MTIMGCODEC_VER,
+    MTIMGCODEC_EXT_API_VER,
 
     BmpParserExtension::bmp_parser_extension_create,
     BmpParserExtension::bmp_parser_extension_destroy
 };
 // clang-format on
 
-nvimgcodecStatus_t get_bmp_parser_extension_desc(nvimgcodecExtensionDesc_t* ext_desc)
+mtimgcodecStatus_t get_bmp_parser_extension_desc(mtimgcodecExtensionDesc_t* ext_desc)
 {
     if (ext_desc == nullptr) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
-    if (ext_desc->struct_type != NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+    if (ext_desc->struct_type != MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
     *ext_desc = bmp_parser_extension;
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -1,8 +1,8 @@
-# nvImageCodec Samples
+# mtImageCodec Samples
 
 ## Description
 
-These are some sample applications showcasing various nvImageCodec APIs. Sample applications are available in C++ and Python.
+These are some sample applications showcasing various mtImageCodec APIs. Sample applications are available in C++ and Python.
 
 ## Pre-requisites
 - Recommended linux distros:
@@ -23,7 +23,7 @@ These are some sample applications showcasing various nvImageCodec APIs. Sample 
     - opencv-python >= 4.6.0.66
     - torch == 1.13.0
     - torchvision == 0.14.0
-    - torchnvjpeg (https://github.com/itsliupeng/torchnvjpeg)
+    - torchmtjpeg (https://github.com/itsliupeng/torchmtjpeg)
 
 
 ## Build C++ samples
@@ -43,7 +43,7 @@ need to point folders with *-config.cmake files. Apart of that, BUILD_CVCUDA_SAM
 
 ## Open Python Jupyter notebooks samples
 
-Change directory to nvimgcodec/samples/python and start the notebook server from the command line: 
+Change directory to mtimgcodec/samples/python and start the notebook server from the command line: 
 
 ```
 cd samples/python

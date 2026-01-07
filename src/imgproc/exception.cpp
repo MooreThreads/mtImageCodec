@@ -17,7 +17,7 @@
 
 #include "imgproc/exception.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace StatusStrings {
 const std::string sNotValidFormat    = "Not valid format";
@@ -81,4 +81,4 @@ const char* Exception::where() const
     return sLocation_.c_str();
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

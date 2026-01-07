@@ -48,7 +48,7 @@ namespace {
     };
 }
 
-namespace nvimgcodec
+namespace mtimgcodec
 {
 
 namespace cv 
@@ -535,4 +535,4 @@ std::vector<u_rational_t> ExifReader::getRefBW(const size_t offset) const
 
 } //namespace cv
 
-} //namespace nvimgcodec
+} //namespace mtimgcodec

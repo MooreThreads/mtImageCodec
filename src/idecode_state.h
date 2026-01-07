@@ -17,11 +17,11 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include "processing_results.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class ProcessingResultsPromise;
 
@@ -31,4 +31,4 @@ class IDecodeState
     virtual ~IDecodeState() = default;
     virtual void setPromise(std::shared_ptr<ProcessingResultsPromise> promise) = 0;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

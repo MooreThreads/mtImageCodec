@@ -17,10 +17,10 @@
 from __future__ import annotations
 import os
 import numpy as np
-from nvidia import nvimgcodec
+from nvidia import mtimgcodec
 import pytest as t
 from utils import img_dir_path
-import nvjpeg_test_speedup
+import mtjpeg_test_speedup
 
 filenames = [
     "jpeg/padlock-406986_640_420.jpg",
@@ -57,7 +57,7 @@ def test_code_stream(filename, height, width, channels, dtype, precision):
     with open(fpath, 'rb') as in_file:
         data = in_file.read()
     nparr = np.fromfile(fpath, dtype=np.uint8)
-    for stream in [nvimgcodec.CodeStream(fpath), nvimgcodec.CodeStream(data), nvimgcodec.CodeStream(nparr)]:
+    for stream in [mtimgcodec.CodeStream(fpath), mtimgcodec.CodeStream(data), mtimgcodec.CodeStream(nparr)]:
         assert stream.height == height
         assert stream.width == width
         assert stream.channels == channels
@@ -69,7 +69,7 @@ def test_code_stream_constructor_sets_all_properties_correctly():
     with open(fpath, 'rb') as in_file:
         data = in_file.read()
     nparr = np.fromfile(fpath, dtype=np.uint8)
-    for stream in [nvimgcodec.CodeStream(fpath), nvimgcodec.CodeStream(data), nvimgcodec.CodeStream(nparr)]:
+    for stream in [mtimgcodec.CodeStream(fpath), mtimgcodec.CodeStream(data), mtimgcodec.CodeStream(nparr)]:
         assert stream.height == 426
         assert stream.width == 640
         assert stream.channels == 3
@@ -87,7 +87,7 @@ def test_code_stream_constructor_sets_all_properties_correctly():
     with open(fpath, 'rb') as in_file:
         data = in_file.read()
     nparr = np.fromfile(fpath, dtype=np.uint8)
-    for stream in [nvimgcodec.CodeStream(fpath), nvimgcodec.CodeStream(data), nvimgcodec.CodeStream(nparr)]:
+    for stream in [mtimgcodec.CodeStream(fpath), mtimgcodec.CodeStream(data), mtimgcodec.CodeStream(nparr)]:
         assert stream.height == 426
         assert stream.width == 640
         assert stream.channels == 3
@@ -105,7 +105,7 @@ def test_code_stream_constructor_sets_all_properties_correctly():
     with open(fpath, 'rb') as in_file:
         data = in_file.read()
     nparr = np.fromfile(fpath, dtype=np.uint8)
-    for stream in [nvimgcodec.CodeStream(fpath), nvimgcodec.CodeStream(data), nvimgcodec.CodeStream(nparr)]:
+    for stream in [mtimgcodec.CodeStream(fpath), mtimgcodec.CodeStream(data), mtimgcodec.CodeStream(nparr)]:
         assert stream.height == 536
         assert stream.width == 640
         assert stream.channels == 3
@@ -123,7 +123,7 @@ def test_code_stream_constructor_sets_all_properties_correctly():
     with open(fpath, 'rb') as in_file:
         data = in_file.read()
     nparr = np.fromfile(fpath, dtype=np.uint8)
-    for stream in [nvimgcodec.CodeStream(fpath), nvimgcodec.CodeStream(data), nvimgcodec.CodeStream(nparr)]:
+    for stream in [mtimgcodec.CodeStream(fpath), mtimgcodec.CodeStream(data), mtimgcodec.CodeStream(nparr)]:
         assert stream.height == 426
         assert stream.width == 640
         assert stream.channels == 3

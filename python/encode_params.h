@@ -21,7 +21,7 @@
 #include <vector>
 #include <tuple>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -29,7 +29,7 @@
 #include "jpeg2k_encode_params.h"
 #include "jpeg_encode_params.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -45,11 +45,11 @@ class EncodeParams
     float getTargetPsnr() { return encode_params_.target_psnr; }
     void setTargetPsnr(float target_psnr) { encode_params_.target_psnr = target_psnr; };
 
-    nvimgcodecColorSpec_t getColorSpec() { return color_spec_; }
-    void setColorSpec(nvimgcodecColorSpec_t color_spec) { color_spec_ = color_spec; };
+    mtimgcodecColorSpec_t getColorSpec() { return color_spec_; }
+    void setColorSpec(mtimgcodecColorSpec_t color_spec) { color_spec_ = color_spec; };
 
-    nvimgcodecChromaSubsampling_t getChromaSubsampling() { return chroma_subsampling_; }
-    void setChromaSubsampling(nvimgcodecChromaSubsampling_t chroma_subsampling) { chroma_subsampling_ = chroma_subsampling; }
+    mtimgcodecChromaSubsampling_t getChromaSubsampling() { return chroma_subsampling_; }
+    void setChromaSubsampling(mtimgcodecChromaSubsampling_t chroma_subsampling) { chroma_subsampling_ = chroma_subsampling; }
 
     Jpeg2kEncodeParams& getJpeg2kEncodeParams() { return jpeg2k_encode_params_; }
     void setJpeg2kEncodeParams(Jpeg2kEncodeParams jpeg2k_encode_params) { jpeg2k_encode_params_ = jpeg2k_encode_params; }
@@ -60,9 +60,9 @@ class EncodeParams
 
     Jpeg2kEncodeParams jpeg2k_encode_params_;
     JpegEncodeParams jpeg_encode_params_;
-    nvimgcodecEncodeParams_t encode_params_;
-    nvimgcodecChromaSubsampling_t chroma_subsampling_;
-    nvimgcodecColorSpec_t color_spec_;
+    mtimgcodecEncodeParams_t encode_params_;
+    mtimgcodecChromaSubsampling_t chroma_subsampling_;
+    mtimgcodecColorSpec_t color_spec_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

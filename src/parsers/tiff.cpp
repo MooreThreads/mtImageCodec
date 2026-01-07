@@ -16,7 +16,7 @@
  */
 
 #include "parsers/tiff.h"
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <string.h>
 #include <vector>
 
@@ -27,7 +27,7 @@
 #include "parsers/byte_io.h"
 #include "parsers/exif.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace {
 
@@ -68,7 +68,7 @@ using tiff_magic_t = std::array<uint8_t, 4>;
 constexpr tiff_magic_t le_header = {'I', 'I', 42, 0}, be_header = {'M', 'M', 0, 42};
 
 template <typename T, bool is_little_endian>
-T TiffRead(nvimgcodecIoStreamDesc_t* io_stream)
+T TiffRead(mtimgcodecIoStreamDesc_t* io_stream)
 {
     if constexpr (is_little_endian) {
         return ReadValueLE<T>(io_stream);
@@ -77,7 +77,7 @@ T TiffRead(nvimgcodecIoStreamDesc_t* io_stream)
     }
 }
 
-nvimgcodecSampleDataType_t convert_to_sample_type(
+mtimgcodecSampleDataType_t convert_to_sample_type(
     uint16_t bitdepth, bool sample_format_read, TiffSampleFormat sample_format)
 {
     //Convert sample_format to internal sample_type
@@ -89,37 +89,37 @@ nvimgcodecSampleDataType_t convert_to_sample_type(
     switch (sample_format) {
     case TIFF_SAMPLEFORMAT_UINT:
         if (bitdepth <= 8) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
         } else if (bitdepth <= 16) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT16;
         } else if (bitdepth <= 32) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT32;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT32;
         } else if (bitdepth <= 64) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_UINT64;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_UINT64;
         }
-        return NVIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
+        return MTIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
     case TIFF_SAMPLEFORMAT_INT:
         if (bitdepth <= 8) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT8;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT8;
         } else if (bitdepth <= 16) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT16;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT16;
         } else if (bitdepth <= 32) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT32;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT32;
         } else if (bitdepth <= 64) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_INT64;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_INT64;
         }
-        return NVIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
+        return MTIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
     case TIFF_SAMPLEFORMAT_IEEEFP:
         if (bitdepth == 32) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT32;
         } else if (bitdepth == 16) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT16;
         } else if (bitdepth == 64) {
-            return NVIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64;
+            return MTIMGCODEC_SAMPLE_DATA_TYPE_FLOAT64;
         }
-        return NVIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
+        return MTIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
     default:
-        return NVIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
+        return MTIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED;
     }
 }
 
@@ -130,8 +130,8 @@ constexpr inline T DivUp(T x, V d)
 }
 
 template <bool is_little_endian>
-nvimgcodecStatus_t GetInfoImpl(
-    const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework, nvimgcodecImageInfo_t* info, nvimgcodecIoStreamDesc_t* io_stream)
+mtimgcodecStatus_t GetInfoImpl(
+    const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework, mtimgcodecImageInfo_t* info, mtimgcodecIoStreamDesc_t* io_stream)
 {
     io_stream->seek(io_stream->instance, 4, SEEK_SET);
     const auto ifd_offset = TiffRead<uint32_t, is_little_endian>(io_stream);
@@ -139,16 +139,16 @@ nvimgcodecStatus_t GetInfoImpl(
     const auto entry_count = TiffRead<uint16_t, is_little_endian>(io_stream);
 
     strcpy(info->codec_name, "tiff");
-    info->color_spec = NVIMGCODEC_COLORSPEC_UNKNOWN;
-    info->chroma_subsampling = NVIMGCODEC_SAMPLING_NONE;
-    info->sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
-    info->orientation = {NVIMGCODEC_STRUCTURE_TYPE_ORIENTATION, sizeof(nvimgcodecOrientation_t), nullptr, 0, false, false};
+    info->color_spec = MTIMGCODEC_COLORSPEC_UNKNOWN;
+    info->chroma_subsampling = MTIMGCODEC_SAMPLING_NONE;
+    info->sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
+    info->orientation = {MTIMGCODEC_STRUCTURE_TYPE_ORIENTATION, sizeof(mtimgcodecOrientation_t), nullptr, 0, false, false};
 
     bool width_read = false, height_read = false, samples_per_px_read = false, palette_read = false,
         bitdepth_read = false, sample_format_read = false;
     uint32_t width = 0, height = 0, nchannels = 0;
-    std::array<uint16_t, NVIMGCODEC_MAX_NUM_PLANES> bitdepth = {};
-    std::array<TiffSampleFormat, NVIMGCODEC_MAX_NUM_PLANES> sample_format = {};
+    std::array<uint16_t, MTIMGCODEC_MAX_NUM_PLANES> bitdepth = {};
+    std::array<TiffSampleFormat, MTIMGCODEC_MAX_NUM_PLANES> sample_format = {};
 
     bool tile_width_read = false, tile_height_read = false, rows_per_strip_read = false;
     uint32_t strile_width = 0, strile_height = 0;
@@ -167,16 +167,16 @@ nvimgcodecStatus_t GetInfoImpl(
 
             if (tag_id == BITSPERSAMPLE_TAG) {
                 if (value_type != TYPE_WORD) {
-                    NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Bits per sample tag should have SHORT type.");
-                    return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+                    MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Bits per sample tag should have SHORT type.");
+                    return MTIMGCODEC_STATUS_BAD_CODESTREAM;
                 }
 
-                if (value_count > NVIMGCODEC_MAX_NUM_PLANES) {
-                    NVIMGCODEC_LOG_ERROR(framework, plugin_id,
-                        "Couldn't read TIFF with more than " << NVIMGCODEC_MAX_NUM_PLANES << " components. Got " << value_count
+                if (value_count > MTIMGCODEC_MAX_NUM_PLANES) {
+                    MTIMGCODEC_LOG_ERROR(framework, plugin_id,
+                        "Couldn't read TIFF with more than " << MTIMGCODEC_MAX_NUM_PLANES << " components. Got " << value_count
                                                             << "values for bits per sample tag."
                     );
-                    return NVIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
+                    return MTIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
                 }
 
                 for (size_t i = 0; i < value_count; i++) {
@@ -186,16 +186,16 @@ nvimgcodecStatus_t GetInfoImpl(
                 bitdepth_read = true;
             } else if (tag_id == SAMPLE_FORMAT_TAG) {
                 if (value_type != TYPE_WORD) {
-                    NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Sample format tag should have SHORT type.");
-                    return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+                    MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Sample format tag should have SHORT type.");
+                    return MTIMGCODEC_STATUS_BAD_CODESTREAM;
                 }
 
-                if (value_count > NVIMGCODEC_MAX_NUM_PLANES) {
-                    NVIMGCODEC_LOG_ERROR(framework, plugin_id,
-                        "Couldn't read TIFF with more than " << NVIMGCODEC_MAX_NUM_PLANES << " components. Got " << value_count
+                if (value_count > MTIMGCODEC_MAX_NUM_PLANES) {
+                    MTIMGCODEC_LOG_ERROR(framework, plugin_id,
+                        "Couldn't read TIFF with more than " << MTIMGCODEC_MAX_NUM_PLANES << " components. Got " << value_count
                                                             << "values for sample format tag."
                     );
-                    return NVIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
+                    return MTIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
                 }
 
                 for (size_t i = 0; i < value_count; ++i) {
@@ -206,8 +206,8 @@ nvimgcodecStatus_t GetInfoImpl(
         } else if (tag_id == WIDTH_TAG || tag_id == HEIGHT_TAG || tag_id == SAMPLESPERPIXEL_TAG || tag_id == ORIENTATION_TAG ||
                    tag_id == PHOTOMETRIC_INTERPRETATION_TAG || tag_id == TILE_WIDTH || tag_id == TILE_LENGTH || tag_id == ROWS_PER_STRIP_TAG) {
             if (value_count != 1) {
-                NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Unexpected value count");
-                return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+                MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Unexpected value count");
+                return MTIMGCODEC_STATUS_BAD_CODESTREAM;
             }
 
             uint32_t value;
@@ -216,8 +216,8 @@ nvimgcodecStatus_t GetInfoImpl(
             } else if (value_type == TYPE_DWORD) {
                 value = TiffRead<uint32_t, is_little_endian>(io_stream);
             } else {
-                NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Couldn't read TIFF tag, type should be SHORT or LONG but is not.");
-                return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+                MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Couldn't read TIFF tag, type should be SHORT or LONG but is not.");
+                return MTIMGCODEC_STATUS_BAD_CODESTREAM;
             }
 
             if (tag_id == WIDTH_TAG) {
@@ -233,12 +233,12 @@ nvimgcodecStatus_t GetInfoImpl(
                 // indicate the actual number of channels. That's why we ignore it for palette images.
                 nchannels = value;
                 samples_per_px_read = true;
-                if (nchannels > NVIMGCODEC_MAX_NUM_PLANES) {
-                    NVIMGCODEC_LOG_ERROR(framework, plugin_id,
-                        "Couldn't read TIFF with more than " << NVIMGCODEC_MAX_NUM_PLANES << " components. Got " << nchannels
+                if (nchannels > MTIMGCODEC_MAX_NUM_PLANES) {
+                    MTIMGCODEC_LOG_ERROR(framework, plugin_id,
+                        "Couldn't read TIFF with more than " << MTIMGCODEC_MAX_NUM_PLANES << " components. Got " << nchannels
                                                              << " value for samples per pixel tag."
                     );
-                    return NVIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
+                    return MTIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
                 }
             } else if (tag_id == PHOTOMETRIC_INTERPRETATION_TAG && value == PHOTOMETRIC_PALETTE) {
                 nchannels = 3;
@@ -263,18 +263,18 @@ nvimgcodecStatus_t GetInfoImpl(
     }
 
     if (!width_read || !height_read || !bitdepth_read || (!samples_per_px_read && !palette_read)) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Couldn't read TIFF image required fields (dims, bitdepth or number of channels).");
-        return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Couldn't read TIFF image required fields (dims, bitdepth or number of channels).");
+        return MTIMGCODEC_STATUS_BAD_CODESTREAM;
     }
 
     if (tile_width_read != tile_height_read) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Both tile width and height should be present.");
-        return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Both tile width and height should be present.");
+        return MTIMGCODEC_STATUS_BAD_CODESTREAM;
     }
 
     if (tile_width_read && rows_per_strip_read) {
-        NVIMGCODEC_LOG_ERROR(framework, plugin_id, "Image should have either tiles or strips, not both.");
-        return NVIMGCODEC_STATUS_BAD_CODESTREAM;
+        MTIMGCODEC_LOG_ERROR(framework, plugin_id, "Image should have either tiles or strips, not both.");
+        return MTIMGCODEC_STATUS_BAD_CODESTREAM;
     }
 
     // In Palette, bitdepth is specified as key size, but we want RBG bitdepth which is always 16
@@ -292,21 +292,21 @@ nvimgcodecStatus_t GetInfoImpl(
         info->plane_info[p].sample_type = convert_to_sample_type(
             bitdepth[p], sample_format_read, sample_format[p]
         );
-        if (info->plane_info[p].sample_type == NVIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED) {
-            NVIMGCODEC_LOG_ERROR(framework, plugin_id,
+        if (info->plane_info[p].sample_type == MTIMGCODEC_SAMPLE_DATA_TYPE_UNSUPPORTED) {
+            MTIMGCODEC_LOG_ERROR(framework, plugin_id,
                 "Unsupported sample format " << sample_format[p]<< " with bitdepth "
                 << bitdepth[p] << " for channel " << p
             );
-            return NVIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
+            return MTIMGCODEC_STATUS_CODESTREAM_UNSUPPORTED;
         }
         info->plane_info[p].precision = bitdepth[p];
     }
 
     if (nchannels == 1){
-        info->sample_format = NVIMGCODEC_SAMPLEFORMAT_P_Y;
+        info->sample_format = MTIMGCODEC_SAMPLEFORMAT_P_Y;
     }
     else {
-        info->sample_format = NVIMGCODEC_SAMPLEFORMAT_P_RGB;
+        info->sample_format = MTIMGCODEC_SAMPLEFORMAT_P_RGB;
     }
 
     if (rows_per_strip_read) {
@@ -317,227 +317,227 @@ nvimgcodecStatus_t GetInfoImpl(
         strile_height = height;
     }
 
-    // nvimgcodecTileGeometryInfo_t stores just tile sizes and num tiles
-    nvimgcodecTileGeometryInfo_t* tile_geometry_info = reinterpret_cast<nvimgcodecTileGeometryInfo_t*>(info->struct_next);
-    while (tile_geometry_info && tile_geometry_info->struct_type != NVIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO){
-        tile_geometry_info = reinterpret_cast<nvimgcodecTileGeometryInfo_t*>(tile_geometry_info->struct_next);
+    // mtimgcodecTileGeometryInfo_t stores just tile sizes and num tiles
+    mtimgcodecTileGeometryInfo_t* tile_geometry_info = reinterpret_cast<mtimgcodecTileGeometryInfo_t*>(info->struct_next);
+    while (tile_geometry_info && tile_geometry_info->struct_type != MTIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO){
+        tile_geometry_info = reinterpret_cast<mtimgcodecTileGeometryInfo_t*>(tile_geometry_info->struct_next);
     }
-    if (tile_geometry_info && tile_geometry_info->struct_type == NVIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO) {
+    if (tile_geometry_info && tile_geometry_info->struct_type == MTIMGCODEC_STRUCTURE_TYPE_TILE_GEOMETRY_INFO) {
         tile_geometry_info->tile_height = strile_height;
         tile_geometry_info->tile_width = strile_width;
         tile_geometry_info->num_tiles_y = DivUp(height, strile_height);
         tile_geometry_info->num_tiles_x = DivUp(width, strile_width);
     }
 
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
 } // namespace
 
-TIFFParserPlugin::TIFFParserPlugin(const nvimgcodecFrameworkDesc_t* framework)
+TIFFParserPlugin::TIFFParserPlugin(const mtimgcodecFrameworkDesc_t* framework)
     : framework_(framework)
-    , parser_desc_{NVIMGCODEC_STRUCTURE_TYPE_PARSER_DESC, sizeof(nvimgcodecParserDesc_t), nullptr, this, plugin_id_, "tiff", static_can_parse, static_create,
+    , parser_desc_{MTIMGCODEC_STRUCTURE_TYPE_PARSER_DESC, sizeof(mtimgcodecParserDesc_t), nullptr, this, plugin_id_, "tiff", static_can_parse, static_create,
           Parser::static_destroy, Parser::static_get_image_info}
 {
 }
 
-nvimgcodecParserDesc_t* TIFFParserPlugin::getParserDesc()
+mtimgcodecParserDesc_t* TIFFParserPlugin::getParserDesc()
 {
     return &parser_desc_;
 }
 
-nvimgcodecStatus_t TIFFParserPlugin::canParse(int* result, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t TIFFParserPlugin::canParse(int* result, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_can_parse");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_can_parse");
         CHECK_NULL(result);
         CHECK_NULL(code_stream);
-        nvimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
+        mtimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
         size_t length;
         io_stream->size(io_stream->instance, &length);
         io_stream->seek(io_stream->instance, 0, SEEK_SET);
         if (length < 4) {
             *result = 0;
-            return NVIMGCODEC_STATUS_SUCCESS;
+            return MTIMGCODEC_STATUS_SUCCESS;
         }
         tiff_magic_t header = ReadValue<tiff_magic_t>(io_stream);
         *result = header == le_header || header == be_header;
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if code stream can be parsed - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not check if code stream can be parsed - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t TIFFParserPlugin::static_can_parse(void* instance, int* result, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t TIFFParserPlugin::static_can_parse(void* instance, int* result, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
         CHECK_NULL(instance);
         auto handle = reinterpret_cast<TIFFParserPlugin*>(instance);
         return handle->canParse(result, code_stream);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
 }
 
-TIFFParserPlugin::Parser::Parser(const char* plugin_id, const nvimgcodecFrameworkDesc_t* framework)
+TIFFParserPlugin::Parser::Parser(const char* plugin_id, const mtimgcodecFrameworkDesc_t* framework)
     : plugin_id_(plugin_id)
     , framework_(framework)
 {
-    NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_destroy");
+    MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_destroy");
 }
 
-nvimgcodecStatus_t TIFFParserPlugin::create(nvimgcodecParser_t* parser)
+mtimgcodecStatus_t TIFFParserPlugin::create(mtimgcodecParser_t* parser)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_create");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_create");
         CHECK_NULL(parser);
-        *parser = reinterpret_cast<nvimgcodecParser_t>(new TIFFParserPlugin::Parser(plugin_id_, framework_));
+        *parser = reinterpret_cast<mtimgcodecParser_t>(new TIFFParserPlugin::Parser(plugin_id_, framework_));
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create tiff parser - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not create tiff parser - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t TIFFParserPlugin::static_create(void* instance, nvimgcodecParser_t* parser)
+mtimgcodecStatus_t TIFFParserPlugin::static_create(void* instance, mtimgcodecParser_t* parser)
 {
     try {
         CHECK_NULL(instance);
         auto handle = reinterpret_cast<TIFFParserPlugin*>(instance);
         handle->create(parser);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t TIFFParserPlugin::Parser::static_destroy(nvimgcodecParser_t parser)
+mtimgcodecStatus_t TIFFParserPlugin::Parser::static_destroy(mtimgcodecParser_t parser)
 {
     try {
         CHECK_NULL(parser);
         auto handle = reinterpret_cast<TIFFParserPlugin::Parser*>(parser);
         delete handle;
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t TIFFParserPlugin::Parser::getImageInfo(nvimgcodecImageInfo_t* image_info, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t TIFFParserPlugin::Parser::getImageInfo(mtimgcodecImageInfo_t* image_info, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
-        NVIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_get_image_info");
+        MTIMGCODEC_LOG_TRACE(framework_, plugin_id_, "tiff_parser_get_image_info");
         CHECK_NULL(code_stream);
         CHECK_NULL(image_info);
-        nvimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
+        mtimgcodecIoStreamDesc_t* io_stream = code_stream->io_stream;
         size_t length;
         io_stream->size(io_stream->instance, &length);
         io_stream->seek(io_stream->instance, 0, SEEK_SET);
 
         tiff_magic_t header = ReadValue<tiff_magic_t>(io_stream);
-        nvimgcodecStatus_t ret = NVIMGCODEC_STATUS_SUCCESS;
+        mtimgcodecStatus_t ret = MTIMGCODEC_STATUS_SUCCESS;
         if (header == le_header) {
             ret = GetInfoImpl<true>(plugin_id_, framework_, image_info, io_stream);
         } else if (header == be_header) {
             ret = GetInfoImpl<false>(plugin_id_, framework_, image_info, io_stream);
         } else {
             // should not happen (because canParse returned result==true)
-            NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Logic error");
-            ret = NVIMGCODEC_STATUS_INTERNAL_ERROR;
+            MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Logic error");
+            ret = MTIMGCODEC_STATUS_INTERNAL_ERROR;
         }
         return ret;
     } catch (const std::runtime_error& e) {
-        NVIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not retrieve image info from tiff stream - " << e.what());
-        return NVIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
+        MTIMGCODEC_LOG_ERROR(framework_, plugin_id_, "Could not retrieve image info from tiff stream - " << e.what());
+        return MTIMGCODEC_STATUS_EXTENSION_INTERNAL_ERROR;
     }
 
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-nvimgcodecStatus_t TIFFParserPlugin::Parser::static_get_image_info(
-    nvimgcodecParser_t parser, nvimgcodecImageInfo_t* image_info, nvimgcodecCodeStreamDesc_t* code_stream)
+mtimgcodecStatus_t TIFFParserPlugin::Parser::static_get_image_info(
+    mtimgcodecParser_t parser, mtimgcodecImageInfo_t* image_info, mtimgcodecCodeStreamDesc_t* code_stream)
 {
     try {
         CHECK_NULL(parser);
         auto handle = reinterpret_cast<TIFFParserPlugin::Parser*>(parser);
         return handle->getImageInfo(image_info, code_stream);
     } catch (const std::runtime_error& e) {
-        return NVIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_EXTENSION_INVALID_PARAMETER;
     }
 }
 
 class TiffParserExtension
 {
   public:
-    explicit TiffParserExtension(const nvimgcodecFrameworkDesc_t* framework)
+    explicit TiffParserExtension(const mtimgcodecFrameworkDesc_t* framework)
         : framework_(framework)
         , tiff_parser_plugin_(framework)
     {
-        framework->registerParser(framework->instance, tiff_parser_plugin_.getParserDesc(), NVIMGCODEC_PRIORITY_NORMAL);
+        framework->registerParser(framework->instance, tiff_parser_plugin_.getParserDesc(), MTIMGCODEC_PRIORITY_NORMAL);
     }
     ~TiffParserExtension() { framework_->unregisterParser(framework_->instance, tiff_parser_plugin_.getParserDesc()); }
 
-    static nvimgcodecStatus_t tiff_parser_extension_create(
-        void* instance, nvimgcodecExtension_t* extension, const nvimgcodecFrameworkDesc_t* framework)
+    static mtimgcodecStatus_t tiff_parser_extension_create(
+        void* instance, mtimgcodecExtension_t* extension, const mtimgcodecFrameworkDesc_t* framework)
     {
         try {
             CHECK_NULL(framework)
-            NVIMGCODEC_LOG_TRACE(framework, "tiff_parser_ext", "tiff_parser_extension_create");
+            MTIMGCODEC_LOG_TRACE(framework, "tiff_parser_ext", "tiff_parser_extension_create");
             CHECK_NULL(extension)
-            *extension = reinterpret_cast<nvimgcodecExtension_t>(new TiffParserExtension(framework));
+            *extension = reinterpret_cast<mtimgcodecExtension_t>(new TiffParserExtension(framework));
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
-    static nvimgcodecStatus_t tiff_parser_extension_destroy(nvimgcodecExtension_t extension)
+    static mtimgcodecStatus_t tiff_parser_extension_destroy(mtimgcodecExtension_t extension)
     {
         try {
             CHECK_NULL(extension)
-            auto ext_handle = reinterpret_cast<nvimgcodec::TiffParserExtension*>(extension);
-            NVIMGCODEC_LOG_TRACE(ext_handle->framework_, "tiff_parser_ext", "tiff_parser_extension_destroy");
+            auto ext_handle = reinterpret_cast<mtimgcodec::TiffParserExtension*>(extension);
+            MTIMGCODEC_LOG_TRACE(ext_handle->framework_, "tiff_parser_ext", "tiff_parser_extension_destroy");
             delete ext_handle;
         } catch (const std::runtime_error& e) {
-            return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+            return MTIMGCODEC_STATUS_INVALID_PARAMETER;
         }
-        return NVIMGCODEC_STATUS_SUCCESS;
+        return MTIMGCODEC_STATUS_SUCCESS;
     }
 
   private:
-    const nvimgcodecFrameworkDesc_t* framework_;
+    const mtimgcodecFrameworkDesc_t* framework_;
     TIFFParserPlugin tiff_parser_plugin_;
 };
 
 // clang-format off
-nvimgcodecExtensionDesc_t tiff_parser_extension = {
-    NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
-    sizeof(nvimgcodecExtensionDesc_t),
+mtimgcodecExtensionDesc_t tiff_parser_extension = {
+    MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC,
+    sizeof(mtimgcodecExtensionDesc_t),
     NULL,
    
     NULL,
     "tiff_parser_extension",
-    NVIMGCODEC_VER,
-    NVIMGCODEC_EXT_API_VER,
+    MTIMGCODEC_VER,
+    MTIMGCODEC_EXT_API_VER,
 
     TiffParserExtension::tiff_parser_extension_create,
     TiffParserExtension::tiff_parser_extension_destroy
 };
 // clang-format on
 
-nvimgcodecStatus_t get_tiff_parser_extension_desc(nvimgcodecExtensionDesc_t* ext_desc)
+mtimgcodecStatus_t get_tiff_parser_extension_desc(mtimgcodecExtensionDesc_t* ext_desc)
 {
     if (ext_desc == nullptr) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
-    if (ext_desc->struct_type != NVIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
-        return NVIMGCODEC_STATUS_INVALID_PARAMETER;
+    if (ext_desc->struct_type != MTIMGCODEC_STRUCTURE_TYPE_EXTENSION_DESC) {
+        return MTIMGCODEC_STATUS_INVALID_PARAMETER;
     }
 
     *ext_desc = tiff_parser_extension;
-    return NVIMGCODEC_STATUS_SUCCESS;
+    return MTIMGCODEC_STATUS_SUCCESS;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

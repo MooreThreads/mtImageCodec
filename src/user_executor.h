@@ -17,22 +17,22 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <map>
 #include "iexecutor.h"
 #include "thread_pool.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class UserExecutor : public IExecutor
 {
   public:
-    explicit UserExecutor(nvimgcodecExecutorDesc_t* executor_desc) : desc_(executor_desc) {}
+    explicit UserExecutor(mtimgcodecExecutorDesc_t* executor_desc) : desc_(executor_desc) {}
     ~UserExecutor() override = default;
-    nvimgcodecExecutorDesc_t* getExecutorDesc() override { return desc_; }
+    mtimgcodecExecutorDesc_t* getExecutorDesc() override { return desc_; }
 
   private:
-    nvimgcodecExecutorDesc_t* desc_;
+    mtimgcodecExecutorDesc_t* desc_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

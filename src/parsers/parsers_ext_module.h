@@ -17,10 +17,10 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-nvimgcodecStatus_t get_parsers_extension_desc(nvimgcodecExtensionDesc_t* ext_desc);
+mtimgcodecStatus_t get_parsers_extension_desc(mtimgcodecExtensionDesc_t* ext_desc);
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

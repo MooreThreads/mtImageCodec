@@ -18,7 +18,7 @@
 #pragma once
 
 #include <gtest/gtest.h>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <parsers/parser_test_utils.h>
 #include <test_utils.h>
 #include <cstring>
@@ -29,66 +29,66 @@
 #include <string>
 #include <vector>
 #include <tuple>
-#include "nvimgcodec_tests.h"
+#include "mtimgcodec_tests.h"
 
 #define DEBUG_DUMP_DECODE_OUTPUT 0
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class CommonExtDecoderTest : public ::testing::Test
 {
   public:
     void SetUp()
     {
-        nvimgcodecInstanceCreateInfo_t create_info{NVIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(nvimgcodecInstanceCreateInfo_t), 0};
+        mtimgcodecInstanceCreateInfo_t create_info{MTIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(mtimgcodecInstanceCreateInfo_t), 0};
         create_info.create_debug_messenger = 1;
-        create_info.message_severity = NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT;
-        create_info.message_category = NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
+        create_info.message_severity = MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT;
+        create_info.message_category = MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
 
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecInstanceCreate(&instance_, &create_info));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecInstanceCreate(&instance_, &create_info));
 
-        image_info_ = {NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
+        image_info_ = {MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
         images_.clear();
         streams_.clear();
 
-        params_ = {NVIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(nvimgcodecDecodeParams_t), 0};
+        params_ = {MTIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(mtimgcodecDecodeParams_t), 0};
         params_.apply_exif_orientation= 1;
     }
 
     void CreateDecoder()
     {
-        nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
-        exec_params.device_id = NVIMGCODEC_DEVICE_CURRENT;
+        mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
+        exec_params.device_id = MTIMGCODEC_DEVICE_CURRENT;
         exec_params.max_num_cpu_threads = 1;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecDecoderCreate(instance_, &decoder_, &exec_params, nullptr));
-        params_ = {NVIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(nvimgcodecDecodeParams_t), 0};
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecDecoderCreate(instance_, &decoder_, &exec_params, nullptr));
+        params_ = {MTIMGCODEC_STRUCTURE_TYPE_DECODE_PARAMS, sizeof(mtimgcodecDecodeParams_t), 0};
         params_.apply_exif_orientation = 1;
     }
 
     void TearDown()
     {
         if (decoder_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecDecoderDestroy(decoder_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecDecoderDestroy(decoder_));
         if (future_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecFutureDestroy(future_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecFutureDestroy(future_));
         if (image_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecImageDestroy(image_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecImageDestroy(image_));
         if (in_code_stream_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamDestroy(in_code_stream_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamDestroy(in_code_stream_));
         for (auto& ext : extensions_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecExtensionDestroy(ext));
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecInstanceDestroy(instance_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecExtensionDestroy(ext));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecInstanceDestroy(instance_));
     }
 
-    void TestSingleImage(const std::string& rel_path, nvimgcodecSampleFormat_t sample_format,
-        nvimgcodecRegion_t region = {NVIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(nvimgcodecRegion_t), nullptr, 0})
+    void TestSingleImage(const std::string& rel_path, mtimgcodecSampleFormat_t sample_format,
+        mtimgcodecRegion_t region = {MTIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(mtimgcodecRegion_t), nullptr, 0})
     {
         std::string filename = resources_dir + "/" + rel_path;
         std::string reference_filename = std::filesystem::path(resources_dir + "/ref/" + rel_path).replace_extension(".ppm").string();
 
-        int num_channels = sample_format == NVIMGCODEC_SAMPLEFORMAT_P_Y ? 1 : 3;
+        int num_channels = sample_format == MTIMGCODEC_SAMPLEFORMAT_P_Y ? 1 : 3;
         // check if we are decoding grayscale image and we don't change channels:
-        if (sample_format == NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED || sample_format == NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED) {
+        if (sample_format == MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED || sample_format == MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED) {
             if (reference_filename.ends_with("grayscale.ppm")) {
                 num_channels = 1;
             }
@@ -109,16 +109,16 @@ class CommonExtDecoderTest : public ::testing::Test
             tmp(roi).copyTo(ref);
         }
 
-        bool planar = sample_format == NVIMGCODEC_SAMPLEFORMAT_P_RGB || sample_format == NVIMGCODEC_SAMPLEFORMAT_P_BGR ||
-                      sample_format == NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED;
-        bool bgr = sample_format == NVIMGCODEC_SAMPLEFORMAT_P_BGR || sample_format == NVIMGCODEC_SAMPLEFORMAT_I_BGR;
+        bool planar = sample_format == MTIMGCODEC_SAMPLEFORMAT_P_RGB || sample_format == MTIMGCODEC_SAMPLEFORMAT_P_BGR ||
+                      sample_format == MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED;
+        bool bgr = sample_format == MTIMGCODEC_SAMPLEFORMAT_P_BGR || sample_format == MTIMGCODEC_SAMPLEFORMAT_I_BGR;
         if (!bgr && num_channels >= 3)
             ref = bgr2rgb(ref);
 
         LoadImageFromFilename(instance_, in_code_stream_, filename);
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamGetImageInfo(in_code_stream_, &image_info_));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamGetImageInfo(in_code_stream_, &image_info_));
         image_info_.sample_format = sample_format;
-        image_info_.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
+        image_info_.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
         image_info_.num_planes = 1;
         uint32_t& width = image_info_.plane_info[0].width;
         uint32_t& height = image_info_.plane_info[0].height;
@@ -144,21 +144,21 @@ class CommonExtDecoderTest : public ::testing::Test
             image_info_.plane_info[p].height = height;
             image_info_.plane_info[p].row_stride = width * plane_nchannels;
             image_info_.plane_info[p].num_channels = plane_nchannels;
-            image_info_.plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            image_info_.plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
             image_info_.plane_info[p].precision = 0; // Compute precision based on sample_type.
         }
         image_info_.buffer_size = height * width * num_channels;
         out_buffer_.resize(image_info_.buffer_size);
         image_info_.buffer = out_buffer_.data();
-        image_info_.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecImageCreate(instance_, &image_, &image_info_));
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecDecoderDecode(decoder_, &in_code_stream_, &image_, 1, &params_, &future_));
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecFutureWaitForAll(future_));
+        image_info_.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecImageCreate(instance_, &image_, &image_info_));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecDecoderDecode(decoder_, &in_code_stream_, &image_, 1, &params_, &future_));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecFutureWaitForAll(future_));
 
-        nvimgcodecProcessingStatus_t status;
+        mtimgcodecProcessingStatus_t status;
         size_t status_size;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecFutureGetProcessingStatus(future_, &status, &status_size));
-        ASSERT_EQ(NVIMGCODEC_PROCESSING_STATUS_SUCCESS, status);
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecFutureGetProcessingStatus(future_, &status, &status_size));
+        ASSERT_EQ(MTIMGCODEC_PROCESSING_STATUS_SUCCESS, status);
 
         ASSERT_EQ(ref.size[0], height);
         ASSERT_EQ(ref.size[1], width);
@@ -206,16 +206,16 @@ class CommonExtDecoderTest : public ::testing::Test
         }
     }
 
-    void TestNotSupported(const std::string& rel_path, nvimgcodecSampleFormat_t sample_format, nvimgcodecSampleDataType_t sample_type,
-        nvimgcodecProcessingStatus_t expected_status)
+    void TestNotSupported(const std::string& rel_path, mtimgcodecSampleFormat_t sample_format, mtimgcodecSampleDataType_t sample_type,
+        mtimgcodecProcessingStatus_t expected_status)
     {
         std::string filename = resources_dir + "/" + rel_path;
 
-        int num_channels = sample_format == NVIMGCODEC_SAMPLEFORMAT_P_Y ? 1 : 3;
+        int num_channels = sample_format == MTIMGCODEC_SAMPLEFORMAT_P_Y ? 1 : 3;
         LoadImageFromFilename(instance_, in_code_stream_, filename);
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamGetImageInfo(in_code_stream_, &image_info_));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamGetImageInfo(in_code_stream_, &image_info_));
         image_info_.sample_format = sample_format;
-        image_info_.color_spec = NVIMGCODEC_COLORSPEC_SRGB;
+        image_info_.color_spec = MTIMGCODEC_COLORSPEC_SRGB;
         image_info_.num_planes = 1;
         image_info_.plane_info[0].row_stride = image_info_.plane_info[0].width * num_channels;
         image_info_.plane_info[0].num_channels = num_channels;
@@ -224,33 +224,33 @@ class CommonExtDecoderTest : public ::testing::Test
             image_info_.plane_info[0].height * image_info_.plane_info[0].width * image_info_.plane_info[0].num_channels;
         out_buffer_.resize(image_info_.buffer_size);
         image_info_.buffer = out_buffer_.data();
-        image_info_.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecImageCreate(instance_, &image_, &image_info_));
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecDecoderDecode(decoder_, &in_code_stream_, &image_, 1, &params_, &future_));
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecFutureWaitForAll(future_));
+        image_info_.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecImageCreate(instance_, &image_, &image_info_));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecDecoderDecode(decoder_, &in_code_stream_, &image_, 1, &params_, &future_));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecFutureWaitForAll(future_));
 
-        nvimgcodecProcessingStatus_t status;
+        mtimgcodecProcessingStatus_t status;
         size_t status_size;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecFutureGetProcessingStatus(future_, &status, &status_size));
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecFutureGetProcessingStatus(future_, &status, &status_size));
         ASSERT_EQ(expected_status, status);
     }
 
-    nvimgcodecInstance_t instance_;
-    nvimgcodecDecoder_t decoder_;
-    nvimgcodecDecodeParams_t params_;
-    nvimgcodecImageInfo_t image_info_;
-    nvimgcodecCodeStream_t in_code_stream_ = nullptr;
-    nvimgcodecImage_t image_ = nullptr;
-    std::vector<nvimgcodecImage_t> images_;
-    std::vector<nvimgcodecCodeStream_t> streams_;
-    nvimgcodecFuture_t future_ = nullptr;
+    mtimgcodecInstance_t instance_;
+    mtimgcodecDecoder_t decoder_;
+    mtimgcodecDecodeParams_t params_;
+    mtimgcodecImageInfo_t image_info_;
+    mtimgcodecCodeStream_t in_code_stream_ = nullptr;
+    mtimgcodecImage_t image_ = nullptr;
+    std::vector<mtimgcodecImage_t> images_;
+    std::vector<mtimgcodecCodeStream_t> streams_;
+    mtimgcodecFuture_t future_ = nullptr;
     std::vector<uint8_t> out_buffer_;
-    std::vector<nvimgcodecExtension_t> extensions_;
+    std::vector<mtimgcodecExtension_t> extensions_;
 
 };
 
 class CommonExtDecoderTestWithPathAndFormat : 
-    public ::testing::WithParamInterface<std::tuple<std::string, nvimgcodecSampleFormat_t>>,
+    public ::testing::WithParamInterface<std::tuple<std::string, mtimgcodecSampleFormat_t>>,
     public CommonExtDecoderTest 
 {
 public:
@@ -262,7 +262,7 @@ public:
     }
 
     std::string image_path;
-    nvimgcodecSampleFormat_t sample_format;
+    mtimgcodecSampleFormat_t sample_format;
 };
 
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

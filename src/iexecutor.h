@@ -17,17 +17,17 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include "processing_results.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IExecutor
 {
   public:
     virtual ~IExecutor() = default;
-    virtual nvimgcodecExecutorDesc_t* getExecutorDesc() = 0;
+    virtual mtimgcodecExecutorDesc_t* getExecutorDesc() = 0;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

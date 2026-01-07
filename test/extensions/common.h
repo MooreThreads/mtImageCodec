@@ -19,11 +19,11 @@
 
 #include <vector>
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <gtest/gtest.h>
 
-namespace nvimgcodec { namespace test {
+namespace mtimgcodec { namespace test {
 
 class ExtensionTestBase
 {
@@ -31,47 +31,54 @@ class ExtensionTestBase
     virtual ~ExtensionTestBase() = default;
     virtual void SetUp()
     {
-        nvimgcodecInstanceCreateInfo_t create_info{NVIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(nvimgcodecInstanceCreateInfo_t), 0};
+        mtimgcodecInstanceCreateInfo_t create_info{MTIMGCODEC_STRUCTURE_TYPE_INSTANCE_CREATE_INFO, sizeof(mtimgcodecInstanceCreateInfo_t), 0};
         create_info.create_debug_messenger = 1;
-        create_info.message_severity = NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT;
-        create_info.message_category = NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
-        ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecInstanceCreate(&instance_, &create_info));
+        create_info.message_severity = MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEFAULT;
+        create_info.message_category = MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_ALL;
+        ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecInstanceCreate(&instance_, &create_info));
 
         images_.clear();
         streams_.clear();
     }
 
-    virtual void TearDown() { ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecInstanceDestroy(instance_)); }
+    virtual void TearDown() { ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecInstanceDestroy(instance_)); }
 
     virtual void TearDownCodecResources()
     {
         if (future_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecFutureDestroy(future_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecFutureDestroy(future_));
         if (in_image_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecImageDestroy(in_image_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecImageDestroy(in_image_));
         if (out_image_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecImageDestroy(out_image_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecImageDestroy(out_image_));
         if (in_code_stream_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamDestroy(in_code_stream_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamDestroy(in_code_stream_));
         if (out_code_stream_)
-            ASSERT_EQ(NVIMGCODEC_STATUS_SUCCESS, nvimgcodecCodeStreamDestroy(out_code_stream_));
+            ASSERT_EQ(MTIMGCODEC_STATUS_SUCCESS, mtimgcodecCodeStreamDestroy(out_code_stream_));
     }
 
-    void PrepareImageForPlanarFormat(int num_planes = 3)
+    void PrepareImageForPlanarFormat(int num_planes = 3, bool is_yuv = false)
     {
         image_info_.num_planes = num_planes;
         for (int p = 0; p < image_info_.num_planes; p++) {
-            image_info_.plane_info[p].height = image_info_.plane_info[0].height;
-            image_info_.plane_info[p].width = image_info_.plane_info[0].width;
-            image_info_.plane_info[p].row_stride = image_info_.plane_info[0].width;
+            if (is_yuv) {
+                image_info_.plane_info[p].height = image_info_.plane_info[p].height;
+                image_info_.plane_info[p].width = image_info_.plane_info[p].width;
+                image_info_.plane_info[p].row_stride = image_info_.plane_info[p].width;
+            } else {
+                image_info_.plane_info[p].height = image_info_.plane_info[0].height;
+                image_info_.plane_info[p].width = image_info_.plane_info[0].width;
+                image_info_.plane_info[p].row_stride = image_info_.plane_info[0].width;
+            }
+
             image_info_.plane_info[p].num_channels = 1;
-            image_info_.plane_info[p].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+            image_info_.plane_info[p].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
             image_info_.plane_info[p].precision = 8;
         }
         image_info_.buffer_size = image_info_.plane_info[0].height * image_info_.plane_info[0].width * image_info_.num_planes;
         image_buffer_.resize(image_info_.buffer_size);
         image_info_.buffer = image_buffer_.data();
-        image_info_.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
+        image_info_.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
     }
 
     void PrepareImageForInterleavedFormat(int num_channels = 3)
@@ -79,11 +86,11 @@ class ExtensionTestBase
         image_info_.num_planes = 1;
         image_info_.plane_info[0].num_channels = num_channels;
         image_info_.plane_info[0].row_stride = image_info_.plane_info[0].width * image_info_.plane_info[0].num_channels;
-        image_info_.plane_info[0].sample_type = NVIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
+        image_info_.plane_info[0].sample_type = MTIMGCODEC_SAMPLE_DATA_TYPE_UINT8;
         image_info_.buffer_size = image_info_.plane_info[0].height * image_info_.plane_info[0].row_stride * image_info_.num_planes;
         image_buffer_.resize(image_info_.buffer_size);
         image_info_.buffer = image_buffer_.data();
-        image_info_.buffer_kind = NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
+        image_info_.buffer_kind = MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST;
     }
 
     void PrepareImageForFormat(bool add_alpha = false)
@@ -93,26 +100,28 @@ class ExtensionTestBase
         image_info_.chroma_subsampling = chroma_subsampling_;
 
         switch (sample_format_) {
-        case NVIMGCODEC_SAMPLEFORMAT_P_YUV:
-        case NVIMGCODEC_SAMPLEFORMAT_P_BGR:
-        case NVIMGCODEC_SAMPLEFORMAT_P_RGB: {
-            PrepareImageForPlanarFormat(3 + static_cast<int>(add_alpha));
+        case MTIMGCODEC_SAMPLEFORMAT_P_YUV:
+            PrepareImageForPlanarFormat(3 + static_cast<int>(add_alpha), true);
+            break;
+        case MTIMGCODEC_SAMPLEFORMAT_P_BGR:
+        case MTIMGCODEC_SAMPLEFORMAT_P_RGB: {
+            PrepareImageForPlanarFormat(3 + static_cast<int>(add_alpha), false);
             break;
         }
-        case NVIMGCODEC_SAMPLEFORMAT_P_Y: {
+        case MTIMGCODEC_SAMPLEFORMAT_P_Y: {
             PrepareImageForPlanarFormat(1);
             break;
         }
-        case NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED: {
+        case MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED: {
             PrepareImageForInterleavedFormat(3 + static_cast<int>(add_alpha));
             break;
         }
-        case NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED: {
-            PrepareImageForPlanarFormat(3 + static_cast<int>(add_alpha));
+        case MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED: {
+            PrepareImageForPlanarFormat(3 + static_cast<int>(add_alpha), true);
             break;
         }
-        case NVIMGCODEC_SAMPLEFORMAT_I_BGR:
-        case NVIMGCODEC_SAMPLEFORMAT_I_RGB: {
+        case MTIMGCODEC_SAMPLEFORMAT_I_BGR:
+        case MTIMGCODEC_SAMPLEFORMAT_I_RGB: {
             PrepareImageForInterleavedFormat(3 + static_cast<int>(add_alpha));
             break;
         }
@@ -122,7 +131,7 @@ class ExtensionTestBase
         }
     }
 
-    void Convert_P_RGB_to_I_RGB(std::vector<uint8_t>& out_buffer, const std::vector<uint8_t>& in_buffer, nvimgcodecImageInfo_t image_info)
+    void Convert_P_RGB_to_I_RGB(std::vector<uint8_t>& out_buffer, const std::vector<uint8_t>& in_buffer, mtimgcodecImageInfo_t image_info)
     {
         out_buffer.resize(in_buffer.size());
         for (int y = 0; y < image_info_.plane_info[0].height; y++) {
@@ -180,24 +189,24 @@ class ExtensionTestBase
     void ConvertToPlanar()
     {
         switch (sample_format_) {
-        case NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
-        case NVIMGCODEC_SAMPLEFORMAT_P_Y:
-        case NVIMGCODEC_SAMPLEFORMAT_P_YUV:
-        case NVIMGCODEC_SAMPLEFORMAT_P_RGB: {
+        case MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
+        case MTIMGCODEC_SAMPLEFORMAT_P_Y:
+        case MTIMGCODEC_SAMPLEFORMAT_P_YUV:
+        case MTIMGCODEC_SAMPLEFORMAT_P_RGB: {
             planar_out_buffer_.resize(image_buffer_.size());
             memcpy(planar_out_buffer_.data(), image_buffer_.data(), image_buffer_.size());
             break;
         }
-        case NVIMGCODEC_SAMPLEFORMAT_I_UNCHANGED:
-        case NVIMGCODEC_SAMPLEFORMAT_I_RGB: {
+        case MTIMGCODEC_SAMPLEFORMAT_I_UNCHANGED:
+        case MTIMGCODEC_SAMPLEFORMAT_I_RGB: {
             Convert_I_RGB_to_P_RGB();
             break;
         }
-        case NVIMGCODEC_SAMPLEFORMAT_P_BGR: {
+        case MTIMGCODEC_SAMPLEFORMAT_P_BGR: {
             Convert_P_BGR_to_P_RGB();
             break;
         }
-        case NVIMGCODEC_SAMPLEFORMAT_I_BGR: {
+        case MTIMGCODEC_SAMPLEFORMAT_I_BGR: {
             Convert_I_BGR_to_P_RGB();
             break;
         }
@@ -220,23 +229,23 @@ class ExtensionTestBase
         return handle->ResizeBuffer(bytes);
     }
 
-    nvimgcodecInstance_t instance_;
+    mtimgcodecInstance_t instance_;
     std::string image_file_;
-    nvimgcodecCodeStream_t in_code_stream_ = nullptr;
-    nvimgcodecCodeStream_t out_code_stream_ = nullptr;
-    nvimgcodecImage_t in_image_ = nullptr;
-    nvimgcodecImage_t out_image_ = nullptr;
-    std::vector<nvimgcodecImage_t> images_;
-    std::vector<nvimgcodecCodeStream_t> streams_;
-    nvimgcodecFuture_t future_ = nullptr;
+    mtimgcodecCodeStream_t in_code_stream_ = nullptr;
+    mtimgcodecCodeStream_t out_code_stream_ = nullptr;
+    mtimgcodecImage_t in_image_ = nullptr;
+    mtimgcodecImage_t out_image_ = nullptr;
+    std::vector<mtimgcodecImage_t> images_;
+    std::vector<mtimgcodecCodeStream_t> streams_;
+    mtimgcodecFuture_t future_ = nullptr;
 
-    nvimgcodecImageInfo_t image_info_;
-    nvimgcodecSampleFormat_t reference_output_format_;
+    mtimgcodecImageInfo_t image_info_;
+    mtimgcodecSampleFormat_t reference_output_format_;
     std::vector<unsigned char> planar_out_buffer_;
-    nvimgcodecColorSpec_t color_spec_;
-    nvimgcodecSampleFormat_t sample_format_;
-    nvimgcodecChromaSubsampling_t chroma_subsampling_;
+    mtimgcodecColorSpec_t color_spec_;
+    mtimgcodecSampleFormat_t sample_format_;
+    mtimgcodecChromaSubsampling_t chroma_subsampling_;
     std::vector<unsigned char> image_buffer_;
     std::vector<unsigned char> code_stream_buffer_;
 };
-}} // namespace nvimgcodec::test
+}} // namespace mtimgcodec::test

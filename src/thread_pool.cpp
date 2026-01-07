@@ -30,7 +30,7 @@
     #include <unistd.h>
 #endif
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace {
 
@@ -76,7 +76,7 @@ ThreadPool::ThreadPool(int num_thread, int device_id, bool set_affinity, const c
     // Start the threads in the main loop
     for (int i = 0; i < num_thread; ++i) {
         std::stringstream ss;
-        ss << "[NVIMGCODEC][TP" << i << "]" << name;
+        ss << "[MTIMGCODEC][TP" << i << "]" << name;
         threads_[i] = std::thread(std::bind(&ThreadPool::threadMain, this, i, device_id, set_affinity, ss.str()));
     }
     tl_errors_.resize(num_thread);
@@ -166,15 +166,15 @@ void ThreadPool::threadMain(int thread_id, int device_id, bool set_affinity, con
     try {
 #if NVML_ENABLED
         if (set_affinity) {
-            const char* env_affinity = std::getenv("NVIMGCODEC_AFFINITY_MASK");
+            const char* env_affinity = std::getenv("MTIMGCODEC_AFFINITY_MASK");
             int core = -1;
             if (env_affinity) {
                 const auto& vec = string_split(env_affinity, ',');
                 if ((size_t)thread_id < vec.size()) {
                     core = std::stoi(vec[thread_id]);
                 } else {
-                    NVIMGCODEC_LOG_WARNING(Logger::get_default(),
-                        "NVIMGCODEC environment variable is set, "
+                    MTIMGCODEC_LOG_WARNING(Logger::get_default(),
+                        "MTIMGCODEC environment variable is set, "
                         "but does not have enough entries: thread_id (",
                         thread_id, ") vs #entries (", vec.size(), "). Ignoring...");
                 }
@@ -237,4 +237,4 @@ void ThreadPool::threadMain(int thread_id, int device_id, bool set_affinity, con
     }
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

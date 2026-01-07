@@ -1,5 +1,6 @@
 *~
 build*/*
+output/*
 docs/sphinx/_build/*
 docs/doxygen/xml/*
 bin/*
@@ -9,5 +10,5 @@ bin/*
 .DS_Store
 .*.swp
 .dockerignore
-nvimgcodec_version.h
+mtimgcodec_version.h
 *__pycache__*

@@ -16,8 +16,8 @@
  */
 #define PYBIND11_DETAILED_ERROR_MESSAGES
 
-#include <nvimgcodec.h>
-#include <nvimgcodec_version.h>
+#include <mtimgcodec.h>
+#include <mtimgcodec_version.h>
 
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
@@ -49,23 +49,23 @@
 namespace py = pybind11;
 using namespace py::literals;
 
-PYBIND11_MODULE(nvimgcodec_impl, m, py::mod_gil_not_used())
+PYBIND11_MODULE(mtimgcodec_impl, m, py::mod_gil_not_used())
 {
-    using namespace nvimgcodec;
+    using namespace mtimgcodec;
 
     static Module module;
 
     m.doc() = R"pbdoc(
 
-        nvImageCodec Python API reference
+        mtImageCodec Python API reference
 
-        This is the Python API reference for the NVIDIA® nvImageCodec library.
+        This is the Python API reference for the NVIDIA® mtImageCodec library.
     )pbdoc";
 
-    nvimgcodecProperties_t properties{NVIMGCODEC_STRUCTURE_TYPE_PROPERTIES, sizeof(nvimgcodecProperties_t), 0};
-    nvimgcodecGetProperties(&properties);
+    mtimgcodecProperties_t properties{MTIMGCODEC_STRUCTURE_TYPE_PROPERTIES, sizeof(mtimgcodecProperties_t), 0};
+    mtimgcodecGetProperties(&properties);
     std::stringstream ver_ss{};
-    ver_ss << NVIMGCODEC_STREAM_VER(properties.version);
+    ver_ss << MTIMGCODEC_STREAM_VER(properties.version);
     m.attr("__version__") = ver_ss.str();
     m.attr("__cuda_version__") = properties.cudart_version;
 

@@ -51,7 +51,7 @@
 #include <vector>
 #include <iostream>
 
-namespace nvimgcodec
+namespace mtimgcodec
 {
 
 namespace cv
@@ -231,4 +231,4 @@ private:
 
 } //namespace cv
 
-} //namespace nvimgcodec
+} //namespace mtimgcodec

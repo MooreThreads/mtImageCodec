@@ -24,7 +24,7 @@ try:
 except:
     print("CuPy is not available, will skip related tests")
 
-from nvidia import nvimgcodec
+from nvidia import mtimgcodec
 
 try:
     import tensorflow as tf
@@ -58,7 +58,7 @@ def test_dlpack_import_from_tensorflow(shape, dtype):
     a = tf.experimental.dlpack.from_dlpack(cp_img.toDlpack())
 
     cap = tf.experimental.dlpack.to_dlpack(a)
-    img = nvimgcodec.from_dlpack(cap)
+    img = mtimgcodec.from_dlpack(cap)
     
     assert (np.asarray(img.cpu()) == ref).all()
 
@@ -75,7 +75,7 @@ def test_dlpack_export_to_tensorflow(shape, dtype):
     host_array = rng.integers(0, 128, shape, dtype)
     dev_array = cp.asarray(host_array)
 
-    img = nvimgcodec.as_image(dev_array)
+    img = mtimgcodec.as_image(dev_array)
 
     # tensorflow needs to have all data in the device, as it didn't expose stream which we can synchronize with
     cp.cuda.stream.get_current_stream().synchronize()

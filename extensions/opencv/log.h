@@ -17,37 +17,37 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <sstream>
 #include <string>
 
 #ifdef NDEBUG
-    #define NVIMGCODEC_SEVERITY NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO
+    #define MTIMGCODEC_SEVERITY MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO
 #else
-    #define NVIMGCODEC_SEVERITY NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE
+    #define MTIMGCODEC_SEVERITY MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE
 #endif
 
-#define NVIMGCODEC_LOG(framework, id, svr, type, msg)                                                                                      \
+#define MTIMGCODEC_LOG(framework, id, svr, type, msg)                                                                                      \
     do {                                                                                                                                   \
-        if (svr >= NVIMGCODEC_SEVERITY) {                                                                                                  \
+        if (svr >= MTIMGCODEC_SEVERITY) {                                                                                                  \
             std::stringstream ss{};                                                                                                        \
             ss << msg;                                                                                                                     \
             std::string msg_str{ss.str()};                                                                                                 \
-            nvimgcodecDebugMessageData_t data{NVIMGCODEC_STRUCTURE_TYPE_DEBUG_MESSAGE_DATA, sizeof(nvimgcodecDebugMessageData_t), nullptr, \
-                msg_str.c_str(), 0, nullptr, id, NVIMGCODEC_VER};                                                                          \
+            mtimgcodecDebugMessageData_t data{MTIMGCODEC_STRUCTURE_TYPE_DEBUG_MESSAGE_DATA, sizeof(mtimgcodecDebugMessageData_t), nullptr, \
+                msg_str.c_str(), 0, nullptr, id, MTIMGCODEC_VER};                                                                          \
             framework->log(framework->instance, svr, type, &data);                                                                         \
         }                                                                                                                                  \
     } while (0)
 
-#define NVIMGCODEC_LOG_TRACE(framework, id, ...) \
-    NVIMGCODEC_LOG(framework, id, NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE, NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
-#define NVIMGCODEC_LOG_DEBUG(framework, id, ...) \
-    NVIMGCODEC_LOG(framework, id, NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG, NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
-#define NVIMGCODEC_LOG_INFO(framework, id, ...) \
-    NVIMGCODEC_LOG(framework, id, NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO, NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
-#define NVIMGCODEC_LOG_WARNING(framework, id, ...) \
-    NVIMGCODEC_LOG(framework, id, NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING, NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
-#define NVIMGCODEC_LOG_ERROR(framework, id, ...) \
-    NVIMGCODEC_LOG(framework, id, NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR, NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
-#define NVIMGCODEC_LOG_FATAL(framework, id, ...) \
-    NVIMGCODEC_LOG(framework, id, NVIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL, NVIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
+#define MTIMGCODEC_LOG_TRACE(framework, id, ...) \
+    MTIMGCODEC_LOG(framework, id, MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_TRACE, MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
+#define MTIMGCODEC_LOG_DEBUG(framework, id, ...) \
+    MTIMGCODEC_LOG(framework, id, MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_DEBUG, MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
+#define MTIMGCODEC_LOG_INFO(framework, id, ...) \
+    MTIMGCODEC_LOG(framework, id, MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_INFO, MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
+#define MTIMGCODEC_LOG_WARNING(framework, id, ...) \
+    MTIMGCODEC_LOG(framework, id, MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_WARNING, MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
+#define MTIMGCODEC_LOG_ERROR(framework, id, ...) \
+    MTIMGCODEC_LOG(framework, id, MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_ERROR, MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)
+#define MTIMGCODEC_LOG_FATAL(framework, id, ...) \
+    MTIMGCODEC_LOG(framework, id, MTIMGCODEC_DEBUG_MESSAGE_SEVERITY_FATAL, MTIMGCODEC_DEBUG_MESSAGE_CATEGORY_GENERAL, __VA_ARGS__)

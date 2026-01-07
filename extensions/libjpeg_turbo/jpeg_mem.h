@@ -25,7 +25,7 @@ limitations under the License.
 #include <functional>
 #include <memory>
 #include <string>
-#include "nvimgcodec.h"
+#include "mtimgcodec.h"
 #include "jpeg_utils.h"
 
 namespace libjpeg_turbo {
@@ -62,7 +62,7 @@ struct UncompressFlags {
   J_DCT_METHOD dct_method = JDCT_DEFAULT;
 
   // Output color space
-  nvimgcodecSampleFormat_t sample_format = NVIMGCODEC_SAMPLEFORMAT_I_RGB;
+  mtimgcodecSampleFormat_t sample_format = MTIMGCODEC_SAMPLEFORMAT_I_RGB;
 
   // Settings of crop window before decompression.
   bool crop = false;

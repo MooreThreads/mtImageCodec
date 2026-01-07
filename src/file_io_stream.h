@@ -19,7 +19,7 @@
 
 #include "io_stream.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class FileIoStream : public IoStream
 {
@@ -40,4 +40,4 @@ class FileIoStream : public IoStream
     std::string path_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

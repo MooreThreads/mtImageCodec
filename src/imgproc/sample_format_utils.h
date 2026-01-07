@@ -16,74 +16,74 @@
  */
 #pragma once
 
-#include "nvimgcodec.h"
+#include "mtimgcodec.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-constexpr bool IsPlanar(nvimgcodecSampleFormat_t fmt)
+constexpr bool IsPlanar(mtimgcodecSampleFormat_t fmt)
 {
     switch (fmt)
     {
-    case NVIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
-    case NVIMGCODEC_SAMPLEFORMAT_P_RGB:
-    case NVIMGCODEC_SAMPLEFORMAT_P_BGR:
-    case NVIMGCODEC_SAMPLEFORMAT_P_Y:
-    case NVIMGCODEC_SAMPLEFORMAT_P_YUV:
+    case MTIMGCODEC_SAMPLEFORMAT_P_UNCHANGED:
+    case MTIMGCODEC_SAMPLEFORMAT_P_RGB:
+    case MTIMGCODEC_SAMPLEFORMAT_P_BGR:
+    case MTIMGCODEC_SAMPLEFORMAT_P_Y:
+    case MTIMGCODEC_SAMPLEFORMAT_P_YUV:
         return true;
     default:
         return false;
     }
 }
 
-constexpr int DefaultNumberOfChannels(nvimgcodecSampleFormat_t fmt)
+constexpr int DefaultNumberOfChannels(mtimgcodecSampleFormat_t fmt)
 {
     switch (fmt)
     {
-    case NVIMGCODEC_SAMPLEFORMAT_P_RGB:
-    case NVIMGCODEC_SAMPLEFORMAT_I_RGB:
-    case NVIMGCODEC_SAMPLEFORMAT_P_BGR:
-    case NVIMGCODEC_SAMPLEFORMAT_I_BGR:
-    case NVIMGCODEC_SAMPLEFORMAT_P_YUV:
+    case MTIMGCODEC_SAMPLEFORMAT_P_RGB:
+    case MTIMGCODEC_SAMPLEFORMAT_I_RGB:
+    case MTIMGCODEC_SAMPLEFORMAT_P_BGR:
+    case MTIMGCODEC_SAMPLEFORMAT_I_BGR:
+    case MTIMGCODEC_SAMPLEFORMAT_P_YUV:
         return 3;
-    case NVIMGCODEC_SAMPLEFORMAT_P_Y:
+    case MTIMGCODEC_SAMPLEFORMAT_P_Y:
         return 1;
     default:
         return 0;
     }
 }
 
-constexpr bool IsRgb(nvimgcodecSampleFormat_t fmt) {
+constexpr bool IsRgb(mtimgcodecSampleFormat_t fmt) {
     switch (fmt) {
-        case NVIMGCODEC_SAMPLEFORMAT_P_RGB:
-        case NVIMGCODEC_SAMPLEFORMAT_I_RGB:
+        case MTIMGCODEC_SAMPLEFORMAT_P_RGB:
+        case MTIMGCODEC_SAMPLEFORMAT_I_RGB:
             return true;
         default:
             return false;
     }
 }
 
-constexpr bool IsBgr(nvimgcodecSampleFormat_t fmt) {
+constexpr bool IsBgr(mtimgcodecSampleFormat_t fmt) {
     switch (fmt) {
-        case NVIMGCODEC_SAMPLEFORMAT_P_BGR:
-        case NVIMGCODEC_SAMPLEFORMAT_I_BGR:
+        case MTIMGCODEC_SAMPLEFORMAT_P_BGR:
+        case MTIMGCODEC_SAMPLEFORMAT_I_BGR:
             return true;
         default:
             return false;
     }
 }
 
-constexpr bool IsGray(nvimgcodecSampleFormat_t fmt) {
+constexpr bool IsGray(mtimgcodecSampleFormat_t fmt) {
     switch (fmt) {
-        case NVIMGCODEC_SAMPLEFORMAT_P_Y:
+        case MTIMGCODEC_SAMPLEFORMAT_P_Y:
             return true;
         default:
             return false;
     }
 }
 
-constexpr int NumberOfChannels(nvimgcodecImageInfo_t info)
+constexpr int NumberOfChannels(mtimgcodecImageInfo_t info)
 {
     return IsPlanar(info.sample_format) ? info.num_planes : info.plane_info[0].num_channels;
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

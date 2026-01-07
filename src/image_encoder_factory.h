@@ -17,27 +17,27 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include <string>
 #include "iimage_encoder_factory.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class IImageEncoder;
 
 class ImageEncoderFactory : public IImageEncoderFactory
 {
   public:
-    explicit ImageEncoderFactory(const nvimgcodecEncoderDesc_t* desc);
+    explicit ImageEncoderFactory(const mtimgcodecEncoderDesc_t* desc);
     std::string getEncoderId() const override;
     std::string getCodecName() const override;
-    nvimgcodecBackendKind_t getBackendKind() const override;
+    mtimgcodecBackendKind_t getBackendKind() const override;
     std::unique_ptr<IImageEncoder> createEncoder(
-        const nvimgcodecExecutionParams_t* exec_params, const char* options) const override;
+        const mtimgcodecExecutionParams_t* exec_params, const char* options) const override;
 
   private:
-    const nvimgcodecEncoderDesc_t* encoder_desc_;
+    const mtimgcodecEncoderDesc_t* encoder_desc_;
 };
-} // namespace nvimgcodec
+} // namespace mtimgcodec

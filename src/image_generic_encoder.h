@@ -17,25 +17,25 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include "iimage_encoder.h"
 #include "iimage_encoder_factory.h"
 #include "image_generic_codec.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 class ImageGenericEncoder : public ImageGenericCodec<ImageGenericEncoder, IImageEncoderFactory, IImageEncoder> {
   public:
     explicit ImageGenericEncoder(
-            ILogger* logger, ICodecRegistry* codec_registry, const nvimgcodecExecutionParams_t* exec_params, const char* options = nullptr)
+            ILogger* logger, ICodecRegistry* codec_registry, const mtimgcodecExecutionParams_t* exec_params, const char* options = nullptr)
                 : Base(logger, codec_registry, exec_params, options) {}
     
     ~ImageGenericEncoder() override = default;
 
     void canEncode(const std::vector<IImage*>& images, const std::vector<ICodeStream*>& code_streams,
-        const nvimgcodecEncodeParams_t* params, nvimgcodecProcessingStatus_t* processing_status, int force_format) noexcept;
+        const mtimgcodecEncodeParams_t* params, mtimgcodecProcessingStatus_t* processing_status, int force_format) noexcept;
     ProcessingResultsPromise::FutureImpl encode(
-        const std::vector<IImage*>& images, const std::vector<ICodeStream*>& code_streams, const nvimgcodecEncodeParams_t* params) noexcept;
+        const std::vector<IImage*>& images, const std::vector<ICodeStream*>& code_streams, const mtimgcodecEncodeParams_t* params) noexcept;
 
     using Base = ImageGenericCodec<ImageGenericEncoder, IImageEncoderFactory, IImageEncoder>;
     using Factory = IImageEncoderFactory;
@@ -61,7 +61,7 @@ class ImageGenericEncoder : public ImageGenericCodec<ImageGenericEncoder, IImage
     }
 
     static std::unique_ptr<IImageEncoder> createInstance(
-        const Factory* factory, const nvimgcodecExecutionParams_t* exec_params, const char* options)
+        const Factory* factory, const mtimgcodecExecutionParams_t* exec_params, const char* options)
     {
         return factory->createEncoder(exec_params, options);
     }
@@ -78,13 +78,13 @@ class ImageGenericEncoder : public ImageGenericCodec<ImageGenericEncoder, IImage
         return codec->getEncodersNum();
     }
 
-    nvimgcodecProcessingStatus_t canProcessImpl(Entry& sample, ProcessorEntry* processor, int tid) noexcept;
+    mtimgcodecProcessingStatus_t canProcessImpl(Entry& sample, ProcessorEntry* processor, int tid) noexcept;
     bool processImpl(Entry& sample, int tid) noexcept;
     bool processBatchImpl(ProcessorEntry& processor) noexcept;
     void sortSamples();
     bool copyToTempBuffers(Entry& sample);
 
-    const nvimgcodecEncodeParams_t* curr_params_;
+    const mtimgcodecEncodeParams_t* curr_params_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

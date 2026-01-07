@@ -17,7 +17,7 @@
 
 #include "error_handling.h"
 #include <stdexcept>
-#include <cuda_runtime.h>
+#include <musa_runtime.h>
 
 void check_cuda_buffer(const void* ptr)
 {
@@ -25,10 +25,10 @@ void check_cuda_buffer(const void* ptr)
         throw std::runtime_error("NULL CUDA buffer not accepted");
     }
 
-    cudaPointerAttributes attrs = {};
-    cudaError_t err = cudaPointerGetAttributes(&attrs, ptr);
-    cudaGetLastError(); // reset the cuda error (if any)
-    if (err != cudaSuccess || attrs.type == cudaMemoryTypeUnregistered) {
+    musaPointerAttributes attrs = {};
+    musaError_t err = musaPointerGetAttributes(&attrs, ptr);
+    musaGetLastError(); // reset the musa error (if any)
+    if (err != musaSuccess || attrs.type == musaMemoryTypeUnregistered) {
         throw std::runtime_error("Buffer is not CUDA-accessible");
     }
 }

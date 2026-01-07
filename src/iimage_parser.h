@@ -17,18 +17,18 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <memory>
 #include <string>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 class IImageParser
 {
   public:
     virtual ~IImageParser() = default;
     virtual std::string getParserId() const = 0;
     virtual std::string getCodecName() const = 0;
-    virtual nvimgcodecStatus_t getImageInfo(nvimgcodecCodeStreamDesc_t* code_stream, nvimgcodecImageInfo_t* image_info) = 0;
+    virtual mtimgcodecStatus_t getImageInfo(mtimgcodecCodeStreamDesc_t* code_stream, mtimgcodecImageInfo_t* image_info) = 0;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

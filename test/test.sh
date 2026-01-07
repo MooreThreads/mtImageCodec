@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # This script expects:
-#  * nvImageCodec python wheel to be in the same folder
+#  * mtImageCodec python wheel to be in the same folder
 
 # Usage: ./test.sh
 # Example: ./test.sh 11 ../Python3.9/
@@ -44,13 +44,13 @@ echo "Installing python requirements"
 python -m pip install --upgrade pip setuptools wheel
 pip install --ignore-requires-python -r requirements_lnx_cu${CUDA_VERSION_MAJOR}.txt
 
-export PATH=$(pwd)/.venv/lib/${PATH_TO_PYTHON}/site-packages/nvidia/nvjpeg/bin:$PATH
-export PATH=$(pwd)/.venv/lib/${PATH_TO_PYTHON}/site-packages/nvidia/nvjpeg2k/bin:$PATH
+export PATH=$(pwd)/.venv/lib/${PATH_TO_PYTHON}/site-packages/nvidia/mtjpeg/bin:$PATH
+export PATH=$(pwd)/.venv/lib/${PATH_TO_PYTHON}/site-packages/nvidia/mtjpeg2k/bin:$PATH
 export PATH=$(pwd)/.venv/lib/${PATH_TO_PYTHON}/site-packages/nvidia/nvcomp:$PATH
 
-export NVIMGCODEC_EXTENSIONS_PATH=$(pwd)/../extensions
+export MTIMGCODEC_EXTENSIONS_PATH=$(pwd)/../extensions
 
-echo "Installing nvImageCodec python wheel(s) from current folder"
+echo "Installing mtImageCodec python wheel(s) from current folder"
 for G in ./*.whl; do
     echo "Found and installing: $G"
     pip install -I $G
@@ -65,7 +65,7 @@ pytest -v ./python
 if [ $? -ne 0 ]; then exit $?; fi
 
 echo "Running unit tests"
-./nvimgcodec_tests --resources_dir ../resources
+./mtimgcodec_tests --resources_dir ../resources
 if [ $? -ne 0 ]; then exit $?; fi
 
 echo "Deactivating python virtual environment .venv"

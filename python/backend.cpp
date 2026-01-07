@@ -20,11 +20,11 @@
 
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 Backend::Backend()
-    : backend_{NVIMGCODEC_STRUCTURE_TYPE_BACKEND, sizeof(nvimgcodecBackend_t), nullptr, NVIMGCODEC_BACKEND_KIND_GPU_ONLY,
-          {NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t), nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED}}
+    : backend_{MTIMGCODEC_STRUCTURE_TYPE_BACKEND, sizeof(mtimgcodecBackend_t), nullptr, MTIMGCODEC_BACKEND_KIND_GPU_ONLY,
+          {MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t), nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED}}
 {
 }
 
@@ -34,14 +34,14 @@ void Backend::exportToPython(py::module& m)
     py::class_<Backend>(m, "Backend", "Class representing the backend configuration for image processing tasks.")
         .def(py::init([]() { return Backend{}; }), 
             "Default constructor initializes the backend with GPU_ONLY backend kind and default parameters.")
-        .def(py::init([](nvimgcodecBackendKind_t backend_kind, float load_hint, nvimgcodecLoadHintPolicy_t load_hint_policy) {
+        .def(py::init([](mtimgcodecBackendKind_t backend_kind, float load_hint, mtimgcodecLoadHintPolicy_t load_hint_policy) {
                 Backend p;
                 p.backend_.kind = backend_kind;
                 p.backend_.params.load_hint = load_hint;
                 p.backend_.params.load_hint_policy = load_hint_policy;
                 return p;
             }),
-            "backend_kind"_a, "load_hint"_a = 1.0f, "load_hint_policy"_a = NVIMGCODEC_LOAD_HINT_POLICY_FIXED, 
+            "backend_kind"_a, "load_hint"_a = 1.0f, "load_hint_policy"_a = MTIMGCODEC_LOAD_HINT_POLICY_FIXED, 
             R"pbdoc(
             Constructor with parameters.
             
@@ -53,7 +53,7 @@ void Backend::exportToPython(py::module& m)
                 
                 load_hint_policy: Policy for using the load hint, affecting how processing is distributed.
             )pbdoc")
-        .def(py::init([](nvimgcodecBackendKind_t backend_kind, BackendParams backend_params) {
+        .def(py::init([](mtimgcodecBackendKind_t backend_kind, BackendParams backend_params) {
                 Backend p;
                 p.backend_.kind = backend_kind;
                 p.backend_.params = backend_params.backend_params_;
@@ -89,4 +89,4 @@ void Backend::exportToPython(py::module& m)
 }
 
  
-} // namespace nvimgcodec
+} // namespace mtimgcodec

@@ -30,57 +30,57 @@
 
 namespace fs = std::filesystem;
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
-Encoder::Encoder(nvimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
+Encoder::Encoder(mtimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
     std::optional<std::vector<Backend>> backends, const std::string& options)
     : encoder_(nullptr)
     , instance_(instance)
     , logger_(logger)
 {
-    std::vector<nvimgcodecBackend_t> nvimgcds_backends(backends.has_value() ? backends.value().size() : 0);
+    std::vector<mtimgcodecBackend_t> mtimgcds_backends(backends.has_value() ? backends.value().size() : 0);
     if (backends.has_value()) {
         for (size_t i = 0; i < backends.value().size(); ++i) {
-            nvimgcds_backends[i] = backends.value()[i].backend_;
+            mtimgcds_backends[i] = backends.value()[i].backend_;
         }
     }
 
-    auto backends_ptr = nvimgcds_backends.size() ? nvimgcds_backends.data() : nullptr;
-    nvimgcodecEncoder_t encoder;
-    nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
+    auto backends_ptr = mtimgcds_backends.size() ? mtimgcds_backends.data() : nullptr;
+    mtimgcodecEncoder_t encoder;
+    mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
     exec_params.device_id = device_id;
     exec_params.max_num_cpu_threads = max_num_cpu_threads;
-    exec_params.num_backends = nvimgcds_backends.size();
+    exec_params.num_backends = mtimgcds_backends.size();
     exec_params.backends = backends_ptr;
 
-    nvimgcodecEncoderCreate(instance, &encoder, &exec_params, options.c_str());
-    encoder_ = std::shared_ptr<std::remove_pointer<nvimgcodecEncoder_t>::type>(
-        encoder, [](nvimgcodecEncoder_t encoder) { nvimgcodecEncoderDestroy(encoder); });
+    mtimgcodecEncoderCreate(instance, &encoder, &exec_params, options.c_str());
+    encoder_ = std::shared_ptr<std::remove_pointer<mtimgcodecEncoder_t>::type>(
+        encoder, [](mtimgcodecEncoder_t encoder) { mtimgcodecEncoderDestroy(encoder); });
 }
 
-Encoder::Encoder(nvimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
-    std::optional<std::vector<nvimgcodecBackendKind_t>> backend_kinds, const std::string& options)
+Encoder::Encoder(mtimgcodecInstance_t instance, ILogger* logger, int device_id, int max_num_cpu_threads,
+    std::optional<std::vector<mtimgcodecBackendKind_t>> backend_kinds, const std::string& options)
     : encoder_(nullptr)
     , instance_(instance)
     , logger_(logger)
 {
-    std::vector<nvimgcodecBackend_t> nvimgcds_backends(backend_kinds.has_value() ? backend_kinds.value().size() : 0);
+    std::vector<mtimgcodecBackend_t> mtimgcds_backends(backend_kinds.has_value() ? backend_kinds.value().size() : 0);
     if (backend_kinds.has_value()) {
         for (size_t i = 0; i < backend_kinds.value().size(); ++i) {
-            nvimgcds_backends[i].kind = backend_kinds.value()[i];
-            nvimgcds_backends[i].params = {NVIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(nvimgcodecBackendParams_t), nullptr, 1.0f, NVIMGCODEC_LOAD_HINT_POLICY_FIXED};
+            mtimgcds_backends[i].kind = backend_kinds.value()[i];
+            mtimgcds_backends[i].params = {MTIMGCODEC_STRUCTURE_TYPE_BACKEND_PARAMS, sizeof(mtimgcodecBackendParams_t), nullptr, 1.0f, MTIMGCODEC_LOAD_HINT_POLICY_FIXED};
         }
     }
-    auto backends_ptr = nvimgcds_backends.size() ? nvimgcds_backends.data() : nullptr;
-    nvimgcodecEncoder_t encoder;
-    nvimgcodecExecutionParams_t exec_params{NVIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(nvimgcodecExecutionParams_t), 0};
+    auto backends_ptr = mtimgcds_backends.size() ? mtimgcds_backends.data() : nullptr;
+    mtimgcodecEncoder_t encoder;
+    mtimgcodecExecutionParams_t exec_params{MTIMGCODEC_STRUCTURE_TYPE_EXECUTION_PARAMS, sizeof(mtimgcodecExecutionParams_t), 0};
     exec_params.device_id = device_id;
     exec_params.max_num_cpu_threads = max_num_cpu_threads;
-    exec_params.num_backends = nvimgcds_backends.size();
+    exec_params.num_backends = mtimgcds_backends.size();
     exec_params.backends = backends_ptr;
-    nvimgcodecEncoderCreate(instance, &encoder, &exec_params, options.c_str());
-    encoder_ = std::shared_ptr<std::remove_pointer<nvimgcodecEncoder_t>::type>(
-        encoder, [](nvimgcodecEncoder_t encoder) { nvimgcodecEncoderDestroy(encoder); });
+    mtimgcodecEncoderCreate(instance, &encoder, &exec_params, options.c_str());
+    encoder_ = std::shared_ptr<std::remove_pointer<mtimgcodecEncoder_t>::type>(
+        encoder, [](mtimgcodecEncoder_t encoder) { mtimgcodecEncoderDestroy(encoder); });
 }
 
 Encoder::~Encoder()
@@ -106,7 +106,7 @@ std::vector<std::unique_ptr<Image>> Encoder::convertPyImagesToImages(
                 image = images_raii.back().get();
             } catch (const std::runtime_error& e) {
                 image = nullptr;
-                NVIMGCODEC_LOG_WARNING(logger_, "Input object #" << i << " cannot be converted to Image. " << e.what());
+                MTIMGCODEC_LOG_WARNING(logger_, "Input object #" << i << " cannot be converted to Image. " << e.what());
             }
         }
 
@@ -117,35 +117,35 @@ std::vector<std::unique_ptr<Image>> Encoder::convertPyImagesToImages(
 }
 
 void Encoder::encode(const std::vector<Image*>& images, std::optional<EncodeParams> params_opt, intptr_t cuda_stream,
-    std::function<void(size_t i, nvimgcodecImageInfo_t& out_image_info, nvimgcodecCodeStream_t* code_stream)> create_code_stream,
-    std::function<void(size_t i, bool skip_item, nvimgcodecCodeStream_t code_stream)> post_encode_call_back)
+    std::function<void(size_t i, mtimgcodecImageInfo_t& out_image_info, mtimgcodecCodeStream_t* code_stream)> create_code_stream,
+    std::function<void(size_t i, bool skip_item, mtimgcodecCodeStream_t code_stream)> post_encode_call_back)
 {
     size_t orig_batch_size = images.size();
-    std::vector<nvimgcodecImage_t> valid_images;
+    std::vector<mtimgcodecImage_t> valid_images;
     valid_images.reserve(orig_batch_size);
-    std::vector<nvimgcodecCodeStream_t> code_streams;
+    std::vector<mtimgcodecCodeStream_t> code_streams;
     code_streams.reserve(orig_batch_size);
     std::vector<int> valid_image_idx(orig_batch_size);
 
     EncodeParams params = params_opt.has_value() ? params_opt.value() : EncodeParams();
 
-    params.jpeg2k_encode_params_.nvimgcodec_jpeg2k_encode_params_.struct_next = nullptr;
-    params.jpeg_encode_params_.nvimgcodec_jpeg_encode_params_.struct_next = &params.jpeg2k_encode_params_.nvimgcodec_jpeg2k_encode_params_;
-    params.encode_params_.struct_next = &params.jpeg_encode_params_.nvimgcodec_jpeg_encode_params_;
+    params.jpeg2k_encode_params_.mtimgcodec_jpeg2k_encode_params_.struct_next = nullptr;
+    params.jpeg_encode_params_.mtimgcodec_jpeg_encode_params_.struct_next = &params.jpeg2k_encode_params_.mtimgcodec_jpeg2k_encode_params_;
+    params.encode_params_.struct_next = &params.jpeg_encode_params_.mtimgcodec_jpeg_encode_params_;
 
     for (size_t i = 0; i < orig_batch_size; i++) {
         if (images[i]) {
-            auto img = images[i]->getNvImgCdcsImage();
+            auto img = images[i]->getMtImgCdcsImage();
             valid_images.push_back(img); 
             valid_image_idx[i] = valid_images.size() - 1;
 
-            nvimgcodecImageInfo_t image_info{NVIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(nvimgcodecImageInfo_t), 0};
-            nvimgcodecImageGetImageInfo(valid_images.back(), &image_info);
+            mtimgcodecImageInfo_t image_info{MTIMGCODEC_STRUCTURE_TYPE_IMAGE_INFO, sizeof(mtimgcodecImageInfo_t), 0};
+            mtimgcodecImageGetImageInfo(valid_images.back(), &image_info);
 
-            nvimgcodecImageInfo_t out_image_info(image_info);
+            mtimgcodecImageInfo_t out_image_info(image_info);
             out_image_info.chroma_subsampling = params.chroma_subsampling_;
             out_image_info.color_spec = params.color_spec_;
-            out_image_info.struct_next = (void*)(&params.jpeg_encode_params_.nvimgcodec_jpeg_image_info_);
+            out_image_info.struct_next = (void*)(&params.jpeg_encode_params_.mtimgcodec_jpeg_image_info_);
 
             code_streams.emplace_back();
             create_code_stream(i, out_image_info, &code_streams.back());
@@ -154,30 +154,30 @@ void Encoder::encode(const std::vector<Image*>& images, std::optional<EncodePara
         }
     }
 
-    std::vector<nvimgcodecProcessingStatus_t> encode_status(valid_images.size());
+    std::vector<mtimgcodecProcessingStatus_t> encode_status(valid_images.size());
     {
         py::gil_scoped_release release;
-        nvimgcodecFuture_t encode_future;
-        CHECK_NVIMGCODEC(nvimgcodecEncoderEncode(
+        mtimgcodecFuture_t encode_future;
+        CHECK_MTIMGCODEC(mtimgcodecEncoderEncode(
             encoder_.get(), valid_images.data(), code_streams.data(), valid_images.size(), &params.encode_params_, &encode_future));
-        nvimgcodecFutureWaitForAll(encode_future);
+        mtimgcodecFutureWaitForAll(encode_future);
 
         size_t status_size;
-        nvimgcodecFutureGetProcessingStatus(encode_future, encode_status.data(), &status_size);
+        mtimgcodecFutureGetProcessingStatus(encode_future, encode_status.data(), &status_size);
         assert(status_size == encode_status.size());
-        nvimgcodecFutureDestroy(encode_future);
+        mtimgcodecFutureDestroy(encode_future);
     }
 
     for (size_t i = 0; i < orig_batch_size; ++i) {
-        bool skip_image =  (valid_image_idx[i] < 0) || (encode_status[valid_image_idx[i]] != NVIMGCODEC_PROCESSING_STATUS_SUCCESS);
-        nvimgcodecCodeStream_t code_stream =  valid_image_idx[i] < 0 ? nullptr : code_streams[valid_image_idx[i]];
+        bool skip_image =  (valid_image_idx[i] < 0) || (encode_status[valid_image_idx[i]] != MTIMGCODEC_PROCESSING_STATUS_SUCCESS);
+        mtimgcodecCodeStream_t code_stream =  valid_image_idx[i] < 0 ? nullptr : code_streams[valid_image_idx[i]];
         post_encode_call_back(valid_image_idx[i], skip_image, code_stream);
     }
 
     {
         py::gil_scoped_release release;
         for (auto& cs : code_streams)
-            nvimgcodecCodeStreamDestroy(cs);
+            mtimgcodecCodeStreamDestroy(cs);
     }
 }
 
@@ -217,18 +217,18 @@ std::vector<py::object> Encoder::encode(
     std::vector<int> valid_batch_idx;
     valid_batch_idx.reserve(orig_batch_size);
 
-    auto create_code_stream = [&](size_t i, nvimgcodecImageInfo_t& out_image_info, nvimgcodecCodeStream_t* code_stream) -> void {
+    auto create_code_stream = [&](size_t i, mtimgcodecImageInfo_t& out_image_info, mtimgcodecCodeStream_t* code_stream) -> void {
         strcpy(out_image_info.codec_name, codec_name.c_str());
         py_objects.emplace_back();
-        CHECK_NVIMGCODEC(nvimgcodecCodeStreamCreateToHostMem(
+        CHECK_MTIMGCODEC(mtimgcodecCodeStreamCreateToHostMem(
             instance_, code_stream, (void*)&py_objects.back(), &PyObjectWrap::resize_buffer_static, &out_image_info));
         valid_batch_idx.push_back(i);
     };
 
     data_list.reserve(images.size());
-    auto post_encode_callback = [&](size_t i, bool skip_item, nvimgcodecCodeStream_t code_stream) -> void {
+    auto post_encode_callback = [&](size_t i, bool skip_item, mtimgcodecCodeStream_t code_stream) -> void {
         if (skip_item) {
-            NVIMGCODEC_LOG_WARNING(logger_, "Something went wrong during encoding image #" << valid_batch_idx[i] << " there will be None on corresponding output position");
+            MTIMGCODEC_LOG_WARNING(logger_, "Something went wrong during encoding image #" << valid_batch_idx[i] << " there will be None on corresponding output position");
             data_list.push_back(py::none());
 
             // When skipping batch item because image could not be created, there is not need to decrement reference of output object
@@ -259,30 +259,30 @@ std::vector<py::object> Encoder::encode(const std::vector<std::string>& file_nam
     std::vector<int> valid_batch_idx;
     valid_batch_idx.reserve(orig_batch_size);
 
-    auto create_code_stream = [&](size_t i, nvimgcodecImageInfo_t& out_image_info, nvimgcodecCodeStream_t* code_stream) -> void {
+    auto create_code_stream = [&](size_t i, mtimgcodecImageInfo_t& out_image_info, mtimgcodecCodeStream_t* code_stream) -> void {
         std::string codec_name{};
 
         if (codec.empty()) {
             auto file_extension = fs::path(file_names[i]).extension();
             codec_name = file_ext_to_codec(file_extension.string().c_str());
             if (codec_name.empty()) {
-                NVIMGCODEC_LOG_WARNING(logger_, "File '" << file_names[i] << "' without extension. As default choosing jpeg codec");
+                MTIMGCODEC_LOG_WARNING(logger_, "File '" << file_names[i] << "' without extension. As default choosing jpeg codec");
                 codec_name = "jpeg";
             }
         } else {
             codec_name = codec[0] == '.' ? file_ext_to_codec(codec) : codec;
             if (codec_name.empty()) {
-                NVIMGCODEC_LOG_WARNING(logger_, "Unsupported codec.  As default choosing jpeg codec");
+                MTIMGCODEC_LOG_WARNING(logger_, "Unsupported codec.  As default choosing jpeg codec");
                 codec_name = "jpeg";
             }
         }
         strcpy(out_image_info.codec_name, codec_name.c_str());
-        CHECK_NVIMGCODEC(nvimgcodecCodeStreamCreateToFile(instance_, code_stream, file_names[i].c_str(), &out_image_info));
+        CHECK_MTIMGCODEC(mtimgcodecCodeStreamCreateToFile(instance_, code_stream, file_names[i].c_str(), &out_image_info));
         valid_batch_idx.push_back(i);
     };
-    auto post_encode_callback = [&](size_t i, bool skip_item, nvimgcodecCodeStream_t code_stream) -> void {
+    auto post_encode_callback = [&](size_t i, bool skip_item, mtimgcodecCodeStream_t code_stream) -> void {
         if (skip_item) {
-            NVIMGCODEC_LOG_WARNING(logger_, "Something went wrong during encoding image #" << valid_batch_idx[i] << " there will be None on corresponding output position");
+            MTIMGCODEC_LOG_WARNING(logger_, "Something went wrong during encoding image #" << valid_batch_idx[i] << " there will be None on corresponding output position");
         } else {
             encoded_files[valid_batch_idx[i]] = py::str(file_names[valid_batch_idx[i]]);
         }
@@ -351,7 +351,7 @@ void Encoder::exit(const std::optional<pybind11::type>& exc_type, const std::opt
     encoder_.reset();
 }
 
-void Encoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogger* logger)
+void Encoder::exportToPython(py::module& m, mtimgcodecInstance_t instance, ILogger* logger)
 {
     // clang-format off
     py::class_<Encoder>(m, "Encoder", "Encoder for image encoding operations. "
@@ -373,9 +373,9 @@ void Encoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
                 options: Encoder specific options.
 
             )pbdoc",
-            "device_id"_a = NVIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backends"_a = py::none(), "options"_a = "")
+            "device_id"_a = MTIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backends"_a = py::none(), "options"_a = "")
         .def(py::init<>(
-                 [instance, logger](int device_id, int max_num_cpu_threads, std::optional<std::vector<nvimgcodecBackendKind_t>> backend_kinds,
+                 [instance, logger](int device_id, int max_num_cpu_threads, std::optional<std::vector<mtimgcodecBackendKind_t>> backend_kinds,
                      const std::string& options) { return new Encoder(instance, logger, device_id, max_num_cpu_threads, backend_kinds, options); }),
             R"pbdoc(
             Initialize encoder.
@@ -390,7 +390,7 @@ void Encoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
                 options: Encoder specific options.
 
             )pbdoc",
-            "device_id"_a = NVIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backend_kinds"_a = py::none(),
+            "device_id"_a = MTIMGCODEC_DEVICE_CURRENT, "max_num_cpu_threads"_a = 0, "backend_kinds"_a = py::none(),
             "options"_a = ":fancy_upsampling=0")
         .def("encode", py::overload_cast<py::handle, const std::string&, std::optional<EncodeParams>, intptr_t>(&Encoder::encode),
             R"pbdoc(
@@ -403,7 +403,7 @@ void Encoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
                 
                 params: Encode parameters.
                 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place.
 
             Returns:
                 Buffer or list of buffers with compressed code stream(s). None if the image(s) cannot be encoded because of any reason.
@@ -425,7 +425,7 @@ void Encoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 
                 params: Encode parameters.
 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place.
 
             Returns: 
                 Encoded file name, or None if the input image could not be encoded for any reason. 
@@ -448,7 +448,7 @@ void Encoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
                 
                 params: Encode parameters.
                 
-                cuda_stream: An optional cudaStream_t represented as a Python integer, upon which synchronization must take place.
+                cuda_stream: An optional musaStream_t represented as a Python integer, upon which synchronization must take place.
 
             Returns:
                 List of encoded file names. If an image could not be encoded for any reason, the corresponding position in the list will contain None.
@@ -463,4 +463,4 @@ void Encoder::exportToPython(py::module& m, nvimgcodecInstance_t instance, ILogg
 }
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

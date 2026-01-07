@@ -17,17 +17,17 @@
 
 #include "image_buffer_kind.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 void ImageBufferKind::exportToPython(py::module& m)
 {
     // clang-format off
-    py::enum_<nvimgcodecImageBufferKind_t>(m, "ImageBufferKind", "Enum representing buffer kind in which image data is stored.")
-        .value("STRIDED_DEVICE", NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE,
+    py::enum_<mtimgcodecImageBufferKind_t>(m, "ImageBufferKind", "Enum representing buffer kind in which image data is stored.")
+        .value("STRIDED_DEVICE", MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_DEVICE,
             R"pbdoc(
             GPU-accessible with planes in pitch-linear layout.
             )pbdoc") 
-        .value("STRIDED_HOST", NVIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST,
+        .value("STRIDED_HOST", MTIMGCODEC_IMAGE_BUFFER_KIND_STRIDED_HOST,
             R"pbdoc(
             Host-accessible with planes in pitch-linear layout.
             )pbdoc")
@@ -35,4 +35,4 @@ void ImageBufferKind::exportToPython(py::module& m)
     // clang-format on
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

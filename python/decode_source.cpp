@@ -20,7 +20,7 @@
 #include <iostream>
 #include "error_handling.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 DecodeSource::DecodeSource(const CodeStream* code_stream_ptr, std::optional<Region> region)
     : code_stream_{}
@@ -50,7 +50,7 @@ std::optional<Region> DecodeSource::region() const
     return region_;
 }
 
-void DecodeSource::exportToPython(py::module& m, nvimgcodecInstance_t instance)
+void DecodeSource::exportToPython(py::module& m, mtimgcodecInstance_t instance)
 {
     // clang-format off
     py::class_<DecodeSource>(m, "DecodeSource",
@@ -104,4 +104,4 @@ std::ostream& operator<<(std::ostream& os, const DecodeSource& ds)
   return os;
 }
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

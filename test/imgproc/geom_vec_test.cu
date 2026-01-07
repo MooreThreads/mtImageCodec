@@ -19,7 +19,7 @@
 #include "imgproc/device_test.h"
 #include "imgproc/geom/vec.h"
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 template <int N, typename T>
 __device__ DeviceString dev_to_string(const vec<N, T> &v) {
@@ -136,7 +136,7 @@ TEST(Vec, Convert) {
 TEST(Vec, Iteration) {
   const int N = 3;
   vec<N> v;
-  EXPECT_EQ(nvimgcodec::size(v), N);
+  EXPECT_EQ(mtimgcodec::size(v), N);
   for (int i = 0; i < N; i++)
     v[i] = i + 5;
   for (auto &x : v) {
@@ -338,4 +338,4 @@ TEST(Vec, Shuffle) {
   EXPECT_EQ(v, vec4(20, 30, 10, 20));
 }
 
-}  // namespace nvimgcodec
+}  // namespace mtimgcodec

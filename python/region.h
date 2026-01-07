@@ -17,11 +17,11 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 #include <pybind11/pybind11.h>
 #include <sstream>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -29,7 +29,7 @@ using namespace py::literals;
 class Region
 {
   public:
-    operator nvimgcodecRegion_t() const { return impl_; }
+    operator mtimgcodecRegion_t() const { return impl_; }
 
     static void exportToPython(py::module& m);
 
@@ -53,10 +53,10 @@ class Region
       return ret;
     }
 
-    nvimgcodecRegion_t impl_ = {NVIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(nvimgcodecRegion_t), nullptr, 0};
+    mtimgcodecRegion_t impl_ = {MTIMGCODEC_STRUCTURE_TYPE_REGION, sizeof(mtimgcodecRegion_t), nullptr, 0};
 };
 
 std::ostream& operator<<(std::ostream& os, const Region& r);
 
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec

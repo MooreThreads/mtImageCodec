@@ -17,7 +17,7 @@
 
 #pragma once
 
-#include <nvimgcodec.h>
+#include <mtimgcodec.h>
 
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
@@ -26,7 +26,7 @@
 #include <default_debug_messenger.h>
 #include <logger.h>
 
-namespace nvimgcodec {
+namespace mtimgcodec {
 
 namespace py = pybind11;
 using namespace py::literals;
@@ -38,12 +38,12 @@ class Module
     Module();
     ~Module();
 
-    static void exportToPython(py::module& m, nvimgcodecInstance_t instance);
+    static void exportToPython(py::module& m, mtimgcodecInstance_t instance);
 
-    nvimgcodecInstance_t instance_;
+    mtimgcodecInstance_t instance_;
     std::unique_ptr<DefaultDebugMessenger> dbg_messenger_;
     std::unique_ptr<Logger> logger_;
-    nvimgcodecDebugMessenger_t dbg_messenger_handle_;
+    mtimgcodecDebugMessenger_t dbg_messenger_handle_;
 };
 
-} // namespace nvimgcodec
+} // namespace mtimgcodec
